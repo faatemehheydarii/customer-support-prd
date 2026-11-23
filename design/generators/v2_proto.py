@@ -116,6 +116,8 @@ L = L.replace(" sendfail:function(){local=\"sendfail\";send(ASK)},", PRE + " sen
 assert 'products:function' in L
 L = L.replace("JS = JS.replace('__FAQ__'", "JS = JS.replace('__CAT__', json.dumps(CAT, ensure_ascii=False)).replace('__REL__', json.dumps(REL, ensure_ascii=False))\nJS = JS.replace('__FAQ__'", 1)
 assert "__CAT__', json.dumps" in L
+from v2_flow import live_patch, inject
+L = live_patch(L)
 exec(compile(L, 'proto_live.py', 'exec'), {'__name__': '__main__', 'CAT': CAT, 'REL': REL})
 
 # ---- 4. index with v2 entries
@@ -126,4 +128,5 @@ assert 's=products' in I
 I = I.replace("('Store-ProductEdit','ویرایش محصول'),", "('Store-ProductEdit','ویرایش محصول (ویژگی‌ها و تصویرها)'),('Store-Attributes','ویژگی‌های کاتالوگ'),", 1)
 assert 'Store-Attributes' in I
 exec(compile(I, 'proto_index.py', 'exec'), {'__name__': '__main__'})
+inject(PS)
 print('v2 proto ok')
