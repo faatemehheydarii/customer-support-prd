@@ -1,0 +1,61 @@
+# openspec/config.yaml — AI Customer Support Assistant (Next.js build)
+# Full rules: AGENTS.md, product.md, design.md, docs/. Behavior: prd/.
+
+schema: spec-driven
+
+context: |
+  Language: Persian (fa). Write proposal.md and the requirement and scenario
+  prose of specs in plain Persian a non-technical product owner can read.
+  Keep OpenSpec headings, delta section names, SHALL/MUST, GIVEN/WHEN/THEN,
+  code, paths, and commands in English. Write a change's design.md and
+  tasks.md in English.
+
+  Project: AI Customer Support Assistant — a Persian RTL chat assistant for
+  online shops with a support-admin panel, a store panel and a demo
+  storefront. Version v2 (support + shopping assistance), synthetic data.
+  Stack: Next.js 16 App Router (src/), React 19, TypeScript ~6.0, Tailwind 4,
+  shadcn/ui RTL, PostgreSQL with Prisma 7.10 (not 8), Better Auth, Zod,
+  model via ModelPort (Liara AI, OpenAI-compatible), SSE, deployed on Liara.
+  Two builders: Claude and Codex. Ownership and Git rules: docs/build-plan.md.
+
+  Read before writing any artifact:
+  - AGENTS.md: implementation rules, ownership, how to talk with the owner.
+  - The PRD sections for the stories in scope (prd/03 - PRD Sections/):
+    behavior and acceptance criteria are copied from there, never invented.
+  - docs/architecture.md and docs/data-model.md.
+  - design.md (repository root): the visual system. A change's own design.md
+    is its technical design only.
+
+  The owner is not a developer. Ask only product questions, in plain Persian,
+  at most three at a time. Decide technical details yourself.
+
+rules:
+  proposal:
+    - One bounded change for a small group of stories. List the US ids in scope and what is out of scope.
+    - Explain in plain Persian why the change is needed and who benefits.
+    - Name the PRD sections and decisions (DEC-xxx) it implements.
+    - List unanswered product questions instead of guessing.
+  specs:
+    - Only observable behavior. No frameworks, file paths, or table names.
+    - Every requirement cites its PRD source (US, AC, DEC) and has at least one scenario.
+    - Cover empty, error, validation, permission and confirmation states when they apply.
+    - Use the exact UI wording from PRD-05a/05b/05c.
+    - For a MODIFIED requirement, copy the full current requirement with all scenarios, then edit it.
+  design:
+    - English. Record routes, contracts (src/contracts), domain functions, Prisma models used, components, and folder ownership.
+    - Reuse src/components/ui, src/components/shared, and existing domain functions.
+    - No new package, migration, or shared-file change unless the owner of that file (Claude) does it.
+  tasks:
+    - English. Small checkbox tasks grouped by area, each naming the files it touches.
+    - End with verification: npm run lint, npm run build, npm test, and each scenario in the browser at phone and desktop width in RTL.
+
+operations:
+  apply:
+    guidance:
+      - Work on branch claude/<change> or codex/<change> from origin/build; open a PR to build.
+      - Report progress and blocking product questions in plain Persian.
+      - Mark a task [x] only after its work and checks pass. Ask before widening scope.
+  archive:
+    guidance:
+      - Archive only when no CRITICAL verify finding remains.
+      - Sync delta specs into openspec/specs, update Delivery Status in product.md, and summarize in plain Persian.
