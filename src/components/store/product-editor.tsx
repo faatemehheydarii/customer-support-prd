@@ -205,7 +205,7 @@ export function ProductEditor({ product, attributes, canEdit }: { product: Produ
           <CardHeader><CardTitle>تصویرها</CardTitle></CardHeader>
           <CardContent>
             {canEdit ? (
-              <ProductImages productId={product.id} canEdit />
+              <ProductImages productId={product.id} canEdit={canEdit} />
             ) : (
               <p className="text-caption text-muted-foreground">نمایش تصویرها برای حساب فقط‌خواندنی در این نسخه در دسترس نیست.</p>
             )}
