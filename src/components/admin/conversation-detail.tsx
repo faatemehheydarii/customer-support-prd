@@ -27,8 +27,13 @@ type ConversationDetailProps = {
   conversation: MockAdminConversationDetail;
   queueItem: MockAdminQueueItem;
   currentAdminId: string;
+  returnHref?: string;
   historyLoadState?: "ready" | "error";
 };
+
+function hasReferralContext(queueItem: MockAdminQueueItem): boolean {
+  return queueItem.hasHumanHistory || queueItem.state === "S3" || queueItem.state === "S4";
+}
 
 function Message({ message }: { message: MockAdminConversationMessage }) {
   if (message.sender === "system") {
@@ -146,10 +151,12 @@ function DeliveryBundle({
             </section>
           )}
 
-          <section className="space-y-1">
-            <h3 className="text-label font-medium">علت ارجاع</h3>
-            <p className="text-body">{REFERRAL_REASONS[queueItem.referralReason]}</p>
-          </section>
+          {hasReferralContext(queueItem) && (
+            <section className="space-y-1">
+              <h3 className="text-label font-medium">علت ارجاع</h3>
+              <p className="text-body">{REFERRAL_REASONS[queueItem.referralReason]}</p>
+            </section>
+          )}
 
           {conversation.missingInfo.length > 0 && (
             <section className="space-y-1">
@@ -205,6 +212,7 @@ export function ConversationDetail({
   conversation,
   queueItem,
   currentAdminId,
+  returnHref = "/admin",
   historyLoadState = "ready",
 }: ConversationDetailProps) {
   const [historyState, setHistoryState] = useState(historyLoadState);
@@ -222,7 +230,7 @@ export function ConversationDetail({
         title={conversation.conversationId}
         actions={
           <Button asChild variant="outline">
-            <Link href="/admin">
+            <Link href={returnHref}>
               <ArrowRight aria-hidden="true" />
               بازگشت
             </Link>
@@ -232,8 +240,12 @@ export function ConversationDetail({
 
       <div className="mb-5 flex flex-wrap items-center gap-3">
         <StatusBadge state={queueItem.state} />
-        <span className="text-body text-muted-foreground">{REFERRAL_REASONS[queueItem.referralReason]}</span>
-        <span className="text-caption text-muted-foreground">{queueItem.referralId}</span>
+        {hasReferralContext(queueItem) && (
+          <>
+            <span className="text-body text-muted-foreground">{REFERRAL_REASONS[queueItem.referralReason]}</span>
+            <span className="text-caption text-muted-foreground">{queueItem.referralId}</span>
+          </>
+        )}
         {queueItem.assignee && (
           <span className="text-caption text-muted-foreground">مسئول: {queueItem.assignee.name}</span>
         )}
