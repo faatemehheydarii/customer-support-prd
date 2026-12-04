@@ -1,0 +1,48 @@
+.admin-panel > div {
+  min-height: 100vh;
+}
+
+@media (max-width: 640px) {
+  .admin-panel > div {
+    flex-direction: column;
+  }
+
+  .admin-panel > div > aside {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: grid;
+    width: 100%;
+    min-height: 0;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .admin-panel > div > aside > div:first-child {
+    padding: 0.75rem 1rem;
+    white-space: nowrap;
+  }
+
+  .admin-panel > div > aside > nav {
+    min-width: 0;
+    flex-direction: row;
+    overflow-x: auto;
+    padding-inline: 0.5rem;
+  }
+
+  .admin-panel > div > aside > nav > a {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    border-inline-start-width: 0;
+    border-block-end: 4px solid transparent;
+  }
+
+  .admin-panel > div > aside > div:last-child {
+    display: none;
+  }
+
+  .admin-panel > div > main {
+    width: 100%;
+    padding: 1rem;
+  }
+}
