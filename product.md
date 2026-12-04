@@ -69,7 +69,7 @@ Q-07 (names), Q-08 (product name), Q-47, Q-48, Q-49, D-03 (budget).
 | Base: Next.js, design system, contracts, schema, seed, staff login | built | (setup), add-staff-login |
 | Demo storefront + chat page | built; chat on real data | add-chat-page |
 | Assistant pipeline (EP-01, EP-02, EP-04) | built (fake or Liara model), polling 2 s | add-assistant-pipeline |
-| Shopping assistance (EP-08) | recommend + alternatives built; images, rescue not built | add-assistant-pipeline |
-| Admin panel (EP-03, EP-07, US-06-02) | queue + detail on mock data (Codex); data functions ready | add-admin-queue, add-admin-conversation |
-| Store panel (EP-05, settings, users, report) | not built | — |
+| Shopping assistance (EP-08) | recommend, alternatives, purchase rescue, image upload (API + component) built | add-assistant-pipeline, add-purchase-rescue |
+| Admin panel (EP-03, EP-07, US-06-02) | queue, detail, actions, bot conversations, pause control on real data | add-admin-queue, add-admin-conversation, connect-admin-real-data, add-admin-bot-review |
+| Store panel (EP-05, settings, users, report) | server functions built; SCR-20/21 pages built; SCR-22..28 pages not built (Codex) | (store data), store-inventory |
 | Deploy on Liara | live: customersupport.liara.run | (setup) |
