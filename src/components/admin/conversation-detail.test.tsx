@@ -7,6 +7,13 @@ vi.mock("next/link", () => ({
   default: ({ href, children, ...props }: { href: string; children: React.ReactNode }) =>
     createElement("a", { href, ...props }, children),
 }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+vi.mock("@/app/admin/conversation-actions", () => ({
+  closeAdminConversation: vi.fn(),
+  handBackToAssistant: vi.fn(),
+  replyToConversation: vi.fn(),
+  takeOverAdminConversation: vi.fn(),
+}));
 
 import { ConversationDetail } from "./conversation-detail";
 
@@ -18,7 +25,7 @@ function render(routeKey: string, historyLoadState?: "ready" | "error") {
   return renderToStaticMarkup(createElement(ConversationDetail, {
     conversation,
     queueItem,
-    currentAdminId: "admin-test",
+    assistantPaused: false,
     historyLoadState,
   }));
 }
@@ -53,7 +60,7 @@ describe("ConversationDetail", () => {
     const markup = renderToStaticMarkup(createElement(ConversationDetail, {
       conversation,
       queueItem,
-      currentAdminId: "admin-test",
+      assistantPaused: false,
       returnHref: "/admin/bot-conversations",
     }));
 

@@ -13,7 +13,11 @@ import { ActionQueue } from "./action-queue";
 
 describe("ActionQueue data states", () => {
   it.each(["loading", "error"] as const)("does not render an empty-queue message while %s", (loadState) => {
-    const markup = renderToStaticMarkup(createElement(ActionQueue, { items: [], currentAdminId: "admin-test", loadState }));
+    const markup = renderToStaticMarkup(createElement(ActionQueue, {
+      items: [],
+      now: "2026-12-04T12:00:00.000Z",
+      loadState,
+    }));
 
     expect(markup).not.toContain("فعلاً درخواستی منتظر رسیدگی نیست.");
     if (loadState === "loading") {
@@ -28,7 +32,7 @@ describe("ActionQueue data states", () => {
     if (!item) throw new Error("Missing queue fixture");
     const markup = renderToStaticMarkup(createElement(ActionQueue, {
       items: [item],
-      currentAdminId: "admin-test",
+      now: "2026-12-04T12:00:00.000Z",
     }));
 
     expect(markup).toContain('href="/admin/conversations/c-2482"');
