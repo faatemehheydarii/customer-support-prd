@@ -45,6 +45,24 @@ describe("ConversationDetail", () => {
     expect(markup).not.toContain("تحویل می‌گیرم");
   });
 
+  it("shows bot-only history without referral fields and returns to the review list", () => {
+    const conversation = mockAdminConversationDetails.find((item) => item.routeKey === "c-2442");
+    const queueItem = mockAdminQueue.find((item) => item.routeKey === "c-2442");
+    if (!conversation || !queueItem) throw new Error("Missing bot-only fixture");
+
+    const markup = renderToStaticMarkup(createElement(ConversationDetail, {
+      conversation,
+      queueItem,
+      currentAdminId: "admin-test",
+      returnHref: "/admin/bot-conversations",
+    }));
+
+    expect(markup).toContain('href="/admin/bot-conversations"');
+    expect(markup).toContain("منبع: اطلاعات موجودی — نسخه ۳");
+    expect(markup).not.toContain("علت ارجاع");
+    expect(markup).not.toContain("ارجاع ۷۵۴");
+  });
+
   it("shows a retry state without rendering partial history", () => {
     const markup = render("c-2483", "error");
 

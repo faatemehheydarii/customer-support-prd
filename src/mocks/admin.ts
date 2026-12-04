@@ -40,6 +40,12 @@ export type MockAdminConversationMessage = {
   source?: { title: string; version: number; templated?: boolean };
 };
 
+export type MockAdminBotResponseType =
+  | "no-answer"
+  | "templated"
+  | "unknown-stock"
+  | "out-of-scope";
+
 export type MockAdminConversationDetail = {
   routeKey: string;
   conversationId: string;
@@ -51,6 +57,8 @@ export type MockAdminConversationDetail = {
   assistantActions: string[];
   suggestedAction?: string;
   messages: MockAdminConversationMessage[];
+  botResponseTypes?: MockAdminBotResponseType[];
+  reviewedResponseCount?: number;
   previousReferral?: {
     referralId: string;
     result: string;
@@ -222,6 +230,38 @@ export const mockAdminQueue: MockAdminQueueItem[] = [
     unread: false,
     hasHumanHistory: false,
   },
+  {
+    routeKey: "c-2438",
+    conversationId: "گفت‌وگو ۲۴۳۸",
+    referralId: "",
+    state: "S2",
+    referralReason: "no_valid_answer",
+    referralOpenedAt: hoursAgo(6),
+    lastUnansweredAt: hoursAgo(5),
+    latestCustomerMessage: "ارسال به شیراز چند روز طول می‌کشد؟",
+    customerMessages: ["ارسال به شیراز چند روز طول می‌کشد؟"],
+    productNames: [],
+    variantNames: [],
+    sampleOrderIds: [],
+    unread: false,
+    hasHumanHistory: false,
+  },
+  {
+    routeKey: "c-2437",
+    conversationId: "گفت‌وگو ۲۴۳۷",
+    referralId: "",
+    state: "S6",
+    referralReason: "no_valid_answer",
+    referralOpenedAt: hoursAgo(18),
+    closedAt: hoursAgo(12),
+    latestCustomerMessage: "می‌توانید سفارش من را تغییر دهید؟",
+    customerMessages: ["می‌توانید سفارش من را تغییر دهید؟"],
+    productNames: [],
+    variantNames: [],
+    sampleOrderIds: [],
+    unread: false,
+    hasHumanHistory: false,
+  },
 ];
 
 function message(
@@ -236,6 +276,82 @@ function message(
 }
 
 export const mockAdminConversationDetails: MockAdminConversationDetail[] = [
+  {
+    routeKey: "c-2442",
+    conversationId: "گفت‌وگو ۲۴۴۲",
+    summary: "موجودی کیف قهوه‌ای مشخص نبود و مشتری پاسخ را کافی دانست.",
+    relatedVariant: { productName: "کیف دستی", variantName: "قهوه‌ای" },
+    missingInfo: [],
+    assistantActions: ["موجودی گونه بررسی شد"],
+    botResponseTypes: ["unknown-stock"],
+    reviewedResponseCount: 0,
+    messages: [
+      message("c-2442", 1, "customer", "برای کیف قهوه‌ای موجودی دارید؟", hoursAgo(36)),
+      message("c-2442", 2, "assistant", "موجودی تأییدشدهٔ این گونه مشخص نیست.", hoursAgo(35), {
+        title: "اطلاعات موجودی",
+        version: 3,
+      }),
+      message("c-2442", 3, "customer", "پاسخ دستیار کافی بود.", hoursAgo(28)),
+      message("c-2442", 4, "system", "مکالمه با تأیید مشتری بسته شد.", hoursAgo(28)),
+    ],
+    closure: {
+      result: "حل‌شده",
+      basis: "customer_confirmed",
+      reason: "مشتری پاسخ را کافی دانست",
+      closedAt: hoursAgo(28),
+    },
+  },
+  {
+    routeKey: "c-2439",
+    conversationId: "گفت‌وگو ۲۴۳۹",
+    summary: null,
+    missingInfo: [],
+    assistantActions: [],
+    botResponseTypes: ["no-answer"],
+    messages: [
+      message("c-2439", 1, "customer", "سفارش من چه زمانی می‌رسد؟", hoursAgo(4)),
+    ],
+  },
+  {
+    routeKey: "c-2438",
+    conversationId: "گفت‌وگو ۲۴۳۸",
+    summary: "دستیار دربارهٔ زمان ارسال به شیراز پاسخ قالبی داده است.",
+    missingInfo: [],
+    assistantActions: [],
+    botResponseTypes: ["templated"],
+    reviewedResponseCount: 0,
+    messages: [
+      message("c-2438", 1, "customer", "ارسال به شیراز چند روز طول می‌کشد؟", hoursAgo(6)),
+      message("c-2438", 2, "assistant", "زمان ارسال را از راهنمای فروشگاه بررسی کنید.", hoursAgo(5), {
+        title: "پاسخ قالبی پشتیبانی",
+        version: 1,
+        templated: true,
+      }),
+    ],
+  },
+  {
+    routeKey: "c-2437",
+    conversationId: "گفت‌وگو ۲۴۳۷",
+    summary: "درخواست تغییر سفارش خارج از اختیار دستیار بود.",
+    missingInfo: [],
+    assistantActions: [],
+    botResponseTypes: ["out-of-scope"],
+    reviewedResponseCount: 1,
+    messages: [
+      message("c-2437", 1, "customer", "می‌توانید سفارش من را تغییر دهید؟", hoursAgo(18)),
+      message("c-2437", 2, "assistant", "برای تغییر سفارش با پشتیبان تماس بگیرید.", hoursAgo(17), {
+        title: "پاسخ درخواست خارج از اختیار",
+        version: 1,
+      }),
+      message("c-2437", 3, "system", "مکالمه بدون تأیید بسته شد.", hoursAgo(12)),
+    ],
+    closure: {
+      result: "بسته — بدون تأیید",
+      basis: "unconfirmed",
+      reason: "پاسخی از مشتری دریافت نشد",
+      closedAt: hoursAgo(12),
+    },
+  },
   {
     routeKey: "c-2481",
     conversationId: "گفت‌وگو ۲۴۸۱",

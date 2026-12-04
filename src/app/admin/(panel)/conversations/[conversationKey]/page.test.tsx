@@ -31,6 +31,16 @@ describe("AdminConversationPage", () => {
     expect(page).toBeTruthy();
   });
 
+  it("returns bot review conversations to the review list", async () => {
+    const page = await AdminConversationPage({
+      params: Promise.resolve({ conversationKey: "c-2442" }),
+      searchParams: Promise.resolve({ returnTo: "/admin/bot-conversations" }),
+    });
+
+    expect(page).toBeTruthy();
+    expect(page).toMatchObject({ props: { returnHref: "/admin/bot-conversations" } });
+  });
+
   it("returns not-found for an unknown fixture key", async () => {
     await expect(AdminConversationPage({
       params: Promise.resolve({ conversationKey: "missing" }),

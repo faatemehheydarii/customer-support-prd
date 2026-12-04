@@ -19,12 +19,15 @@ export default async function AdminConversationPage({
   const conversation = mockAdminConversationDetails.find((item) => item.routeKey === conversationKey);
   const queueItem = mockAdminQueue.find((item) => item.routeKey === conversationKey);
   if (!conversation || !queueItem) notFound();
+  const requestedReturnTo = Array.isArray(search.returnTo) ? search.returnTo[0] : search.returnTo;
+  const returnHref = requestedReturnTo === "/admin/bot-conversations" ? requestedReturnTo : "/admin";
 
   return (
     <ConversationDetail
       conversation={conversation}
       queueItem={queueItem}
       currentAdminId={admin.id}
+      returnHref={returnHref}
     />
   );
 }
