@@ -123,6 +123,8 @@ report is in plain, short Persian.
   (not 7)**, Tailwind 4, shadcn/ui (RTL).
 - PostgreSQL with **Prisma 7.10 (not 8)**, `@prisma/adapter-pg`. Raw SQL only
   in `src/server/db` for row locks and the partial unique index.
+- **next.config is replaced on Liara.** Only `output: "standalone"` survives the deploy. Do not
+  use `cacheComponents`, `instant`, turbopack rules or other config-dependent features.
 - **No Prisma Migrate.** Its engine binary cannot be downloaded in every
   environment we use. Migrations are plain SQL files in `prisma/sql/`, applied
   by `npm run db:migrate` locally and by `src/instrumentation.ts` when the server

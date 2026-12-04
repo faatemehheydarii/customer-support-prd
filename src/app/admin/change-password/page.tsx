@@ -2,7 +2,6 @@ import { AdminPasswordForm } from "@/components/admin/admin-password-form";
 import { getSafeAdminNextPath } from "@/components/admin/admin-return-path";
 import { requireAdminPage } from "@/app/admin/access";
 
-export const instant = false;
 
 export default async function AdminChangePasswordPage({
   searchParams,

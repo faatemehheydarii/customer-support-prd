@@ -3,7 +3,6 @@ import { AdminLoginForm } from "@/components/admin/admin-login-form";
 import { getSafeAdminNextPath } from "@/components/admin/admin-return-path";
 import { currentUser } from "@/server/auth/guards";
 
-export const instant = false;
 
 export default async function AdminLoginPage({
   searchParams,
