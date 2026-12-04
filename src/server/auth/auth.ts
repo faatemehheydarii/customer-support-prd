@@ -1,5 +1,6 @@
 import "server-only";
 import { betterAuth } from "better-auth";
+import { APIError } from "better-auth/api";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
 import { username } from "better-auth/plugins";
@@ -19,6 +20,17 @@ export const auth = betterAuth({
       isSupportAdmin: { type: "boolean", required: false, defaultValue: false, input: false },
       storeRole: { type: "string", required: false, input: false },
       mustChangePassword: { type: "boolean", required: false, defaultValue: false, input: false },
+    },
+  },
+  // A deactivated account cannot sign in; the login page shows the same general message (ENV-39).
+  databaseHooks: {
+    session: {
+      create: {
+        before: async (session) => {
+          const u = await db.user.findUnique({ where: { id: session.userId }, select: { isActive: true } });
+          if (!u?.isActive) throw new APIError("UNAUTHORIZED", { message: "invalid credentials" });
+        },
+      },
     },
   },
   plugins: [username(), nextCookies()],

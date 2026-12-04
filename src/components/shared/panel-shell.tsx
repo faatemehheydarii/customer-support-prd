@@ -2,12 +2,18 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { authClient } from "@/lib/auth-client";
+import { panelOf } from "@/lib/panels";
+import { SignOutButton } from "@/components/auth/sign-out-button";
 
 export type NavItem = { href: string; label: string; icon?: React.ReactNode; badge?: React.ReactNode };
 
 /** Panel shell: dark teal rail on the start side + content (design.md). */
 export function PanelShell({ title, nav, userName, children }: { title: string; nav: NavItem[]; userName?: string; children: React.ReactNode }) {
   const current = usePathname();
+  const panel = panelOf(current);
+  const { data } = authClient.useSession();
+  const name = userName ?? data?.user.name;
   return (
     <div className="flex min-h-screen">
       <aside className="flex w-60 shrink-0 flex-col bg-sidebar text-sidebar-foreground">
@@ -33,7 +39,11 @@ export function PanelShell({ title, nav, userName, children }: { title: string; 
             );
           })}
         </nav>
-        {userName && <div className="border-t border-sidebar-active px-5 py-4 text-caption text-sidebar-muted-foreground">{userName}</div>}
+        {/* User name and sign-out (ENV-37) */}
+        <div className="flex items-center justify-between gap-2 border-t border-sidebar-active px-5 py-4 text-caption text-sidebar-muted-foreground">
+          <span className="truncate">{name ?? ""}</span>
+          {panel && <SignOutButton panel={panel} className="text-sidebar-foreground" />}
+        </div>
       </aside>
       <main className="min-w-0 flex-1 px-8 py-8">{children}</main>
     </div>
