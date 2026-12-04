@@ -1,6 +1,6 @@
-import { PageHeader } from "@/components/shared/page-header";
+import { ActionQueue } from "@/components/admin/action-queue";
+import { mockAdminQueue } from "@/mocks/admin";
 
-// SCR-10 action queue — built in change `add-admin-queue` (Codex).
 export default function AdminQueuePage() {
-  return <PageHeader title="صف اقدام" />;
+  return <ActionQueue items={mockAdminQueue} />;
 }
