@@ -6,6 +6,7 @@ const opened = (minute: number) => new Date(Date.UTC(2026, 0, 1, 0, minute)).toI
 
 function item(overrides: Partial<MockAdminQueueItem>): MockAdminQueueItem {
   return {
+    routeKey: "c-1",
     conversationId: "گفت‌وگو ۱",
     referralId: "ارجاع ۱",
     state: "S3",

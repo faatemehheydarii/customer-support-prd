@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import Link from "next/link";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { AlertCircle, Clock3, Info, RefreshCw, Search, SearchX } from "lucide-react";
 import { REFERRAL_REASONS } from "@/contracts/enums";
@@ -19,6 +20,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatusBadge } from "@/components/shared/status-badge";
+import {
+  isMockConversationRead,
+  markMockConversationRead,
+  MOCK_CONVERSATION_READ_EVENT,
+} from "./mock-conversation-read-state";
 
 const QUEUE_VIEWS: { value: ActionQueueView; label: string }[] = [
   { value: "all", label: "همه" },
@@ -29,6 +35,7 @@ const QUEUE_VIEWS: { value: ActionQueueView; label: string }[] = [
 
 type ActionQueueProps = {
   items: MockAdminQueueItem[];
+  currentAdminId: string;
   loadState?: "ready" | "loading" | "error";
 };
 
@@ -59,12 +66,33 @@ function QueueLoading() {
   );
 }
 
-export function ActionQueue({ items, loadState = "ready" }: ActionQueueProps) {
+export function ActionQueue({ items, currentAdminId, loadState = "ready" }: ActionQueueProps) {
   const router = useRouter();
   const [view, setView] = useState<ActionQueueView>("all");
   const [assignee, setAssignee] = useState<ActionQueueAssigneeFilter>("all");
   const [query, setQuery] = useState("");
   const [isRefreshing, startRefresh] = useTransition();
+  const [readRouteKeys, setReadRouteKeys] = useState<Set<string>>(() => new Set());
+
+  useEffect(() => {
+    function syncReadState() {
+      setReadRouteKeys(
+        new Set(
+          items
+            .filter((item) => isMockConversationRead(currentAdminId, item.routeKey))
+            .map((item) => item.routeKey),
+        ),
+      );
+    }
+
+    syncReadState();
+    window.addEventListener(MOCK_CONVERSATION_READ_EVENT, syncReadState);
+    window.addEventListener("storage", syncReadState);
+    return () => {
+      window.removeEventListener(MOCK_CONVERSATION_READ_EVENT, syncReadState);
+      window.removeEventListener("storage", syncReadState);
+    };
+  }, [items, currentAdminId]);
 
   const rows = useMemo(
     () => filterActionQueue(items, { view, assignee, query }),
@@ -210,12 +238,13 @@ export function ActionQueue({ items, loadState = "ready" }: ActionQueueProps) {
           <TableBody>
             {rows.map((item) => {
               const age = waitMinutes(item, view);
+              const isUnread = item.unread && !readRouteKeys.has(item.routeKey);
               const isLate = view !== "closed" && item.state === "S4" && age >= 15;
               const waitColor = age >= 30 ? "text-destructive" : age >= 15 ? "text-amber-700" : "text-muted-foreground";
               const time = view === "closed" ? item.closedAt : item.lastUnansweredAt ?? item.referralOpenedAt;
 
               return (
-                <TableRow key={item.conversationId} className={item.unread ? "border-s-2 border-primary bg-secondary/60" : undefined}>
+                <TableRow key={item.conversationId} className={isUnread ? "border-s-2 border-primary bg-secondary/60" : undefined}>
                   <TableCell className="min-w-40">
                     <div className="flex flex-col items-start gap-1">
                       <StatusBadge state={item.state} />
@@ -231,12 +260,19 @@ export function ActionQueue({ items, loadState = "ready" }: ActionQueueProps) {
                   <TableCell className="max-w-80">
                     <div className="flex flex-col gap-1">
                       <div className="flex min-w-0 items-center gap-2">
-                        {item.unread && (
+                        {isUnread && (
                           <span className="shrink-0 text-caption font-medium text-primary" aria-label="پیام تازه">
                             <span aria-hidden="true">●</span> پیام تازه
                           </span>
                         )}
-                        <span className="truncate" title={item.latestCustomerMessage}>{item.latestCustomerMessage}</span>
+                        <Link
+                          href={`/admin/conversations/${encodeURIComponent(item.routeKey)}`}
+                          onClick={() => markMockConversationRead(currentAdminId, item.routeKey)}
+                          className="truncate text-primary underline-offset-4 hover:underline"
+                          title={item.latestCustomerMessage}
+                        >
+                          {item.latestCustomerMessage}
+                        </Link>
                       </div>
                       <span className="text-caption text-muted-foreground">{item.conversationId}</span>
                     </div>
