@@ -168,7 +168,7 @@ function alternatives(i: DecideInput, ref: CatalogProduct, size: string): Produc
     .slice(0, 3)
     .map(({ p, v }) => {
       const diff = p.price != null && ref.price != null && p.price < ref.price ? "ارزان‌تر" : diffText(ref, p);
-      return { productId: p.code, name: p.name, variantLabel: `${v!.color} · ${v!.size}`, price: p.price, imageUrl: null, line: { kind: "diff" as const, text: diff } };
+      return { productId: p.code, name: p.name, variantLabel: `${v!.color} · ${v!.size}`, price: p.price, imageUrl: sampleImage(p.code), line: { kind: "diff" as const, text: diff } };
     });
 }
 
@@ -210,7 +210,7 @@ function recommend(i: DecideInput): Decision {
     replies: [{
       body: "این‌ها با خواسته شما جور درمی‌آیند:",
       answerType: "catalog",
-      cards: scored.map(({ p, matched }) => ({ productId: p.code, name: p.name, price: p.price, imageUrl: null, line: { kind: "reason" as const, text: (matched.length ? matched : Object.values(p.attributes).flat().slice(0, 2)).join(" · ") } })),
+      cards: scored.map(({ p, matched }) => ({ productId: p.code, name: p.name, price: p.price, imageUrl: sampleImage(p.code), line: { kind: "reason" as const, text: (matched.length ? matched : Object.values(p.attributes).flat().slice(0, 2)).join(" · ") } })),
       afterCards: "برای موجودی هرکدام، رنگ و سایز را بگویید.",
       action: confirm,
     }],
@@ -234,6 +234,9 @@ function knowledge(i: DecideInput): Decision {
     events: [{ type: "EV-04", payload: { kind: "knowledge", sources: pick.map((k) => k.id) } }],
   };
 }
+
+/** Sample illustration shipped in public/products (until uploads exist in the store panel). */
+const sampleImage = (code: string) => `/products/${code}.svg`;
 
 function tokens(s: string) {
   return s.replace(/[؟?.،,:!]/g, " ").split(/\s+/).filter((w) => w.length > 2 && !STOP.has(w));
