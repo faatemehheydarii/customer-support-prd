@@ -16,7 +16,7 @@ export default function DemoStorefront() {
             فروشگاه نمایشی
           </div>
           <Button asChild variant="outline">
-            <Link href="/chat">
+            <Link href="/chat" target="_blank" rel="noopener">
               <MessageCircleIcon />
               پشتیبانی آنلاین
             </Link>
@@ -44,8 +44,11 @@ export default function DemoStorefront() {
         </ul>
       </main>
 
+      {/* Opens in a new tab: the chat page has no link to other pages (PRD-05a), so the store stays open. */}
       <Link
         href="/chat"
+        target="_blank"
+        rel="noopener"
         className="fixed bottom-6 start-6 flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-label font-medium text-primary-foreground shadow-lg hover:bg-primary-hover"
       >
         <MessageCircleIcon className="size-5" aria-hidden />
