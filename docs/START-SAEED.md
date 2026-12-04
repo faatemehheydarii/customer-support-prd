@@ -1,5 +1,7 @@
 <div dir="rtl">
 
+> **Latest:** read `docs/HANDOFF-SAEED-2026-12-04.md` first; it overrides this file where they differ.
+
 # ‏شروع کار سعید با Codex
 
 > ‏این فایل را سعید می‌خواند و بخش «پیام اول به Codex» را عیناً به Codex می‌دهد. همه اسناد دیگر داخل مخزن‌اند و Codex خودش آن‌ها را می‌خواند.
@@ -144,3 +146,10 @@ Server functions in `src/server/store/` (call the guard first; each write return
   sent to `/store/change-password?next=…` — please build that page (same form as the admin one).
 - The menu hides items the role cannot see (DEC-316): staff see the first four; «کاربران و مجوزها» and
   «گزارش» are manager only.
+
+## Product images (Dec 4)
+
+In the SCR-22 product edit view, add `<ProductImages productId={id} canEdit={canEditProducts} />` from
+`@/components/shared/product-images`. It uploads, removes and picks the primary image through
+`/api/store/products/[productId]/images` (permission «محصولات و گونه‌ها»). The primary image replaces the
+sample illustration in the demo store and in chat product cards.

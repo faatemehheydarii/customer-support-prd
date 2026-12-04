@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export default async function DemoStorefront() {
   const list = await listProducts("active");
   const products = (await Promise.all(list.map((p) => productDetail(p.id)))).flatMap((d) =>
-    d?.approved ? [{ code: d.code, name: d.approved.name, price: d.approved.price, material: d.approved.attributes["جنس"] ?? [] }] : [],
+    d?.approved ? [{ code: d.code, image: d.image, name: d.approved.name, price: d.approved.price, material: d.approved.attributes["جنس"] ?? [] }] : [],
   );
   return (
     <div className="flex min-h-screen flex-col">
@@ -37,7 +37,7 @@ export default async function DemoStorefront() {
             <li key={p.code}>
               <Card className="h-full overflow-hidden">
                 {/* eslint-disable-next-line @next/next/no-img-element -- static sample illustration */}
-                <img src={`/products/${p.code}.svg`} alt={p.name} className="aspect-[4/5] w-full bg-muted object-cover" />
+                <img src={p.image} alt={p.name} className="aspect-[4/5] w-full bg-muted object-cover" />
                 <CardContent className="flex flex-col gap-1 p-4">
                   <span className="text-label font-medium">{p.name}</span>
                   <span className="text-caption text-muted-foreground">{p.material.join("، ")}</span>

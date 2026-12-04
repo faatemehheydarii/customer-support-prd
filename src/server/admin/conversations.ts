@@ -141,8 +141,79 @@ export async function closeConversation(conversationId: string, userId: string, 
   return { ok: true as const };
 }
 
-/** US-07-05 pause / resume the assistant (W4). */
-export async function setAssistantPaused(paused: boolean) {
+/** US-07-05 pause / resume the assistant (W4). Logged with the admin for the panel banner. */
+export async function setAssistantPaused(paused: boolean, userId: string) {
+  const before = await assistantPaused();
+  if (before === paused) return;
   await db.storeSettings.update({ where: { id: 1 }, data: { assistantPaused: paused } });
+  await db.settingChange.create({ data: { settingKey: "assistantPaused", oldValue: String(before), newValue: String(paused), actorUserId: userId } });
   await logEvent("EV-19", { actorType: "admin", payload: { paused } });
+}
+
+/** Banner data: «پاسخ خودکار متوقف است — از [زمان] توسط [نام ادمین].» */
+export async function pauseState() {
+  const paused = await assistantPaused();
+  if (!paused) return { paused, since: null, by: null };
+  const c = await db.settingChange.findFirst({ where: { settingKey: "assistantPaused", newValue: "true" }, orderBy: { changedAt: "desc" } });
+  const u = c?.actorUserId ? await db.user.findUnique({ where: { id: c.actorUserId } }) : null;
+  return { paused, since: c?.changedAt.toISOString() ?? null, by: full(u) || null };
+}
+
+/**
+ * SCR-12 «گفت‌وگوهای دستیار» (US-06-02): conversations the assistant handled without a human.
+ * Returns queue-item and detail pairs in the mock shapes for buildBotReviewItems().
+ */
+export async function botConversations(currentUserId: string): Promise<{ queueItems: MockAdminQueueItem[]; details: MockAdminConversationDetail[] }> {
+  const convs = await db.conversation.findMany({
+    where: { hasHumanHistory: false, messages: { some: { sender: "customer" } } },
+    orderBy: { lastCustomerMessageAt: "desc" },
+    take: 200,
+    include: {
+      messages: { orderBy: { createdAt: "asc" }, include: { reviewMarks: { select: { id: true } } } },
+      reads: { where: { userId: currentUserId } },
+    },
+  });
+  const queueItems: MockAdminQueueItem[] = [];
+  const details: MockAdminConversationDetail[] = [];
+  for (const c of convs) {
+    const customer = c.messages.filter((m) => m.sender === "customer");
+    const assistant = c.messages.filter((m) => m.sender === "assistant");
+    const last = customer.at(-1)!;
+    const types = new Set<"no-answer" | "templated" | "unknown-stock" | "out-of-scope">();
+    for (const m of assistant) {
+      if (m.answerType === "no_answer") types.add("no-answer");
+      if (m.checkResult === "template") types.add("templated");
+      if (m.body.includes("اطلاعات موجودی آن به‌روز نیست")) types.add("unknown-stock");
+    }
+    queueItems.push({
+      routeKey: c.id,
+      conversationId: c.id,
+      referralId: "",
+      state: c.state,
+      referralReason: "customer_request",
+      referralOpenedAt: c.createdAt.toISOString(),
+      latestCustomerMessage: last.body,
+      customerMessages: customer.map((m) => m.body),
+      productNames: c.topics,
+      variantNames: [],
+      sampleOrderIds: [],
+      unread: !c.reads[0] || c.reads[0].lastReadAt < last.createdAt,
+      hasHumanHistory: false,
+    });
+    details.push({
+      routeKey: c.id,
+      conversationId: c.id,
+      summary: null,
+      missingInfo: [],
+      assistantActions: [],
+      messages: c.messages.map((m) => ({ id: m.id, sender: m.sender, body: m.body, createdAt: m.createdAt.toISOString() })),
+      botResponseTypes: [...types],
+      reviewedResponseCount: assistant.filter((m) => m.reviewMarks.length > 0).length,
+    });
+  }
+  return { queueItems, details };
+}
+
+export async function assistantPaused() {
+  return (await db.storeSettings.findUnique({ where: { id: 1 }, select: { assistantPaused: true } }))?.assistantPaused ?? false;
 }

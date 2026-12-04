@@ -1,14 +1,18 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { AdminLogoutButton } from "./admin-logout-button";
+import { AssistantPauseControl } from "./assistant-pause-control";
 
-export function AdminPanelControls() {
+export function AdminPanelControls({ pause }: { pause: { paused: boolean; since: string | null; by: string | null } }) {
   return (
-    <div className="mb-6 flex flex-wrap items-center justify-end gap-3">
+    <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
+      <AssistantPauseControl {...pause} />
+      <div className="flex items-center gap-3">
       <Button asChild variant="outline">
         <Link href="/admin/change-password">تغییر رمز</Link>
       </Button>
       <AdminLogoutButton />
+      </div>
     </div>
   );
 }

@@ -1,11 +1,12 @@
 import "server-only";
 import { db } from "@/server/db/client";
+import { cardImages } from "@/server/store/images";
 import type { CatalogProduct, KnowledgeItem, SampleOrderItem, Vocabulary } from "@/domain/assistant/types";
 import type { WorkingHours } from "@/domain/rules/hours";
 
 // Approved data only (the latest approved version of each item). Small demo store: read per request.
 export async function loadStore() {
-  const [settings, attrDefs, products, knowledge, orders] = await Promise.all([
+  const [settings, attrDefs, products, knowledge, orders, images] = await Promise.all([
     db.storeSettings.findUnique({ where: { id: 1 } }),
     db.attributeDef.findMany({ include: { versions: { where: { approvalStatus: "approved" }, orderBy: { versionNo: "desc" }, take: 1 } } }),
     db.product.findMany({
@@ -21,6 +22,7 @@ export async function loadStore() {
     }),
     db.knowledgeVersion.findMany({ where: { approvalStatus: "approved" }, orderBy: [{ sourceId: "asc" }, { versionNo: "desc" }], distinct: ["sourceId"] }),
     db.sampleOrder.findMany(),
+    cardImages(),
   ]);
 
   const attrName = Object.fromEntries(attrDefs.filter((a) => a.versions[0]).map((a) => [a.id, a.versions[0].name]));
@@ -35,6 +37,7 @@ export async function loadStore() {
         id: p.id,
         code: p.code,
         name: v.name,
+        image: images[p.id] ?? `/products/${p.code}.svg`,
         price: v.price,
         attributes,
         variants: p.variants
