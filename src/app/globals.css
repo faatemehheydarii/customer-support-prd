@@ -102,6 +102,10 @@
 }
 
 @layer base {
+  /* Reserve the page scrollbar's space so panels do not change width between pages. */
+  html {
+    scrollbar-gutter: stable;
+  }
   * {
     @apply border-border outline-ring/50;
   }

@@ -218,7 +218,7 @@ export function ActionQueue({ items, now, loadState = "ready" }: ActionQueueProp
               const time = view === "closed" ? item.closedAt : item.lastUnansweredAt ?? item.referralOpenedAt;
 
               return (
-                <TableRow key={item.conversationId} className={isUnread ? "border-s-2 border-primary bg-secondary/60" : undefined}>
+                <TableRow key={item.conversationId} className={isUnread ? "bg-secondary/60" : undefined}>
                   <TableCell className="min-w-40">
                     <div className="flex flex-col items-start gap-1">
                       <StatusBadge state={item.state} />

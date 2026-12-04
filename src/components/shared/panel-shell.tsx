@@ -16,7 +16,7 @@ export function PanelShell({ title, nav, userName, children }: { title: string; 
   const name = userName ?? data?.user.name;
   return (
     <div className="flex min-h-screen">
-      <aside className="flex w-60 shrink-0 flex-col bg-sidebar text-sidebar-foreground">
+      <aside className="sticky top-0 flex h-screen w-60 shrink-0 flex-col bg-sidebar text-sidebar-foreground">
         <div className="px-5 py-5 text-title font-semibold">{title}</div>
         <nav className="flex flex-1 flex-col gap-1 px-3">
           {nav.map((item) => {
