@@ -125,7 +125,8 @@ report is in plain, short Persian.
   in `src/server/db` for row locks and the partial unique index.
 - **No Prisma Migrate.** Its engine binary cannot be downloaded in every
   environment we use. Migrations are plain SQL files in `prisma/sql/`, applied
-  by `npm run db:migrate` (also on every `npm start`). The generated client in
+  by `npm run db:migrate` locally and by `src/instrumentation.ts` when the server
+  starts (Liara runs a standalone build that skips `npm start`). The generated client in
   `src/generated/prisma` is committed; only Claude regenerates it
   (`npm run db:generate`) and adds SQL files. Never run `prisma migrate` or
   `prisma db push`.

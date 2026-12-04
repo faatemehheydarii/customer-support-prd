@@ -5,14 +5,15 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "npm run db:migrate && next start",
+    "start": "next start",
     "lint": "eslint",
     "test": "vitest run --passWithNoTests",
     "db:generate": "node scripts/db/generate.cjs",
     "db:migrate": "tsx scripts/db/migrate.ts",
     "db:seed": "tsx prisma/seed/index.ts",
     "db:reset": "tsx prisma/seed/index.ts",
-    "account": "tsx scripts/account.ts"
+    "account": "tsx scripts/account.ts",
+    "prebuild": "node scripts/db/bundle-sql.cjs"
   },
   "dependencies": {
     "@js-temporal/polyfill": "^0.5.1",
@@ -35,7 +36,7 @@
   },
   "devDependencies": {
     "@prisma/prisma-schema-wasm": "^8.1.0-2.59be4fda12412a79eeb9c2ae727b6aa723593323",
-    "@tailwindcss/turbopack": "4.3.3",
+    "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^20",
     "@types/pg": "^8.15.0",
     "@types/react": "^19",

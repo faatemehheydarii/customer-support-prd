@@ -69,5 +69,7 @@ change_note: "1.0 — CH-65: Better Auth (DEC-344)، OpenSpec (DEC-343)، لیا
 | ‏`MEDIA_PROVIDER` | ‏`liara` یا `local` |
 | ‏`MEDIA_ENDPOINT`، `MEDIA_BUCKET`، `MEDIA_ACCESS_KEY`، `MEDIA_SECRET_KEY` | ‏فضای ذخیره لیارا |
 | ‏`APP_ENV` | ‏`development` یا `test` |
+| ‏`SEED_DEMO` | ‏`true`: اگر کاتالوگ خالی باشد، هنگام شروع سرور داده‌ی نمونه بارگذاری می‌شود |
+| ‏`BOOTSTRAP_ADMIN_USERNAME`، `BOOTSTRAP_ADMIN_PASSWORD`، `BOOTSTRAP_MANAGER_USERNAME`، `BOOTSTRAP_MANAGER_PASSWORD` | ‏ساخت حساب‌های اولیه هنگام شروع سرور، فقط اگر نام کاربری وجود نداشته باشد. رمزها را پس از اولین اجرا حذف کنید |
 
 </div>
