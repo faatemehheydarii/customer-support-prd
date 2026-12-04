@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { Badge } from "@/components/ui/badge";
@@ -5,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { faNumber } from "@/lib/format";
-import { requireStoreManager } from "@/server/auth/guards";
+import { AccessError, requireStoreManager } from "@/server/auth/guards";
 import { report } from "@/server/store/report";
 import { ReportExportButton } from "./export-button";
 import { resolveReportRange } from "./date-range";
@@ -120,20 +121,24 @@ function ReportSections({ data }: { data: ReportData }) {
 
       <MetricGroup title="خرید و درخواست‌ها">
         <Metric label="پیشنهادهای محصول" value={faNumber(data.shopping.recommendations)} />
-        <Metric label="نیازهای پوشش‌داده‌نشده" value={faNumber(data.shopping.noResult)} />
+        <Metric label="جست‌وجوهای بی‌نتیجه" value={faNumber(data.shopping.noResult)} />
         <Metric label="پیشنهاد جایگزین" value={faNumber(data.shopping.alternatives)} />
         <Metric label="پرسش درباره محصول ناموجود" value={faNumber(data.shopping.outOfStockAsked)} />
         <p className="text-caption text-muted-foreground sm:col-span-2 xl:col-span-3">نتیجه خرید در دسترس نیست؛ داده سفارش ثبت نمی‌شود.</p>
-        <MissingMetric label="جست‌وجوهای بی‌نتیجه و محدودیت‌های پرتکرار" reason="سرویس فعلی این جزئیات را برای صفحه گزارش برنمی‌گرداند." />
+        <MissingMetric label="محدودیت‌های پرتکرار در جست‌وجوهای بی‌نتیجه" reason="سرویس فعلی این جزئیات را برای صفحه گزارش برنمی‌گرداند." />
         <MissingMetric label="کمک در تردید خرید: مانع و نتیجه" reason="سرویس فعلی این جزئیات را برای صفحه گزارش برنمی‌گرداند." />
-        <MissingMetric label="نیازهای پرتکرار" reason="فهرست ویژگی‌ها و مقدارهای پرتکرار در خروجی فعلی موجود نیست." />
+        <MissingMetric label="نیازهای پوشش‌داده‌نشده" reason="فهرست ویژگی‌ها و مقدارهای پرتکرار در خروجی فعلی موجود نیست." />
       </MetricGroup>
     </div>
   );
 }
 
 export default async function StoreReportPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
-  await requireStoreManager();
+  await requireStoreManager().catch((error: unknown) => {
+    if (!(error instanceof AccessError)) throw error;
+    if (error.status === 401) redirect("/login/store?next=%2Fstore%2Freport");
+    redirect("/denied?panel=store");
+  });
   const params = await searchParams;
   const range = resolveReportRange(first(params.range), first(params.from), first(params.to));
   const rangeOptions = [
