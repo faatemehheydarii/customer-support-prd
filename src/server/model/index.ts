@@ -37,6 +37,23 @@ const understandingSchema = z.object({
   attributes: z.record(z.string(), z.array(z.string())).nullish(),
 });
 
+/** The model reads intent; exact catalog values and explicit cues come from the rules (more reliable). */
+function mergeWithRules(m: Understanding, r: Understanding, clarifyProduct?: string | null): Understanding {
+  if (r.intent === "human" || (r.intent === "order" && r.orderCode)) return r;
+  if (clarifyProduct && (r.color || r.size) && m.intent !== "human") return { ...r, intent: "stock", product: m.product ?? r.product };
+  const attributes = { ...(r.attributes ?? {}), ...(m.attributes ?? {}) };
+  return {
+    ...m,
+    intent: m.intent === "unknown" ? r.intent : m.intent,
+    product: m.product ?? r.product,
+    color: m.color ?? r.color,
+    size: m.size ?? r.size,
+    orderCode: m.orderCode ?? r.orderCode,
+    topic: m.topic ?? r.topic,
+    attributes: Object.keys(attributes).length ? attributes : undefined,
+  };
+}
+
 function openAiCompatible(baseUrl: string, apiKey: string, model: string): ModelPort {
   async function chat(messages: { role: string; content: string }[], json: boolean, signal: AbortSignal) {
     const started = Date.now();
@@ -80,7 +97,7 @@ function openAiCompatible(baseUrl: string, apiKey: string, model: string): Model
         topic: pick(parsed.topic, v.topics),
         attributes,
       };
-      return { value: u, usage: r.usage, cost: r.cost, durationMs: r.durationMs };
+      return { value: mergeWithRules(u, understandByRules(i.text, v, { clarifyProduct: i.clarifyProduct }), i.clarifyProduct), usage: r.usage, cost: r.cost, durationMs: r.durationMs };
     },
     async compose(i, signal) {
       const tone = i.tone === "friendly" ? "گرم و صمیمی ولی مؤدب" : "رسمی و مؤدب";
