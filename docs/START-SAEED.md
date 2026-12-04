@@ -112,3 +112,14 @@ the stories in it. Then wait for my confirmation before proposing.
 - ‏پیش از شروع هر کار تازه `git pull` روی `build` بزن تا کار Claude را داشته باشی.
 
 </div>
+
+## Real data for the admin panel (Dec 4)
+
+The chat now stores real conversations. Instead of `src/mocks/admin.ts`, call the functions in
+`src/server/admin/conversations.ts` (same shapes as the mock types), always after `requireAdmin()`:
+
+- `listQueue(userId)` — SCR-10 rows
+- `conversationDetail(conversationId, userId)` — SCR-11 (also marks it read)
+- `takeOver`, `reply`, `handBack`, `closeConversation`, `setAssistantPaused` — EP-07 actions; each returns `{ ok }` or `{ ok: false, error }` with the Persian message to show
+
+Call them from your server actions or `src/app/api/admin/*` route handlers. Do not edit `src/server/`; ask Claude in the PR if a shape or action is missing.
