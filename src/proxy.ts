@@ -7,8 +7,11 @@ export async function proxy(req: NextRequest) {
   const panel = panelOf(req.nextUrl.pathname);
   if (!panel) return NextResponse.next();
 
-  const res = await fetch(new URL("/api/auth/get-session", req.nextUrl.origin), {
-    headers: { cookie: req.headers.get("cookie") ?? "" },
+  // Ask this same server process directly. The public address may not be reachable from inside
+  // the container (Liara), which made every signed-in user look signed out.
+  const self = `http://127.0.0.1:${process.env.PORT ?? 3000}`;
+  const res = await fetch(new URL("/api/auth/get-session", self), {
+    headers: { cookie: req.headers.get("cookie") ?? "", "x-forwarded-proto": req.nextUrl.protocol.replace(":", "") },
     cache: "no-store",
   }).catch(() => null);
   const data = res?.ok ? await res.json().catch(() => null) : null;
