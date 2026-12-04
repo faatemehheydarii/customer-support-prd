@@ -123,3 +123,24 @@ The chat now stores real conversations. Instead of `src/mocks/admin.ts`, call th
 - `takeOver`, `reply`, `handBack`, `closeConversation`, `setAssistantPaused` — EP-07 actions; each returns `{ ok }` or `{ ok: false, error }` with the Persian message to show
 
 Call them from your server actions or `src/app/api/admin/*` route handlers. Do not edit `src/server/`; ask Claude in the PR if a shape or action is missing.
+
+## Real data for the store panel (Dec 4)
+
+Server functions in `src/server/store/` (call the guard first; each write returns `{ ok }` or
+`{ ok: false, error }` with the Persian message to show next to the form):
+
+| Screen | File | Read guard | Write guard |
+|---|---|---|---|
+| SCR-20, SCR-21 بررسی موجودی | `inventory.ts`: `listDiscrepancies`, `openDiscrepancyCount`, `variantInventory`, `saveInventory`, `closeWithoutFix` | `requireStoreRole()` | `requireStorePermission("inventory")` |
+| SCR-22 محصولات و گونه‌ها, SCR-28 ویژگی‌ها | `catalog.ts`: `listProducts`, `productDetail`, `saveProduct`, `saveVariant`, `listAttributes`, `saveAttribute` | `requireStoreRole()` | `requireStorePermission("products")` |
+| SCR-23 دانشنامه | `knowledge.ts`: `listKnowledge`, `knowledgeDetail`, `saveKnowledge` | `requireStoreRole()` | `requireStorePermission("knowledge")` |
+| SCR-24 تنظیمات | `settings.ts`: `getSettings(includeSubscription)`, `updateSettings` | `requireStoreRole()` (subscription only for the manager) | `requireStorePermission("settings")` |
+| SCR-25, SCR-27 کاربران | `users.ts`: `listStaff`, `createStaff`, `updateStaff`, `setStaffActive`, `resetStaffPassword` | `requireStoreManager()` | `requireStoreManager()` |
+| SCR-26 گزارش | `report.ts`: `report(from, to)`, `eventsCsv(from, to)` | `requireStoreManager()` | — |
+
+- «تأیید» = `approve: true`, «ذخیره پیش‌نویس» = `approve: false`. Send the version the form was opened
+  with as `expectedVersion` / `expectedRowVersion`; a mismatch returns the «ویرایش هم‌زمان» error.
+- The store panel is gated by `src/proxy.ts` (login, role). A staff account with a temporary password is
+  sent to `/store/change-password?next=…` — please build that page (same form as the admin one).
+- The menu hides items the role cannot see (DEC-316): staff see the first four; «کاربران و مجوزها» and
+  «گزارش» are manager only.

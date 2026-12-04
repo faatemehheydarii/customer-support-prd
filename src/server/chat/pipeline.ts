@@ -69,6 +69,7 @@ async function answer(conversationId: string, text: string, store: StoreData, cl
       thresholdMinutes: store.settings.thresholdMinutes,
       clarifyTurns: clarifyProduct ? clarifyTurns : 0,
       now: new Date(),
+      capabilities: store.settings.capabilities,
       fmt: { time: (x) => faTime(x, store.settings.timezone), date: (x) => faDate(x, store.settings.timezone), price: faPrice, num: faNumber },
     });
 

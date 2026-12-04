@@ -22,6 +22,10 @@ export async function proxy(req: NextRequest) {
     url.searchParams.set("next", req.nextUrl.pathname + req.nextUrl.search);
     return NextResponse.redirect(url);
   }
+  // Temporary password: change it before anything else (ENV-34a). The page is /store/change-password.
+  if (user.mustChangePassword && req.nextUrl.pathname !== "/store/change-password") {
+    return NextResponse.redirect(new URL(`/store/change-password?next=${encodeURIComponent(req.nextUrl.pathname)}`, req.nextUrl.origin));
+  }
   if (!canEnter(panel, user)) {
     return NextResponse.redirect(new URL(`/denied?panel=${panel}`, req.nextUrl.origin));
   }

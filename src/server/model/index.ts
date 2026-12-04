@@ -101,7 +101,7 @@ function openAiCompatible(baseUrl: string, apiKey: string, model: string): Model
       return { value: mergeWithRules(u, understandByRules(i.text, v, { clarifyProduct: i.clarifyProduct }), i.clarifyProduct), usage: r.usage, cost: r.cost, durationMs: r.durationMs };
     },
     async compose(i, signal) {
-      const tone = i.tone === "friendly" ? "گرم و صمیمی ولی مؤدب" : "رسمی و مؤدب";
+      const tone = i.tone === "casual" ? "گرم و صمیمی ولی مؤدب" : "رسمی و مؤدب";
       const sys = `تو دستیار پشتیبانی یک فروشگاه آنلاین هستی. فقط «اطلاعات تأییدشده» را به فارسی روان، کوتاه و با لحن ${tone} برای پاسخ به سؤال مشتری بازنویسی کن. هیچ عدد، قول، موجودی یا اطلاعاتی بیرون از آن اضافه نکن. اگر چیزی در اطلاعات نیست، درباره‌اش چیزی نگو.${i.toneNote ? ` یادداشت لحن: ${i.toneNote}` : ""}`;
       const r = await chat([{ role: "system", content: sys }, { role: "user", content: `سؤال مشتری: ${i.question}\n\nاطلاعات تأییدشده:\n${i.facts}` }], false, signal);
       return { value: r.text.trim(), usage: r.usage, cost: r.cost, durationMs: r.durationMs };

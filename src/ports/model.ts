@@ -2,7 +2,7 @@
 import type { Understanding, Vocabulary } from "@/domain/assistant/types";
 
 export type ModelResult<T> = { value: T; usage: unknown; cost: number | null; durationMs: number };
-export type Tone = "formal" | "friendly";
+export type Tone = "formal" | "casual";
 
 export interface ModelPort {
   readonly name: string;
