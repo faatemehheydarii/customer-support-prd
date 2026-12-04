@@ -30,9 +30,8 @@ export default function DemoStorefront() {
           {mockCatalog.map((p) => (
             <li key={p.code}>
               <Card className="h-full overflow-hidden">
-                <div className="flex aspect-[4/5] items-center justify-center bg-muted text-muted-foreground">
-                  <ShoppingBagIcon className="size-10" aria-hidden />
-                </div>
+                {/* eslint-disable-next-line @next/next/no-img-element -- static sample illustration */}
+                <img src={`/products/${p.code}.svg`} alt={p.name} className="aspect-[4/5] w-full bg-muted object-cover" />
                 <CardContent className="flex flex-col gap-1 p-4">
                   <span className="text-label font-medium">{p.name}</span>
                   <span className="text-caption text-muted-foreground">{p.attributes["جنس"]?.join("، ")}</span>
