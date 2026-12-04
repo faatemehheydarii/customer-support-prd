@@ -2,11 +2,17 @@ import Link from "next/link";
 import { MessageCircleIcon, ShoppingBagIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { mockCatalog } from "@/mocks/catalog";
+import { listProducts, productDetail } from "@/server/store/catalog";
 import { faPrice } from "@/lib/format";
 
-// Demo storefront (ENV-04, DEC-158): a simple store page that opens the chat.
-export default function DemoStorefront() {
+export const dynamic = "force-dynamic";
+
+// Demo storefront (ENV-04, DEC-158): approved, active products from the database; opens the chat.
+export default async function DemoStorefront() {
+  const list = await listProducts("active");
+  const products = (await Promise.all(list.map((p) => productDetail(p.id)))).flatMap((d) =>
+    d?.approved ? [{ code: d.code, name: d.approved.name, price: d.approved.price, material: d.approved.attributes["جنس"] ?? [] }] : [],
+  );
   return (
     <div className="flex min-h-screen flex-col">
       <header className="border-b bg-card">
@@ -27,15 +33,15 @@ export default function DemoStorefront() {
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
         <h1 className="mb-6 text-title-lg font-bold">محصولات</h1>
         <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-          {mockCatalog.map((p) => (
+          {products.map((p) => (
             <li key={p.code}>
               <Card className="h-full overflow-hidden">
                 {/* eslint-disable-next-line @next/next/no-img-element -- static sample illustration */}
                 <img src={`/products/${p.code}.svg`} alt={p.name} className="aspect-[4/5] w-full bg-muted object-cover" />
                 <CardContent className="flex flex-col gap-1 p-4">
                   <span className="text-label font-medium">{p.name}</span>
-                  <span className="text-caption text-muted-foreground">{p.attributes["جنس"]?.join("، ")}</span>
-                  <span className="text-body tabular-nums">{faPrice(p.price)}</span>
+                  <span className="text-caption text-muted-foreground">{p.material.join("، ")}</span>
+                  {p.price != null && <span className="text-body tabular-nums">{faPrice(p.price)}</span>}
                 </CardContent>
               </Card>
             </li>
