@@ -7,6 +7,7 @@ import { ArrowRightIcon, ExternalLinkIcon } from "lucide-react";
 import { toast } from "sonner";
 import { ProductVariants } from "@/components/store/product-variants";
 import type { ProductAttribute, ProductDetailData } from "@/components/store/products-types";
+import { ProductImages } from "@/components/shared/product-images";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -198,6 +199,19 @@ export function ProductEditor({ product, attributes, canEdit }: { product: Produ
           onDirtyChange={setVariantDirty}
         />
       </div>
+
+      {product && (
+        <Card>
+          <CardHeader><CardTitle>تصویرها</CardTitle></CardHeader>
+          <CardContent>
+            {canEdit ? (
+              <ProductImages productId={product.id} canEdit />
+            ) : (
+              <p className="text-caption text-muted-foreground">نمایش تصویرها برای حساب فقط‌خواندنی در این نسخه در دسترس نیست.</p>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       {product && (
         <Card>
