@@ -9,8 +9,14 @@ import { logEvent } from "@/server/chat/events";
 
 export type PermissionInput = Partial<Record<"inventory" | "products" | "knowledge" | "settings", "edit" | "view">>;
 
+export const CATEGORIES = ["inventory", "products", "knowledge", "settings"] as const;
+export type Category = (typeof CATEGORIES)[number];
+
 export async function listStaff() {
   const users = await db.user.findMany({ where: { storeRole: { not: null } }, include: { permissions: true }, orderBy: { createdAt: "asc" } });
+  const names = new Map(users.map((u) => [u.id, u.name]));
+  const changerIds = users.flatMap((u) => u.permissions.map((p) => p.changedBy)).filter((x): x is string => !!x && !names.has(x));
+  if (changerIds.length) for (const u of await db.user.findMany({ where: { id: { in: changerIds } }, select: { id: true, name: true } })) names.set(u.id, u.name);
   return users.map((u) => ({
     id: u.id,
     username: u.username,
@@ -21,7 +27,27 @@ export async function listStaff() {
     isActive: u.isActive,
     mustChangePassword: u.mustChangePassword,
     permissions: Object.fromEntries(u.permissions.map((p) => [p.category, p.level])) as PermissionInput,
+    permissionChanges: Object.fromEntries(
+      u.permissions.map((p) => [p.category, { by: (p.changedBy && names.get(p.changedBy)) || "—", at: p.changedAt.toISOString() }]),
+    ) as Partial<Record<Category, { by: string; at: string }>>,
   }));
+}
+
+export async function staffDetail(userId: string) {
+  return (await listStaff()).find((u) => u.id === userId && u.role === "staff") ?? null;
+}
+
+/** One permission switch in the SCR-25 table: grant «edit» (after W3) or revoke to «view». */
+export async function setStaffPermission(managerId: string, userId: string, category: Category, level: "edit" | "view") {
+  const u = await db.user.findUnique({ where: { id: userId } });
+  if (!u || u.storeRole !== "staff") return { ok: false as const, error: "این حساب کارمند فروشگاه نیست." };
+  await db.storePermission.upsert({
+    where: { userId_category: { userId, category } },
+    create: { userId, category, level, changedBy: managerId },
+    update: { level, changedBy: managerId, changedAt: new Date() },
+  });
+  await logEvent("EV-25", { actorType: "store", payload: { userId, category, level } });
+  return { ok: true as const };
 }
 
 const USERNAME = /^[a-z0-9._-]{3,30}$/;
@@ -48,10 +74,19 @@ export async function createStaff(managerId: string, input: { username: string; 
 export async function updateStaff(managerId: string, userId: string, input: { firstName: string; lastName: string; permissions: PermissionInput }) {
   const u = await db.user.findUnique({ where: { id: userId } });
   if (!u || u.storeRole !== "staff") return { ok: false as const, error: "این حساب کارمند فروشگاه نیست." };
+  if (!input.firstName.trim() || !input.lastName.trim()) return { ok: false as const, error: "نام و نام خانوادگی را بنویسید." };
+  const current = await db.storePermission.findMany({ where: { userId } });
+  const changed = Object.entries(input.permissions).filter(([c, level]) => (current.find((p) => p.category === c)?.level ?? "view") !== level);
   await db.$transaction([
     db.user.update({ where: { id: userId }, data: { firstName: input.firstName.trim(), lastName: input.lastName.trim(), name: `${input.firstName} ${input.lastName}`.trim() } }),
-    db.storePermission.deleteMany({ where: { userId } }),
-    db.storePermission.createMany({ data: Object.entries(input.permissions).map(([category, level]) => ({ userId, category: category as "inventory", level: level!, changedBy: managerId })) }),
+    // Only the switches that changed get a new «آخرین تغییر» (AC-05-04-7).
+    ...changed.map(([category, level]) =>
+      db.storePermission.upsert({
+        where: { userId_category: { userId, category: category as Category } },
+        create: { userId, category: category as Category, level: level!, changedBy: managerId },
+        update: { level: level!, changedBy: managerId, changedAt: new Date() },
+      }),
+    ),
   ]);
   await logEvent("EV-25", { actorType: "store", payload: { userId, permissions: input.permissions } });
   await logEvent("EV-27", { actorType: "store", payload: { kind: "edit", userId } });
@@ -77,4 +112,9 @@ export async function resetStaffPassword(managerId: string, userId: string, temp
   await db.session.deleteMany({ where: { userId } });
   await logEvent("EV-27", { actorType: "store", payload: { kind: "temp_password", userId, by: managerId } });
   return { ok: true as const };
+}
+
+/** Store user changes their own password (ENV-34a); clears the temporary-password flag. */
+export async function clearMustChangePassword(userId: string) {
+  await db.user.update({ where: { id: userId }, data: { mustChangePassword: false } });
 }

@@ -9,7 +9,14 @@ import { SignOutButton } from "@/components/auth/sign-out-button";
 export type NavItem = { href: string; label: string; icon?: React.ReactNode; badge?: React.ReactNode };
 
 /** Panel shell: dark teal rail on the start side + content (design.md). */
-export function PanelShell({ title, nav, userName, children }: { title: string; nav: NavItem[]; userName?: string; children: React.ReactNode }) {
+export function PanelShell({ title, nav, userName, roleLabel, passwordHref, children }: {
+  title: string;
+  nav: NavItem[];
+  userName?: string;
+  roleLabel?: string;
+  passwordHref?: string;
+  children: React.ReactNode;
+}) {
   const current = usePathname();
   const panel = panelOf(current);
   const { data } = authClient.useSession();
@@ -40,9 +47,17 @@ export function PanelShell({ title, nav, userName, children }: { title: string; 
           })}
         </nav>
         {/* User name; sign-out here for the store panel (the admin panel has its own controls) — ENV-37 */}
-        <div className="flex items-center justify-between gap-2 border-t border-sidebar-active px-5 py-4 text-caption text-sidebar-muted-foreground">
-          <span className="truncate">{name ?? ""}</span>
-          {panel === "store" && <SignOutButton panel={panel} className="text-sidebar-foreground" />}
+        <div className="flex flex-col gap-2 border-t border-sidebar-active px-5 py-4 text-caption text-sidebar-muted-foreground">
+          <div className="flex flex-col">
+            <span className="truncate text-sidebar-foreground">{name ?? ""}</span>
+            {roleLabel && <span>{roleLabel}</span>}
+          </div>
+          {panel === "store" && (
+            <div className="flex items-center justify-between gap-2">
+              {passwordHref && <Link href={passwordHref} className="text-sidebar-foreground hover:font-bold">تغییر رمز</Link>}
+              <SignOutButton panel={panel} className="text-sidebar-foreground" />
+            </div>
+          )}
         </div>
       </aside>
       <main className="min-w-0 flex-1 px-8 py-8">{children}</main>

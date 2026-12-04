@@ -1,11 +1,11 @@
-import { requireStorePermission, withAccess } from "@/server/auth/guards";
+import { requireStorePermission, requireStoreRole, withAccess } from "@/server/auth/guards";
 import { addProductImage, listProductImages, removeProductImage, setPrimaryImage } from "@/server/store/images";
 
 // Product images of SCR-22 (US-08-05). Upload: multipart field «file» (+ «alt»).
 export async function GET(_req: Request, { params }: { params: Promise<{ productId: string }> }) {
   const { productId } = await params;
   return withAccess(async () => {
-    await requireStorePermission("products");
+    await requireStoreRole();
     return Response.json(await listProductImages(productId));
   });
 }

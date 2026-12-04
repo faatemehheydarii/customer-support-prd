@@ -27,6 +27,7 @@ export async function getSettings(includeSubscription: boolean) {
 }
 
 type Patch = Partial<{
+  timezone: string;
   freshnessThresholdMinutes: number | null;
   workingHours: WorkingHours;
   responseTimeText: string | null;
@@ -45,7 +46,9 @@ export async function updateSettings(userId: string, patch: Patch, expectedRowVe
   }
   const before = await db.storeSettings.findUniqueOrThrow({ where: { id: 1 } });
   if (before.rowVersion !== expectedRowVersion) return { ok: false as const, error: "ویرایش هم‌زمان: تنظیمات را کس دیگری تغییر داده است." };
+  if (patch.timezone !== undefined && !TIMEZONES.includes(patch.timezone)) return { ok: false as const, error: "منطقه زمانی معتبر نیست." };
   const data = {
+    ...(patch.timezone !== undefined && { timezone: patch.timezone }),
     ...(patch.freshnessThresholdMinutes !== undefined && { freshnessThresholdMinutes: patch.freshnessThresholdMinutes }),
     ...(patch.workingHours && { workingHours: patch.workingHours }),
     ...(patch.responseTimeText !== undefined && { responseTimeText: patch.responseTimeText }),
@@ -62,4 +65,19 @@ export async function updateSettings(userId: string, patch: Patch, expectedRowVe
     await logEvent("EV-24", { actorType: "store", payload: { key } });
   }
   return { ok: true as const };
+}
+
+export const TIMEZONES = ["Asia/Tehran", "Asia/Dubai", "Asia/Kabul", "Europe/Istanbul", "UTC"];
+
+/** «آخرین تغییر» per settings key: who and when (CR-07). Keys are StoreSettings field names. */
+export async function lastSettingChanges() {
+  const rows = await db.settingChange.findMany({ orderBy: { changedAt: "desc" }, take: 300 });
+  const latest = new Map<string, { actorUserId: string | null; changedAt: Date }>();
+  for (const r of rows) if (!latest.has(r.settingKey)) latest.set(r.settingKey, r);
+  const ids = [...new Set([...latest.values()].map((r) => r.actorUserId).filter((x): x is string => !!x))];
+  const users = await db.user.findMany({ where: { id: { in: ids } }, select: { id: true, name: true } });
+  const names = new Map(users.map((u) => [u.id, u.name]));
+  return Object.fromEntries(
+    [...latest].map(([key, r]) => [key, { by: (r.actorUserId && names.get(r.actorUserId)) || "—", at: r.changedAt.toISOString() }]),
+  ) as Record<string, { by: string; at: string } | undefined>;
 }
