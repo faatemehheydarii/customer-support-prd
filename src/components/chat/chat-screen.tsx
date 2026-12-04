@@ -6,6 +6,7 @@ import { StatusBar } from "./status-bar";
 import { MessageList } from "./message-list";
 import { ActionArea } from "./action-area";
 import { Composer } from "./composer";
+import { QuickTopics } from "./quick-topics";
 import { lastActionIndex, useConversation } from "./use-conversation";
 import { T } from "./texts";
 
@@ -22,6 +23,7 @@ export function ChatScreen() {
       <div className="flex h-full w-full max-w-2xl flex-col overflow-hidden bg-background md:rounded-xl md:border md:shadow-md">
         <ChatHeader storeName={view.storeName} state={view.state} onHuman={c.requestHuman} />
         <StatusBar state={view.state} supportName={view.supportName} />
+        {view.state !== "loading" && view.state !== "load_error" && <QuickTopics onSend={(t) => c.send(t)} disabled={view.state === "H5"} />}
 
         {view.state === "loading" ? (
           <div className="flex flex-1 items-center justify-center text-muted-foreground">
@@ -42,8 +44,7 @@ export function ChatScreen() {
             top={firstAssistant === 0 ? <WelcomeBlock storeName={view.storeName} /> : null}
             renderAfter={(m, i) => {
               if (!m.action) return null;
-              // Starters only while nothing has been sent yet (DEC-271).
-              if (m.action.kind === "starters" && view.messages.length > 1) return null;
+              if (m.action.kind === "starters") return null; // now the fixed QuickTopics bar (DEC-350)
               return (
                 <ActionArea
                   action={m.action}
