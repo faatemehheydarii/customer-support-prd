@@ -1,7 +1,6 @@
 "use client";
 import { Fragment, useEffect, useRef } from "react";
 import { ShoppingBagIcon, UserRoundIcon, AlertCircleIcon } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import type { ChatMessage } from "@/contracts/chat";
 import { ProductCard } from "./product-card";
@@ -32,7 +31,6 @@ function AgentBubble({ m }: { m: ChatMessage }) {
     <div className="flex items-end justify-end gap-2">
       <div className="flex max-w-[85%] flex-col items-end gap-1">
         <div className={cn("flex w-full flex-col gap-2 whitespace-pre-wrap rounded-xl rounded-ee-sm border px-4 py-2 text-body-lg", support ? "border-secondary bg-secondary text-secondary-foreground" : "bg-card")}>
-          {m.demo && <Badge variant="info" className="w-fit">{T.demoTag}</Badge>}
           <span>{m.body}</span>
           {m.cards && m.cards.length > 0 && (
             <div className="flex flex-col gap-2">

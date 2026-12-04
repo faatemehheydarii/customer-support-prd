@@ -73,7 +73,7 @@ function order({ u, orders }: DecideInput): Decision {
   if (!o) return { replies: [{ body: `سفارشی با شماره ${faDigits(u.orderCode)} در فروشگاه نمایشی پیدا نکردم. شماره را دوباره بررسی کنید یا با پشتیبان صحبت کنید.`, answerType: "partial", action: { kind: "handoff", label: "گفت‌وگو با پشتیبان" } }], next: S1, events: [{ type: "EV-04", payload: { kind: "sample_order", found: false } }] };
   const tracking = o.trackingCode ? ` کد رهگیری: ${o.trackingCode}.` : "";
   return {
-    replies: [{ body: `وضعیت سفارش ${faDigits(o.orderCode)}: ${o.statusText}.${tracking}`, answerType: "sample_order", demo: true, action: confirm, sourceRefs: [{ kind: "sample_order", id: o.orderCode }] }],
+    replies: [{ body: `وضعیت سفارش ${faDigits(o.orderCode)}: ${o.statusText}.${tracking}`, answerType: "sample_order", action: confirm, sourceRefs: [{ kind: "sample_order", id: o.orderCode }] }],
     next: S2confirm,
     events: [{ type: "EV-04", payload: { kind: "sample_order", found: true } }],
   };
