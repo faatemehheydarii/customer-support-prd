@@ -8,6 +8,10 @@ import { Client } from "pg";
 const dir = join(process.cwd(), "prisma", "sql");
 
 async function main() {
+  if (!process.env.DATABASE_URL) {
+    console.warn("DATABASE_URL is not set — skipping migrations");
+    return;
+  }
   const client = new Client({ connectionString: process.env.DATABASE_URL });
   await client.connect();
   try {
