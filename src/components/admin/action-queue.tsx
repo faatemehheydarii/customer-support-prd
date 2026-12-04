@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { AlertCircle, Clock3, Info, RefreshCw, Search, SearchX } from "lucide-react";
 import { REFERRAL_REASONS } from "@/contracts/enums";
@@ -10,7 +10,7 @@ import {
   type ActionQueueAssigneeFilter,
   type ActionQueueView,
 } from "@/domain/admin/action-queue";
-import { mockQueueNow, type MockAdminQueueItem } from "@/mocks/admin";
+import type { MockAdminQueueItem } from "@/mocks/admin";
 import { faMinutesAgo, faNumber, normalizeFa } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,11 +20,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatusBadge } from "@/components/shared/status-badge";
-import {
-  isMockConversationRead,
-  markMockConversationRead,
-  MOCK_CONVERSATION_READ_EVENT,
-} from "./mock-conversation-read-state";
 
 const QUEUE_VIEWS: { value: ActionQueueView; label: string }[] = [
   { value: "all", label: "همه" },
@@ -35,7 +30,7 @@ const QUEUE_VIEWS: { value: ActionQueueView; label: string }[] = [
 
 type ActionQueueProps = {
   items: MockAdminQueueItem[];
-  currentAdminId: string;
+  now: string;
   loadState?: "ready" | "loading" | "error";
 };
 
@@ -48,10 +43,10 @@ function isAssigneeFilter(value: string, items: MockAdminQueueItem[]): value is 
   );
 }
 
-function waitMinutes(item: MockAdminQueueItem, view: ActionQueueView): number {
+function waitMinutes(item: MockAdminQueueItem, view: ActionQueueView, now: string): number {
   const start = view === "closed" ? item.closedAt : item.lastUnansweredAt ?? item.referralOpenedAt;
   if (!start) return 0;
-  return Math.max(0, Math.floor((new Date(mockQueueNow).getTime() - new Date(start).getTime()) / 60_000));
+  return Math.max(0, Math.floor((new Date(now).getTime() - new Date(start).getTime()) / 60_000));
 }
 
 function QueueLoading() {
@@ -66,33 +61,12 @@ function QueueLoading() {
   );
 }
 
-export function ActionQueue({ items, currentAdminId, loadState = "ready" }: ActionQueueProps) {
+export function ActionQueue({ items, now, loadState = "ready" }: ActionQueueProps) {
   const router = useRouter();
   const [view, setView] = useState<ActionQueueView>("all");
   const [assignee, setAssignee] = useState<ActionQueueAssigneeFilter>("all");
   const [query, setQuery] = useState("");
   const [isRefreshing, startRefresh] = useTransition();
-  const [readRouteKeys, setReadRouteKeys] = useState<Set<string>>(() => new Set());
-
-  useEffect(() => {
-    function syncReadState() {
-      setReadRouteKeys(
-        new Set(
-          items
-            .filter((item) => isMockConversationRead(currentAdminId, item.routeKey))
-            .map((item) => item.routeKey),
-        ),
-      );
-    }
-
-    syncReadState();
-    window.addEventListener(MOCK_CONVERSATION_READ_EVENT, syncReadState);
-    window.addEventListener("storage", syncReadState);
-    return () => {
-      window.removeEventListener(MOCK_CONVERSATION_READ_EVENT, syncReadState);
-      window.removeEventListener("storage", syncReadState);
-    };
-  }, [items, currentAdminId]);
 
   const rows = useMemo(
     () => filterActionQueue(items, { view, assignee, query }),
@@ -237,8 +211,8 @@ export function ActionQueue({ items, currentAdminId, loadState = "ready" }: Acti
           </TableHeader>
           <TableBody>
             {rows.map((item) => {
-              const age = waitMinutes(item, view);
-              const isUnread = item.unread && !readRouteKeys.has(item.routeKey);
+              const age = waitMinutes(item, view, now);
+              const isUnread = item.unread;
               const isLate = view !== "closed" && item.state === "S4" && age >= 15;
               const waitColor = age >= 30 ? "text-destructive" : age >= 15 ? "text-amber-700" : "text-muted-foreground";
               const time = view === "closed" ? item.closedAt : item.lastUnansweredAt ?? item.referralOpenedAt;
@@ -267,7 +241,6 @@ export function ActionQueue({ items, currentAdminId, loadState = "ready" }: Acti
                         )}
                         <Link
                           href={`/admin/conversations/${encodeURIComponent(item.routeKey)}`}
-                          onClick={() => markMockConversationRead(currentAdminId, item.routeKey)}
                           className="truncate text-primary underline-offset-4 hover:underline"
                           title={item.latestCustomerMessage}
                         >
@@ -281,7 +254,7 @@ export function ActionQueue({ items, currentAdminId, loadState = "ready" }: Acti
                     {time && (
                       <span className={`inline-flex items-center gap-1 whitespace-nowrap ${view === "closed" ? "text-muted-foreground" : waitColor}`}>
                         {(view !== "closed" && age >= 15) && <Clock3 className="size-4" aria-hidden="true" />}
-                        {faMinutesAgo(time, new Date(mockQueueNow))}
+                        {faMinutesAgo(time, new Date(now))}
                         {view !== "closed" && age >= 15 && <span className="sr-only">، {faNumber(age)} دقیقه</span>}
                       </span>
                     )}

@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { AlertCircle, ArrowRight } from "lucide-react";
 import {
   OUTCOME_BASES,
   REFERRAL_REASONS,
+  REFERRAL_STATUSES,
   REOPEN_LABELS,
   SENDERS,
   TOPICS,
@@ -21,13 +22,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatusBadge } from "@/components/shared/status-badge";
-import { markMockConversationRead } from "./mock-conversation-read-state";
+import { ConversationActions } from "./conversation-actions";
 
 type ConversationDetailProps = {
   conversation: MockAdminConversationDetail;
   queueItem: MockAdminQueueItem;
-  currentAdminId: string;
   returnHref?: string;
+  assistantPaused: boolean;
   historyLoadState?: "ready" | "error";
 };
 
@@ -192,7 +193,7 @@ function DeliveryBundle({
         <Card>
           <CardHeader><CardTitle>نتیجهٔ مکالمه</CardTitle></CardHeader>
           <CardContent className="space-y-2 text-body">
-            <p>{conversation.closure.result}</p>
+            <p>{Object.entries(REFERRAL_STATUSES).find(([status]) => status === conversation.closure?.result)?.[1] ?? conversation.closure.result}</p>
             <p>مبنا: {OUTCOME_BASES[conversation.closure.basis]}</p>
             <p>دلیل: {conversation.closure.reason}</p>
             {conversation.closure.reopenLabel && (
@@ -211,18 +212,14 @@ function DeliveryBundle({
 export function ConversationDetail({
   conversation,
   queueItem,
-  currentAdminId,
   returnHref = "/admin",
+  assistantPaused,
   historyLoadState = "ready",
 }: ConversationDetailProps) {
-  const [historyState, setHistoryState] = useState(historyLoadState);
+  const router = useRouter();
   const orderedMessages = [...conversation.messages].sort(
     (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
   );
-
-  useEffect(() => {
-    markMockConversationRead(currentAdminId, conversation.routeKey);
-  }, [currentAdminId, conversation.routeKey]);
 
   return (
     <section className="min-w-0">
@@ -251,6 +248,14 @@ export function ConversationDetail({
         )}
       </div>
 
+      <ConversationActions
+        conversationId={conversation.conversationId}
+        state={queueItem.state}
+        assignee={queueItem.assignee}
+        referralReason={queueItem.referralReason}
+        assistantPaused={assistantPaused}
+      />
+
       <div className="grid min-w-0 gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
         <DeliveryBundle conversation={conversation} queueItem={queueItem} />
         <Card className="min-w-0">
@@ -258,11 +263,11 @@ export function ConversationDetail({
             <CardTitle>تاریخچهٔ کامل</CardTitle>
           </CardHeader>
           <CardContent>
-            {historyState === "error" ? (
+            {historyLoadState === "error" ? (
               <Alert variant="destructive" className="items-center">
                 <AlertCircle aria-hidden="true" />
                 <span className="flex-1">تاریخچه بارگذاری نشد. دوباره تلاش کنید.</span>
-                <Button type="button" variant="outline" onClick={() => setHistoryState("ready")}>
+                <Button type="button" variant="outline" onClick={() => router.refresh()}>
                   تلاش دوباره
                 </Button>
               </Alert>
