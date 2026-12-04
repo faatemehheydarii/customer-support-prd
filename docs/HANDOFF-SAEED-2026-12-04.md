@@ -1,4 +1,4 @@
-# Handoff for Saeed's Codex — Friday 13 Azar (Dec 4), evening
+# Handoff for Saeed's Codex — Friday 13 Azar (Dec 4), evening · updated 05:40
 
 > **خلاصه برای اوا و سعید:** این فایل وضعیت فعلی پروژه را بعد از کارهای امروز می‌گوید: چه چیزی ساخته شده، کدام کارها از سعید به Claude منتقل شد، چه کارهایی برای سعید مانده و چه قانون‌هایی نباید شکسته شود. کدکس سعید قبل از هر کاری این فایل را کامل بخواند.
 
@@ -78,31 +78,34 @@ Master Index is now 1.26 (CH-66 … CH-69). Read `prd/00 - Master Project Index.
 **Codex (merged):** admin queue (SCR-10), conversation detail and actions (SCR-11) on real data, admin
 login/access/change-password, bot review page.
 
-## 6. What is left for Codex — store panel pages
+## 6. What is left — split again (Dec 4, 05:40)
 
-All server functions exist. Build the pages on real data, no mocks. Menu labels and texts from
-PRD-05c. Each write returns `{ ok: true }` or `{ ok: false, error }` — show `error` next to the form.
-«تأیید» = `approve: true`, «ذخیره پیش‌نویس» = `approve: false`; pass the version the form was opened
-with (`expectedVersion` / `expectedRowVersion`) so concurrent edits are rejected.
+Merged since the first version of this file: Codex #28 (SCR-22 products and variants) and #30
+(SCR-23 knowledge). All earlier PRs (#1, #15, #19, #28, #30) are closed and merged.
 
-| Priority | Screen | Route (suggested) | Server functions | Write guard |
+### Claude takes (do not build these)
+
+| Screen / item | Files Claude will create or change |
+|---|---|
+| SCR-24 تنظیمات | `src/app/store/settings/**`, `src/components/store/settings-form.tsx` |
+| SCR-25 / SCR-27 کاربران و مجوزها | `src/app/store/users/**`, `src/components/store/staff-*.tsx` |
+| Store change password (temporary password, ENV-34a) | `src/app/store/change-password/**`, a server function in `src/server/store/users.ts` |
+| Store menu by role (DEC-316: staff see the first four items; «کاربران و مجوزها» and «گزارش» manager only) | `src/app/store/layout.tsx` |
+
+### Codex builds (3 items)
+
+| Priority | Item | Route | Server functions | Guard |
 |---|---|---|---|---|
-| 1 | SCR-22 محصولات و گونه‌ها (list + edit) | `/store/products`, `/store/products/[id]` | `listProducts`, `productDetail`, `saveProduct`, `saveVariant`, `listAttributes` | `requireStorePermission("products")` |
-| 1 | — product images inside SCR-22 edit | (component) | `<ProductImages productId={id} canEdit={…} />` from `@/components/shared/product-images` | handled by its API |
-| 2 | SCR-24 تنظیمات | `/store/settings` | `getSettings(isManager)`, `updateSettings` | `requireStorePermission("settings")` |
-| 3 | SCR-23 دانشنامه فروشگاه | `/store/knowledge`, `/store/knowledge/[id]` | `listKnowledge`, `knowledgeDetail`, `saveKnowledge` | `requireStorePermission("knowledge")` |
-| 4 | SCR-25 / SCR-27 کاربران و مجوزها | `/store/users`, `/store/users/[id]` | `listStaff`, `createStaff`, `updateStaff`, `setStaffActive`, `resetStaffPassword` | `requireStoreManager()` |
-| 5 | SCR-26 گزارش + CSV | `/store/report` (+ a route handler for CSV) | `report(from, to)`, `eventsCsv(from, to)` | `requireStoreManager()` |
-| 6 | Store change password | `/store/change-password` | Better Auth `changePassword`, then set `mustChangePassword: false` — **needs contract change** (ask Claude for a server function in `src/server/store/users.ts`; do not write to the DB from the page) | signed-in user |
-| 7 | SCR-28 ویژگی‌های کاتالوگ | `/store/attributes` | `listAttributes`, `saveAttribute` | `requireStorePermission("products")` |
+| 1 | Fix: product images button follows edit permission — in `product-editor.tsx` pass the form's `canEdit` to `<ProductImages>` instead of `true` | — | — | — |
+| 2 | SCR-26 گزارش + «استخراج CSV» | `/store/report` (+ route handler `src/app/api/store/report/csv/route.ts` returning `eventsCsv(from, to)` as `text/csv`) | `report(from, to)`, `eventsCsv(from, to)` in `src/server/store/report.ts` | `requireStoreManager()` |
+| 3 | SCR-28 ویژگی‌های کاتالوگ | `/store/attributes` | `listAttributes`, `saveAttribute` in `src/server/store/catalog.ts` | `requireStorePermission("products")` |
 
-Notes:
-- In SCR-22, a variant row's «اصلاح موجودی» links to the existing SCR-21 page:
-  `/store/inventory/[variantId]`.
-- Menu (DEC-316): staff see the first four items only; «کاربران و مجوزها» and «گزارش» are manager-only.
-  The store layout is `src/app/store/layout.tsx` (yours); it currently shows all items — filter by role.
-- Staff without the edit permission see pages read-only (disable actions, do not hide the page).
-- Use `export const dynamic = "force-dynamic";` on every store page.
+Notes for the report (PRD-05c §5c.8): five groups of cards in this order — گفت‌وگو · ارجاع · نتیجه ·
+پاسخ دستیار · موجودی — plus «خرید و درخواست‌ها» (DEC-336); numbers and tables only, no charts;
+range: امروز · ۷ روز · ۳۰ روز · دلخواه; «در این بازه داده‌ای ثبت نشده است.» when empty (the stock group
+still shows the current state); cost `null` means «نامعلوم», never zero.
+
+Use `export const dynamic = "force-dynamic";` on every page. Do not touch the files in «Claude takes».
 
 ## 7. Product images
 
