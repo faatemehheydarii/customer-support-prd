@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "tw-animate-css";
+@import "../styles/tw-animate.css";
 
 /* Design tokens — source: design.md and design/design-system/tokens.json. Light theme only. */
 :root {
