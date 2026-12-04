@@ -23,7 +23,17 @@ npm install -g @fission-ai/openspec@latest
 
 3. ‏فایل `.env.example` را کپی کن و نامش را `.env` بگذار. برای گام اول هیچ مقداری لازم نیست (`MODEL_PROVIDER=fake`).
 4. ‏اجرا: `npm run dev` و باز کردن `http://localhost:3000`، `/admin` و `/store`.
-5. ‏برای اینکه بتوانی PR بدهی، آوا باید تو را در گیت‌هاب به مخزن اضافه کند (Collaborator با دسترسی Write).
+5. ‏**برای گام دوم (اتصال به پایگاه داده):** یک PostgreSQL محلی (نسخه ۱۶ به بالا) بساز، آدرسش را در `DATABASE_URL` فایل `.env` بگذار و یک مقدار تصادفی برای `BETTER_AUTH_SECRET`. بعد:
+
+```
+npm run db:migrate
+npm run db:seed
+ACCOUNT_PASSWORD=<یک رمز> npm run account -- create --username admin1 --first سارا --last احمدی --admin
+ACCOUNT_PASSWORD=<یک رمز> npm run account -- create --username manager --first مدیر --last فروشگاه --store manager
+```
+
+‏(در ویندوز PowerShell به‌جای `ACCOUNT_PASSWORD=...` اول `$env:ACCOUNT_PASSWORD="..."` بزن.) هرگز `prisma migrate` یا `prisma db push` اجرا نکن.
+6. ‏برای اینکه بتوانی PR بدهی، آوا باید تو را در گیت‌هاب به مخزن اضافه کند (Collaborator با دسترسی Write).
 
 ## ‏۳. قواعد گیت (مهم)
 
