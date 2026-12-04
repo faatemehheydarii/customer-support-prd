@@ -1,5 +1,7 @@
 <div dir="rtl">
 
+> **Latest:** read `docs/HANDOFF-SAEED-2026-12-04.md` first; it overrides this file where they differ.
+
 # ‏شروع کار سعید با Codex
 
 > ‏این فایل را سعید می‌خواند و بخش «پیام اول به Codex» را عیناً به Codex می‌دهد. همه اسناد دیگر داخل مخزن‌اند و Codex خودش آن‌ها را می‌خواند.
