@@ -8,6 +8,7 @@ import { T } from "./texts";
 const MAX = 1000; // A-14
 const COUNTER_FROM = 900;
 
+// Grows to 4 lines; the scrollbar appears only after that (DEC-306).
 // R3 composer (PRD-05a): desktop Enter = send, Shift+Enter = newline; mobile Enter = newline (DEC-295).
 export function Composer({ onSend, sendDisabled }: { onSend: (text: string) => void; sendDisabled: boolean }) {
   const [text, setText] = useState("");
@@ -38,7 +39,7 @@ export function Composer({ onSend, sendDisabled }: { onSend: (text: string) => v
           placeholder={T.placeholder}
           aria-label={T.placeholder}
           aria-invalid={tooLong}
-          className="max-h-40 min-h-11 flex-1 resize-none rounded-md border border-input bg-background px-4 py-2.5 text-body-lg field-sizing-content aria-invalid:border-destructive"
+          className="max-h-[134px] min-h-11 flex-1 resize-none rounded-md border border-input bg-background px-4 py-2.5 text-body-lg field-sizing-content aria-invalid:border-destructive"
         />
         <Button size="icon" onClick={submit} disabled={!canSend} aria-label={T.send}>
           <SendIcon className="-scale-x-100" />

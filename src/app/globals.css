@@ -113,6 +113,18 @@
   }
 }
 
+/* Scrollbars (prototype, DEC-306): thin teal thumb on a light rounded track, no arrow buttons.
+   Applies everywhere: page, panels, chat history, tables. */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #e6ecea; border-radius: 999px; margin: 6px 0; }
+::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 999px; min-height: 28px; }
+::-webkit-scrollbar-thumb:hover { background: var(--primary-hover); }
+::-webkit-scrollbar-button, ::-webkit-scrollbar-corner { display: none; width: 0; height: 0; background: transparent; }
+textarea::-webkit-scrollbar-track { margin: 8px 0; }
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: var(--primary) #e6ecea; }
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }

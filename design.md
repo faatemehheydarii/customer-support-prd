@@ -89,6 +89,11 @@ One family: Vazirmatn, fallback `Tahoma, system-ui, sans-serif`.
 | label | 14/20 | 500 | buttons, fields, headers |
 | caption | 12/20 | 400 | time, counters; smallest allowed |
 
+## Scrollbars
+
+- One style everywhere, set once in `src/app/globals.css`: 6px thin, thumb `--primary` (hover `--primary-hover`), light rounded track `#e6ecea`, no arrow buttons. Do not restyle scrollbars per component.
+- Text boxes grow with their content up to 4 lines; the scrollbar appears only after that (DEC-306).
+
 ## Status Mapping
 
 Conversation (VL-01; admin panel labels DEC-337):
