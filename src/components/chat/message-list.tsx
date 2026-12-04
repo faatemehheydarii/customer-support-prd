@@ -64,7 +64,10 @@ export function MessageList({ messages, typing, onResend, top, renderAfter }: Li
     end.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages.length, typing]);
   return (
-    <div className="flex flex-1 flex-col gap-3 overflow-y-auto px-4 py-4" aria-live="polite">
+    // The scrollbar sits on the right like the rest of the Persian page: the scroll box is LTR,
+    // its content RTL (owner feedback, Dec 4).
+    <div className="min-h-0 flex-1 overflow-y-auto [direction:ltr]">
+    <div className="flex flex-col gap-3 px-4 py-4 [direction:rtl]" aria-live="polite">
       {top}
       {messages.map((m, i) => (
         <Fragment key={m.id}>
@@ -84,6 +87,7 @@ export function MessageList({ messages, typing, onResend, top, renderAfter }: Li
         </div>
       )}
       <div ref={end} />
+    </div>
     </div>
   );
 }
