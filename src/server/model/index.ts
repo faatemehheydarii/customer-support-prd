@@ -28,7 +28,7 @@ const fake: ModelPort = {
 };
 
 const understandingSchema = z.object({
-  intent: z.enum(["stock", "product_info", "recommend", "order", "knowledge", "human", "unknown"]),
+  intent: z.enum(["stock", "product_info", "recommend", "rescue", "order", "knowledge", "human", "unknown"]),
   product: z.string().nullish(),
   color: z.string().nullish(),
   size: z.string().nullish(),

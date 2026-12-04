@@ -17,6 +17,12 @@ export function understandByRules(raw: string, v: Vocabulary, context?: { clarif
   if (/خنک|گرم/.test(text) && !attributes["فصل"]) attributes["فصل"] = [/خنک/.test(text) ? "تابستان" : "زمستان"];
 
   if (/پشتیبان|اپراتور|انسان|آدم واقعی/.test(text)) return { intent: "human" };
+  // Purchase obstacles (US-08-03, VL-17) — before stock/product questions.
+  const named = v.products.filter((p) => text.includes(fa(p)));
+  if (named.length >= 2 && /یا|بهتر|فرق|تفاوت|مقایسه/.test(text)) return { intent: "rescue", obstacle: "compare", products: named };
+  if (/گرون|گران|ارزون|ارزان|بودجه|قیمتش زیاد/.test(text) && !/قیمت .* چند|چنده/.test(text)) return { intent: "rescue", obstacle: "price", product };
+  if (/بگیرم یا|کدوم سایز|کدام سایز|سایزم|اندازه‌ام|اندازه ام|چه سایزی/.test(text)) return { intent: "rescue", obstacle: "size", product };
+  if (/نمی ?دونم|نمی‌دونم|مطمئن نیستم|مرددم|شک دارم|دودلم/.test(text)) return { intent: "rescue", obstacle: "doubt", product };
   const code = text.match(/\d{3,}/)?.[0];
   if (/پیگیری|رهگیری|وضعیت سفارش|سفارشم کجا|سفارش من/.test(text) || (code && !product && !size)) return { intent: "order", orderCode: code };
   if (product && /جنس|قیمت|چنده|چند است|چقدر|مشخصات/.test(text)) return { intent: "product_info", product };
