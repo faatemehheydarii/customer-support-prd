@@ -87,6 +87,7 @@ type Fix = { availability: "in_stock" | "out_of_stock"; quantity?: number | null
 export async function saveInventory(variantId: string, userId: string, fix: Fix, approve: boolean, expectedVersion: number | null) {
   if (fix.quantity != null && (!Number.isInteger(fix.quantity) || fix.quantity < 0)) return { ok: false as const, error: "تعداد باید عددی صحیح و دست‌کم صفر باشد." };
   if (fix.availability === "out_of_stock" && fix.quantity) return { ok: false as const, error: "برای «ناموجود» تعداد باید خالی یا صفر باشد." };
+  if (fix.availability === "in_stock" && fix.quantity === 0) return { ok: false as const, error: "برای «موجود» تعداد نمی‌تواند صفر باشد." };
   return db.$transaction(async (tx) => {
     const last = await tx.inventoryRecord.findFirst({ where: { variantId }, orderBy: { versionNo: "desc" } });
     const currentApproved = await tx.inventoryRecord.findFirst({ where: { variantId, approvalStatus: "approved" }, orderBy: { versionNo: "desc" } });
