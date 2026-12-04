@@ -17,7 +17,7 @@ export function ChatHeader({ storeName, state, onHuman }: { storeName: string; s
         <ShoppingBagIcon className="size-5" aria-hidden />
       </Link>
       <div className="flex min-w-0 flex-1 flex-col">
-        <Link href="/" className="truncate text-label font-semibold underline-offset-4 hover:underline">{storeName}</Link>
+        <Link href="/" className="truncate text-label font-semibold hover:font-extrabold">{storeName}</Link>
         <span className="flex items-center gap-2 whitespace-nowrap text-caption text-sidebar-muted-foreground">
           {T.headerLabel}
           <Badge className="bg-sidebar-active text-sidebar-foreground">{T.demoLabel}</Badge>

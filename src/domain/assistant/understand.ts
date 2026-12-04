@@ -21,7 +21,7 @@ export function understandByRules(raw: string, v: Vocabulary, context?: { clarif
   if (/پیگیری|رهگیری|وضعیت سفارش|سفارشم کجا|سفارش من/.test(text) || (code && !product && !size)) return { intent: "order", orderCode: code };
   if (product && /جنس|قیمت|چنده|چند است|چقدر|مشخصات/.test(text)) return { intent: "product_info", product };
   if (product && /موجود|دارید|هست|رنگ|سایز/.test(text) || (product && (color || size))) return { intent: "stock", product, color, size };
-  if (/پیشنهاد|چی بپوشم|مناسب|می‌خوام|میخوام|دنبال/.test(text) || (Object.keys(attributes).length && !product)) return { intent: "recommend", attributes };
+  if (/پیشنهاد|چی بپوشم|جایگزین|مشابه|مناسب|می‌خوام|میخوام|دنبال/.test(text) || (Object.keys(attributes).length && !product)) return { intent: "recommend", attributes };
   if (product) return { intent: "stock", product, color, size };
   if (/موجودی/.test(text)) return { intent: "stock" };
   const topic = v.topics.find((t) => text.includes(t)) ?? (/مرجوع|تعویض|پس بد/.test(text) ? "مرجوعی" : /ارسال|پست|پیک|تحویل/.test(text) ? "ارسال" : /پرداخت|قسط|درگاه/.test(text) ? "پرداخت" : undefined);

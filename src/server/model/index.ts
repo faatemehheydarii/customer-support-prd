@@ -39,8 +39,9 @@ const understandingSchema = z.object({
 
 /** The model reads intent; exact catalog values and explicit cues come from the rules (more reliable). */
 function mergeWithRules(m: Understanding, r: Understanding, clarifyProduct?: string | null): Understanding {
-  if (r.intent === "human" || (r.intent === "order" && r.orderCode)) return r;
-  if (clarifyProduct && (r.color || r.size) && m.intent !== "human") return { ...r, intent: "stock", product: m.product ?? r.product };
+  // Clear cues in this message win: the model saw earlier turns and can drift to an old topic.
+  if (r.intent !== "unknown" && r.intent !== "knowledge") return { ...r, attributes: r.attributes ?? m.attributes };
+  if (clarifyProduct && (r.color || r.size)) return { ...r, intent: "stock", product: clarifyProduct };
   const attributes = { ...(r.attributes ?? {}), ...(m.attributes ?? {}) };
   return {
     ...m,
@@ -82,7 +83,7 @@ function openAiCompatible(baseUrl: string, apiKey: string, model: string): Model
         i.clarifyProduct ? `The assistant just asked the customer to choose color/size of «${i.clarifyProduct}»; a short answer like «کرم L» refers to it.` : "",
         "Never invent products or values. Persian digits are fine for orderCode; return ASCII digits.",
       ].join("\n");
-      const r = await chat([{ role: "system", content: sys }, ...i.history.slice(-4).map((h) => ({ role: "user", content: h })), { role: "user", content: i.text }], true, signal);
+      const r = await chat([{ role: "system", content: sys }, { role: "user", content: i.text }], true, signal);
       const json = r.text.slice(r.text.indexOf("{"), r.text.lastIndexOf("}") + 1);
       const parsed = understandingSchema.parse(JSON.parse(json));
       // Keep only values that exist in the catalog vocabulary.

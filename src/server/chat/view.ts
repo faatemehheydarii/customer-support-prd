@@ -5,7 +5,7 @@ import { T } from "@/components/chat/texts";
 
 // Builds the page view-model from stored rows (PRD-05a). The page never decides rules.
 export async function chatView(conversationId: string | null, storeName: string): Promise<ChatView> {
-  const welcome: ChatMessage = { id: "welcome", sender: "assistant", body: T.welcome(storeName), createdAt: new Date(0).toISOString(), delivery: "sent", action: { kind: "starters", options: [...T.starters] } };
+  const welcome: ChatMessage = { id: "welcome", sender: "assistant", body: T.welcome(storeName), createdAt: new Date(0).toISOString(), delivery: "sent" };
   if (!conversationId) return { state: "H1", storeName, typing: false, messages: [welcome] };
 
   const conv = await db.conversation.findUnique({

@@ -184,12 +184,17 @@ function diffText(ref: CatalogProduct, p: CatalogProduct) {
 function recommend(i: DecideInput): Decision {
   const want = i.u.attributes ?? {};
   const wanted = Object.entries(want).filter(([, v]) => v.length);
+  if (!wanted.length) {
+    return { replies: [{ body: "دنبال چه محصولی هستید؟ نوع، فصل، جنس یا کاربردش را بگویید تا گزینه‌های موجود را پیشنهاد بدهم؛ مثلاً «مانتو خنک برای تابستان».", answerType: "partial" }], next: S1, events: [{ type: "EV-03", payload: { missing: "need" } }] };
+  }
   const scored = i.catalog
     .map((p) => {
       const matched = wanted.flatMap(([k, vals]) => vals.filter((x) => p.attributes[k]?.includes(x)).map((x) => x));
       const required = wanted.filter(([k]) => k === "دسته").every(([k, vals]) => vals.some((x) => p.attributes[k]?.includes(x)));
       const available = p.variants.some((v) => stockOutcome(v.record, i.thresholdMinutes, i.now).result === "in_stock");
-      return { p, matched, ok: required && available && (wanted.length === 0 || matched.length > 0) };
+      const others = wanted.filter(([k]) => k !== "دسته");
+      const otherHit = others.length === 0 || others.some(([k, vals]) => vals.some((x) => p.attributes[k]?.includes(x)));
+      return { p, matched, ok: required && available && otherHit && matched.length > 0 };
     })
     .filter((x) => x.ok)
     .sort((a, b) => b.matched.length - a.matched.length)
