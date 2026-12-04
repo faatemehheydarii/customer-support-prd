@@ -16,4 +16,4 @@
 
 - [x] 3.1 Add focused page, server-action, queue, and conversation-action tests.
 - [x] 3.2 Run `npm run lint`, `npm run build`, and `npm test`.
-- [ ] 3.3 Verify the authenticated queue and conversation flow at phone and desktop widths in RTL; do not merge the PR.
+- [ ] 3.3 Verify persisted take-over, reply, close, and hand-back at phone and desktop widths in RTL when an active human queue item is available. The bot-review list, detail, and return navigation were verified; the local live queue currently has no active item.
