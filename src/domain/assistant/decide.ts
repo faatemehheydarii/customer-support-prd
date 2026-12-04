@@ -33,6 +33,8 @@ export type DecideInput = {
   thresholdMinutes: number | null;
   clarifyTurns: number;
   now: Date;
+  /** Store switches (DEC-329); off = the assistant does not offer it. */
+  capabilities?: { recommend: boolean; alternatives: boolean };
   fmt: { time: (d: Date) => string; date: (d: Date) => string; price: (n: number) => string; num: (n: number) => string };
 };
 
@@ -55,7 +57,7 @@ export function decide(i: DecideInput): Decision {
     case "stock":
       return stock(i);
     case "recommend":
-      return recommend(i);
+      return i.capabilities?.recommend === false ? noAnswer() : recommend(i);
     case "knowledge":
       return knowledge(i);
     default:
@@ -139,7 +141,7 @@ function stock(i: DecideInput): Decision {
       events: [ev],
     };
   }
-  const alts = alternatives(i, p, size!);
+  const alts = i.capabilities?.alternatives === false ? [] : alternatives(i, p, size!);
   return {
     replies: [{
       body: `${label} طبق اطلاعات فروشگاه موجود نیست.${alts.length ? `\nاین‌ها نزدیک‌ترین گزینه‌های موجود در سایز ${size} هستند:` : ""}`,
