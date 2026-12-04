@@ -132,10 +132,9 @@ function stock(i: DecideInput): Decision {
       events: [ev],
     };
   }
-  const at = sameDay(out.verifiedAt, i.now) ? `امروز، ساعت ${i.fmt.time(out.verifiedAt)}` : `${i.fmt.date(out.verifiedAt)}، ساعت ${i.fmt.time(out.verifiedAt)}`;
   if (out.result === "in_stock") {
     return {
-      replies: [{ body: `${label} طبق اطلاعات فروشگاه در ${at} موجود است. این به معنای رزرو نیست و موجودی ممکن است تا زمان خرید تغییر کند.`, answerType: "catalog", action: confirm, sourceRefs: [{ kind: "inventory", id: variant.id }] }],
+      replies: [{ body: `${label} طبق اطلاعات فروشگاه موجود است. این به معنای رزرو نیست و موجودی ممکن است تا زمان خرید تغییر کند.`, answerType: "catalog", action: confirm, sourceRefs: [{ kind: "inventory", id: variant.id }] }],
       next: S2confirm,
       events: [ev],
     };
@@ -143,7 +142,7 @@ function stock(i: DecideInput): Decision {
   const alts = alternatives(i, p, size!);
   return {
     replies: [{
-      body: `${label} طبق اطلاعات فروشگاه در ${at} موجود نیست.${alts.length ? `\nاین‌ها نزدیک‌ترین گزینه‌های موجود در سایز ${size} هستند:` : ""}`,
+      body: `${label} طبق اطلاعات فروشگاه موجود نیست.${alts.length ? `\nاین‌ها نزدیک‌ترین گزینه‌های موجود در سایز ${size} هستند:` : ""}`,
       answerType: "catalog",
       cards: alts.length ? alts : undefined,
       action: confirm,
@@ -236,6 +235,3 @@ function tokens(s: string) {
 }
 const STOP = new Set(["است", "دارید", "برای", "چند", "چقدر", "چیست", "می‌شود", "هست", "این", "آن", "با", "از", "که", "را"]);
 
-function sameDay(a: Date, b: Date) {
-  return a.toDateString() === b.toDateString();
-}
