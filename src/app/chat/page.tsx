@@ -1,4 +1,9 @@
-// SCR-01 chat page — built in change `add-chat-page` (Claude).
+import type { Metadata } from "next";
+import { ChatScreen } from "@/components/chat/chat-screen";
+
+export const metadata: Metadata = { title: "پشتیبانی آنلاین — فروشگاه نمایشی" };
+
+// SCR-01 (PRD-05a). Phase 1: mock conversation; see change add-chat-page.
 export default function ChatPage() {
-  return <main className="mx-auto flex min-h-screen max-w-2xl items-center justify-center p-4 text-body-lg">صفحه گفت‌وگو</main>;
+  return <ChatScreen />;
 }

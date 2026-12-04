@@ -66,8 +66,8 @@ Q-07 (names), Q-08 (product name), Q-47, Q-48, Q-49, D-03 (budget).
 
 | Capability | Status | Change name |
 | --- | --- | --- |
-| Base: Next.js, design system, contracts, schema | not built | — |
-| Demo storefront + chat page | not built | — |
+| Base: Next.js, design system, contracts, schema, seed, staff login | built | (setup) |
+| Demo storefront + chat page (mock conversation) | built, waiting for owner check | add-chat-page |
 | Assistant pipeline (EP-01, EP-02, EP-04) | not built | — |
 | Shopping assistance (EP-08) | not built | — |
 | Admin panel (EP-03, EP-07, US-06-02) | not built | — |

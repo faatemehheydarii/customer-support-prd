@@ -1,0 +1,41 @@
+import { ShoppingBagIcon, HeadsetIcon } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { T } from "./texts";
+import type { ChatStateKey } from "@/contracts/chat";
+
+// R0 header (PRD-05a §5a.2). Human button: active in H1–H4, H8–H10; disabled in H5; hidden in H6/H7 (DEC-130).
+export function ChatHeader({ storeName, state, onHuman }: { storeName: string; state: ChatStateKey; onHuman: () => void }) {
+  const hidden = state === "H6" || state === "H7";
+  const disabled = state === "H5" || state === "loading";
+  return (
+    <header className="flex items-center gap-3 bg-sidebar px-4 py-3 text-sidebar-foreground">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-sidebar-active" aria-hidden>
+        <ShoppingBagIcon className="size-5" />
+      </span>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate text-label font-semibold">{storeName}</span>
+        <span className="flex items-center gap-2 whitespace-nowrap text-caption text-sidebar-muted-foreground">
+          {T.headerLabel}
+          <Badge className="bg-sidebar-active text-sidebar-foreground">{T.demoLabel}</Badge>
+        </span>
+      </div>
+      {!hidden && (
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={onHuman}
+          disabled={disabled}
+          className={cn(
+            "border border-sidebar-muted-foreground/60 text-sidebar-foreground hover:bg-sidebar-active hover:text-sidebar-foreground",
+            state === "H5" && "border-dashed opacity-60",
+          )}
+        >
+          <HeadsetIcon />
+          {T.humanButton}
+        </Button>
+      )}
+    </header>
+  );
+}
