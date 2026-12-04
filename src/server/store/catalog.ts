@@ -2,6 +2,7 @@ import "server-only";
 import { db } from "@/server/db/client";
 import { logEvent } from "@/server/chat/events";
 import { stockOutcome } from "@/domain/rules/stock";
+import { cardImages } from "./images";
 
 // SCR-22 products and variants, SCR-28 catalog attributes (PRD-05c, US-05-03, US-08-05).
 // Read: requireStoreRole(). Write: requireStorePermission("products"). Every change is a new version;
@@ -15,6 +16,7 @@ export const listAttributes = attributeNames;
 
 /** SCR-22 list view. tab: active | inactive | all. */
 export async function listProducts(tab: "active" | "inactive" | "all" = "active", search = "") {
+  const images = await cardImages();
   const products = await db.product.findMany({
     orderBy: { code: "asc" },
     include: { versions: { orderBy: { versionNo: "desc" } }, variants: { select: { id: true } } },
@@ -24,7 +26,7 @@ export async function listProducts(tab: "active" | "inactive" | "all" = "active"
       const approved = p.versions.find((v) => v.approvalStatus === "approved");
       const pending = p.versions[0]?.approvalStatus === "draft";
       const v = approved ?? p.versions[0];
-      return { id: p.id, code: p.code, name: v?.name ?? "", isActive: approved?.isActive ?? false, variantCount: p.variants.length, lastApprovedAt: approved?.approvedAt?.toISOString() ?? null, pendingApproval: pending, image: `/products/${p.code}.svg` };
+      return { id: p.id, code: p.code, name: v?.name ?? "", isActive: approved?.isActive ?? false, variantCount: p.variants.length, lastApprovedAt: approved?.approvedAt?.toISOString() ?? null, pendingApproval: pending, image: images[p.id] ?? `/products/${p.code}.svg` };
     })
     .filter((p) => (tab === "all" || (tab === "active") === p.isActive) && (!search || p.name.includes(search.trim())));
 }
@@ -48,7 +50,7 @@ export async function productDetail(productId: string) {
   return {
     id: p.id,
     code: p.code,
-    image: `/products/${p.code}.svg`,
+    image: (await cardImages())[p.id] ?? `/products/${p.code}.svg`,
     approved: show(approved),
     draft: show(draft),
     variants: p.variants.map((x) => {

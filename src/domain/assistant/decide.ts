@@ -176,7 +176,7 @@ function alternatives(i: DecideInput, ref: CatalogProduct, size: string): Produc
     .slice(0, 3)
     .map(({ p, v }) => {
       const diff = p.price != null && ref.price != null && p.price < ref.price ? "ارزان‌تر" : diffText(ref, p);
-      return { productId: p.code, name: p.name, variantLabel: `${v!.color} · ${v!.size}`, price: p.price, imageUrl: sampleImage(p.code), line: { kind: "diff" as const, text: diff } };
+      return { productId: p.code, name: p.name, variantLabel: `${v!.color} · ${v!.size}`, price: p.price, imageUrl: p.image, line: { kind: "diff" as const, text: diff } };
     });
 }
 
@@ -218,7 +218,7 @@ function recommend(i: DecideInput): Decision {
     replies: [{
       body: "این‌ها با خواسته شما جور درمی‌آیند:",
       answerType: "catalog",
-      cards: scored.map(({ p, matched }) => ({ productId: p.code, name: p.name, price: p.price, imageUrl: sampleImage(p.code), line: { kind: "reason" as const, text: (matched.length ? matched : Object.values(p.attributes).flat().slice(0, 2)).join(" · ") } })),
+      cards: scored.map(({ p, matched }) => ({ productId: p.code, name: p.name, price: p.price, imageUrl: p.image, line: { kind: "reason" as const, text: (matched.length ? matched : Object.values(p.attributes).flat().slice(0, 2)).join(" · ") } })),
       afterCards: "برای موجودی هرکدام، رنگ و سایز را بگویید.",
       action: confirm,
     }],
@@ -243,9 +243,6 @@ function knowledge(i: DecideInput): Decision {
   };
 }
 
-/** Sample illustration shipped in public/products (until uploads exist in the store panel). */
-const sampleImage = (code: string) => `/products/${code}.svg`;
-
 /** US-08-03 obstacle → action table (fixed rules; no discount or promise ever). */
 function rescue(i: DecideInput): Decision {
   const ev = (action: string) => ({ type: "EV-32", payload: { obstacle: i.u.obstacle, action } });
@@ -263,7 +260,7 @@ function rescue(i: DecideInput): Decision {
         replies: [{
           body: "اگر بودجه‌تان کمتر است، این گزینه‌های مشابه موجودند:",
           answerType: "catalog",
-          cards: cheaper.map((p) => ({ productId: p.code, name: p.name, price: p.price, imageUrl: sampleImage(p.code), line: { kind: "diff" as const, text: `${i.fmt.price(ref.price! - p.price!)} ارزان‌تر` } })),
+          cards: cheaper.map((p) => ({ productId: p.code, name: p.name, price: p.price, imageUrl: p.image, line: { kind: "diff" as const, text: `${i.fmt.price(ref.price! - p.price!)} ارزان‌تر` } })),
           afterCards: "برای موجودی هرکدام، رنگ و سایز را بگویید.",
           action: confirm,
         }],
