@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { LoginForm } from "@/components/auth/login-form";
 import { PANELS, type Panel } from "@/lib/panels";
 
@@ -9,6 +9,7 @@ export function generateStaticParams() {
 
 export default async function LoginPage({ params }: { params: Promise<{ panel: string }> }) {
   const { panel } = await params;
+  if (panel === "admin") redirect("/admin/login"); // admin login lives in the admin panel
   if (!(panel in PANELS)) notFound();
   const p = panel as Panel;
   return (
