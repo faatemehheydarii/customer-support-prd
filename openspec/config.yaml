@@ -47,7 +47,7 @@ rules:
     - No new package, migration, or shared-file change unless the owner of that file (Claude) does it.
   tasks:
     - English. Small checkbox tasks grouped by area, each naming the files it touches.
-    - End with verification: npm run lint, npm run build, npm test, and each scenario in the browser at phone and desktop width in RTL.
+    - "End with verification: npm run lint, npm run build, npm test, and each scenario in the browser at phone and desktop width in RTL."
 
 operations:
   apply:
