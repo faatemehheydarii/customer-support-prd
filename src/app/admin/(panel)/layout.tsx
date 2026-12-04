@@ -1,10 +1,11 @@
 import { PanelShell } from "@/components/shared/panel-shell";
 import { AdminPanelControls } from "@/components/admin/admin-panel-controls";
 import { currentUser } from "@/server/auth/guards";
+import { pauseState } from "@/server/admin/conversations";
 
 
 export default async function AdminPanelLayout({ children }: { children: React.ReactNode }) {
-  const user = await currentUser();
+  const [user, pause] = await Promise.all([currentUser(), pauseState()]);
   const userName = user?.isSupportAdmin
     ? `${[user.firstName, user.lastName].filter(Boolean).join(" ")} · ادمین پشتیبانی`
     : undefined;
@@ -18,7 +19,7 @@ export default async function AdminPanelLayout({ children }: { children: React.R
         { href: "/admin/bot-conversations", label: "گفت‌وگوهای دستیار" },
       ]}
     >
-      <AdminPanelControls />
+      <AdminPanelControls pause={pause} />
       {children}
     </PanelShell>
   );
