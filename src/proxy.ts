@@ -28,4 +28,5 @@ export async function proxy(req: NextRequest) {
   return NextResponse.next();
 }
 
-export const config = { matcher: ["/admin", "/admin/:path*", "/store", "/store/:path*"] };
+// The admin panel guards itself on the server (src/app/admin/access.ts, Codex); this gate covers the store panel.
+export const config = { matcher: ["/store", "/store/:path*"] };

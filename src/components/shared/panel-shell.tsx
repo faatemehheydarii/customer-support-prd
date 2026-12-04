@@ -39,10 +39,10 @@ export function PanelShell({ title, nav, userName, children }: { title: string; 
             );
           })}
         </nav>
-        {/* User name and sign-out (ENV-37) */}
+        {/* User name; sign-out here for the store panel (the admin panel has its own controls) — ENV-37 */}
         <div className="flex items-center justify-between gap-2 border-t border-sidebar-active px-5 py-4 text-caption text-sidebar-muted-foreground">
           <span className="truncate">{name ?? ""}</span>
-          {panel && <SignOutButton panel={panel} className="text-sidebar-foreground" />}
+          {panel === "store" && <SignOutButton panel={panel} className="text-sidebar-foreground" />}
         </div>
       </aside>
       <main className="min-w-0 flex-1 px-8 py-8">{children}</main>
