@@ -34,7 +34,9 @@ export type DecideInput = {
   clarifyTurns: number;
   now: Date;
   /** Store switches (DEC-329); off = the assistant does not offer it. */
-  capabilities?: { recommend: boolean; alternatives: boolean };
+  capabilities?: { recommend: boolean; alternatives: boolean; rescue?: boolean };
+  /** Product talked about last in this conversation (reference for «گرونه»). */
+  lastProduct?: string | null;
   fmt: { time: (d: Date) => string; date: (d: Date) => string; price: (n: number) => string; num: (n: number) => string };
 };
 
@@ -60,6 +62,10 @@ export function decide(i: DecideInput): Decision {
       return i.capabilities?.recommend === false ? noAnswer() : recommend(i);
     case "knowledge":
       return knowledge(i);
+    case "rescue":
+      return i.capabilities?.rescue === false
+        ? { ...noAnswer(), events: [{ type: "EV-32", payload: { obstacle: i.u.obstacle, action: "none_capability_off" } }] }
+        : rescue(i);
     default:
       return noAnswer();
   }
@@ -239,6 +245,59 @@ function knowledge(i: DecideInput): Decision {
 
 /** Sample illustration shipped in public/products (until uploads exist in the store panel). */
 const sampleImage = (code: string) => `/products/${code}.svg`;
+
+/** US-08-03 obstacle → action table (fixed rules; no discount or promise ever). */
+function rescue(i: DecideInput): Decision {
+  const ev = (action: string) => ({ type: "EV-32", payload: { obstacle: i.u.obstacle, action } });
+  const ref = i.catalog.find((p) => p.name === (i.u.product ?? i.lastProduct ?? ""));
+  switch (i.u.obstacle) {
+    case "price": {
+      if (!ref || ref.price == null) return { replies: [{ body: "درباره قیمت کدام محصول می‌پرسید؟ نامش را بنویسید تا گزینه‌های ارزان‌تر را ببینم.", answerType: "partial" }], next: S1, events: [ev("ask_product")] };
+      const cat = ref.attributes["دسته"]?.[0];
+      const cheaper = i.catalog
+        .filter((p) => p.id !== ref.id && p.price != null && p.price < ref.price! && p.attributes["دسته"]?.[0] === cat && p.variants.some((v) => stockOutcome(v.record, i.thresholdMinutes, i.now).result === "in_stock"))
+        .sort((a, b) => b.price! - a.price!)
+        .slice(0, 3);
+      if (!cheaper.length) return { replies: [{ body: `گزینه موجودِ ارزان‌تر از ${ref.name} در همین دسته پیدا نکردم. اگر بخواهید، با پشتیبان صحبت کنید.`, answerType: "catalog", action: { kind: "handoff", label: "گفت‌وگو با پشتیبان" } }], next: S1, events: [ev("no_alternative")] };
+      return {
+        replies: [{
+          body: "اگر بودجه‌تان کمتر است، این گزینه‌های مشابه موجودند:",
+          answerType: "catalog",
+          cards: cheaper.map((p) => ({ productId: p.code, name: p.name, price: p.price, imageUrl: sampleImage(p.code), line: { kind: "diff" as const, text: `${i.fmt.price(ref.price! - p.price!)} ارزان‌تر` } })),
+          afterCards: "برای موجودی هرکدام، رنگ و سایز را بگویید.",
+          action: confirm,
+        }],
+        next: S2confirm,
+        events: [ev("cheaper_alternatives")],
+      };
+    }
+    case "compare": {
+      const [a, b] = (i.u.products ?? []).map((n) => i.catalog.find((p) => p.name === n)).filter(Boolean) as CatalogProduct[];
+      if (!a || !b) return noAnswer();
+      const keys = [...new Set([...Object.keys(a.attributes), ...Object.keys(b.attributes)])].filter((k) => k !== "دسته");
+      const lines = keys.flatMap((k) => {
+        const x = a.attributes[k]?.join("، ") ?? "ثبت نشده";
+        const y = b.attributes[k]?.join("، ") ?? "ثبت نشده";
+        return x === y ? [] : [`${k}: ${a.name} ${x} · ${b.name} ${y}`];
+      });
+      if (a.price != null && b.price != null && a.price !== b.price) lines.push(`قیمت: ${a.name} ${i.fmt.price(a.price)} · ${b.name} ${i.fmt.price(b.price)}`);
+      const same = keys.filter((k) => (a.attributes[k]?.join() ?? "") === (b.attributes[k]?.join() ?? "") && a.attributes[k]).map((k) => `${k} (${a.attributes[k].join("، ")})`);
+      const body = lines.length ? `تفاوت این دو در اطلاعات فروشگاه:\n${lines.join("\n")}${same.length ? `\nمشترک: ${same.join("، ")}` : ""}` : `در اطلاعات فروشگاه، ${a.name} و ${b.name} ویژگی‌های یکسانی دارند.`;
+      return { replies: [{ body, answerType: "catalog", action: confirm, sourceRefs: [{ kind: "product", id: a.id }, { kind: "product", id: b.id }] }], next: S2confirm, events: [ev("compare")] };
+    }
+    case "size": {
+      const guide = i.knowledge.find((k) => /سایز|اندازه/.test(k.topic) || /راهنمای سایز|جدول سایز/.test(k.body));
+      const form = ref?.attributes["فرم"]?.join("، ");
+      if (!guide) {
+        return { ...noAnswer(), events: [ev("handoff_no_size_guide")] };
+      }
+      const body = `${guide.body.split("\n").slice(1).join("\n") || guide.body}${form ? `\nفرم ${ref!.name}: ${form}.` : ""}`;
+      return { replies: [{ body, answerType: "knowledge", action: confirm, sourceRefs: [{ kind: "knowledge", id: guide.id, version: guide.versionNo }] }], next: S2confirm, events: [ev("size_guide")] };
+    }
+    default:
+      return { replies: [{ body: "چه چیزی برایتان مهم‌تر است: قیمت، جنس، یا زمان رسیدن؟", answerType: "partial" }], next: S1, events: [ev("ask_concern")] };
+  }
+}
 
 function tokens(s: string) {
   return s.replace(/[؟?.،,:!]/g, " ").split(/\s+/).filter((w) => w.length > 2 && !STOP.has(w));

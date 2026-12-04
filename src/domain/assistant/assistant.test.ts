@@ -30,3 +30,12 @@ describe("understandByRules", () => {
   it("human", () => expect(understandByRules("می‌خوام با پشتیبان حرف بزنم", v).intent).toBe("human"));
   it("knowledge", () => expect(understandByRules("هزینه ارسال چقدره", v)).toMatchObject({ intent: "knowledge", topic: "ارسال" }));
 });
+
+describe("purchase obstacles (US-08-03)", () => {
+  const v = { products: ["مانتو الف", "مانتو پ"], colors: ["کرم"], sizes: ["M", "L"], attributes: {}, topics: [] };
+  it("price", () => expect(understandByRules("گرونه", v)).toMatchObject({ intent: "rescue", obstacle: "price" }));
+  it("compare", () => expect(understandByRules("مانتو الف بهتره یا مانتو پ؟", v)).toMatchObject({ intent: "rescue", obstacle: "compare", products: ["مانتو الف", "مانتو پ"] }));
+  it("size", () => expect(understandByRules("M بگیرم یا L؟", v)).toMatchObject({ intent: "rescue", obstacle: "size" }));
+  it("doubt", () => expect(understandByRules("نمی‌دونم، مطمئن نیستم", v)).toMatchObject({ intent: "rescue", obstacle: "doubt" }));
+  it("price question is not an obstacle", () => expect(understandByRules("قیمت مانتو الف چنده؟", v).intent).toBe("product_info"));
+});

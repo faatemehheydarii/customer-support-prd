@@ -1,5 +1,5 @@
 // Shapes shared by the assistant steps. Pure data; no framework imports.
-export type Intent = "stock" | "product_info" | "recommend" | "order" | "knowledge" | "human" | "unknown";
+export type Intent = "stock" | "product_info" | "recommend" | "rescue" | "order" | "knowledge" | "human" | "unknown";
 
 export type Understanding = {
   intent: Intent;
@@ -9,6 +9,8 @@ export type Understanding = {
   orderCode?: string;
   attributes?: Record<string, string[]>; // e.g. { فصل: ["تابستان"], دسته: ["مانتو"] }
   topic?: string; // knowledge topic keyword
+  products?: string[]; // every product named in the message (comparison)
+  obstacle?: "price" | "size" | "compare" | "doubt"; // VL-17 purchase obstacle (US-08-03)
 };
 
 export type CatalogVariant = { id: string; color: string; size: string; record: { availability: "in_stock" | "out_of_stock" | null; verifiedAt: Date | null } | null };

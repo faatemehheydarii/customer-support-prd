@@ -46,11 +46,11 @@ export async function receiveCustomerMessage(browserTokenId: string, id: string,
     return { conversationId: conv.id, store };
   }
 
-  await answer(conv.id, body, store, conv.waitType === "clarify" ? conv.clarifyProductRef : null, conv.clarifyTurns);
+  await answer(conv.id, body, store, conv.waitType === "clarify" ? conv.clarifyProductRef : null, conv.clarifyTurns, conv.topics.at(-1) ?? null);
   return { conversationId: conv.id, store };
 }
 
-async function answer(conversationId: string, text: string, store: StoreData, clarifyProduct: string | null, clarifyTurns: number) {
+async function answer(conversationId: string, text: string, store: StoreData, clarifyProduct: string | null, clarifyTurns: number, lastProduct: string | null) {
   const model = getModel();
   const signal = AbortSignal.timeout(TIMEOUT_MS);
   const started = Date.now();
@@ -70,6 +70,7 @@ async function answer(conversationId: string, text: string, store: StoreData, cl
       clarifyTurns: clarifyProduct ? clarifyTurns : 0,
       now: new Date(),
       capabilities: store.settings.capabilities,
+      lastProduct,
       fmt: { time: (x) => faTime(x, store.settings.timezone), date: (x) => faDate(x, store.settings.timezone), price: faPrice, num: faNumber },
     });
 
@@ -105,6 +106,7 @@ async function answer(conversationId: string, text: string, store: StoreData, cl
         clarifyProductRef: d.next.clarifyProduct ?? null,
         clarifyTurns: d.next.waitType === "clarify" ? { increment: 1 } : 0,
         lastTopic: u.value.topic ?? u.value.intent,
+        ...(u.value.product ? { topics: { push: u.value.product } } : {}),
         lastStateChangeAt: new Date(),
       },
     });
