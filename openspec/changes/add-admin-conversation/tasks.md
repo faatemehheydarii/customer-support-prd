@@ -23,7 +23,7 @@
 
 ## 5. Integration verification
 
-- [x] 5.1 Run `npm run lint`, `npm run build`, and `npm test`; resolve any failures caused by this change.
+- [ ] 5.1 Run `npm run lint`, `npm run build`, and `npm test`; lint and tests pass, but default Turbopack build fails resolving `@tailwindcss/postcss` from the current base. `npm run build -- --webpack` passes; shared build configuration was left untouched.
 - [ ] 5.2 Exercise the spec scenarios in the browser at 390px and 1440px widths in RTL, including unauthenticated redirect, admin login, forced password change, summary missing, history error/retry, prior referral, and closed read-only details (full signed-in flow pending an authorized local admin account).
 
 ## Workflow follow-up
