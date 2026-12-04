@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ShoppingBagIcon, HeadsetIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,11 +12,12 @@ export function ChatHeader({ storeName, state, onHuman }: { storeName: string; s
   const disabled = state === "H5" || state === "loading";
   return (
     <header className="flex items-center gap-3 bg-sidebar px-4 py-3 text-sidebar-foreground">
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-sidebar-active" aria-hidden>
-        <ShoppingBagIcon className="size-5" />
-      </span>
+      {/* Store icon and name go back to the store (DEC-348). */}
+      <Link href="/" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-sidebar-active hover:opacity-90" aria-label={`بازگشت به ${storeName}`}>
+        <ShoppingBagIcon className="size-5" aria-hidden />
+      </Link>
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-label font-semibold">{storeName}</span>
+        <Link href="/" className="truncate text-label font-semibold underline-offset-4 hover:underline">{storeName}</Link>
         <span className="flex items-center gap-2 whitespace-nowrap text-caption text-sidebar-muted-foreground">
           {T.headerLabel}
           <Badge className="bg-sidebar-active text-sidebar-foreground">{T.demoLabel}</Badge>
