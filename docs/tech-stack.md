@@ -26,7 +26,7 @@ change_note: "1.0 — CH-65: Better Auth (DEC-344)، OpenSpec (DEC-343)، لیا
 | ‏قلم | ‏Vazirmatn (فایل محلی woff2) | ‏— | ‏قلم فارسی |
 | ‏اعتبارسنجی | ‏Zod | ‏4.x | ‏ورودی API و خروجی مدل |
 | ‏پایگاه داده | ‏PostgreSQL لیارا | ‏18 (یا 17) | ‏همه داده |
-| ‏دسترسی به داده | ‏Prisma ORM + `@prisma/adapter-pg` + `pg` | ‏**7.10.x قفل‌شده (نه 8)** | ‏طرح، مهاجرت، کوئری |
+| ‏دسترسی به داده | ‏Prisma ORM + `@prisma/adapter-pg` + `pg` | ‏**7.10.x قفل‌شده (نه 8)** | ‏طرح و کوئری؛ مهاجرت با فایل‌های SQL در `prisma/sql` و `npm run db:migrate` (موتور Prisma Migrate همه‌جا دانلود نمی‌شود) |
 | ‏ورود | ‏Better Auth + افزونه username | ‏1.x | ‏ورود کارکنان و نشست |
 | ‏زمان | ‏`@js-temporal/polyfill` | ‏پایدار | ‏ساعات کاری و آستانه |
 | ‏نمایش تاریخ | ‏`Intl.DateTimeFormat('fa-IR-u-ca-persian')` | ‏داخلی | ‏تاریخ شمسی و ارقام فارسی |

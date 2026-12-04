@@ -123,6 +123,16 @@ report is in plain, short Persian.
   (not 7)**, Tailwind 4, shadcn/ui (RTL).
 - PostgreSQL with **Prisma 7.10 (not 8)**, `@prisma/adapter-pg`. Raw SQL only
   in `src/server/db` for row locks and the partial unique index.
+- **No Prisma Migrate.** Its engine binary cannot be downloaded in every
+  environment we use. Migrations are plain SQL files in `prisma/sql/`, applied
+  by `npm run db:migrate` (also on every `npm start`). The generated client in
+  `src/generated/prisma` is committed; only Claude regenerates it
+  (`npm run db:generate`) and adds SQL files. Never run `prisma migrate` or
+  `prisma db push`.
+- Database client: `import { db } from "@/server/db/client"` (server only).
+- Staff access in route handlers: `requireAdmin()`, `requireStoreRole()`,
+  `requireStoreManager()`, `requireStorePermission(category)` from
+  `@/server/auth/guards`, wrapped in `withAccess()`.
 - Better Auth (username) for staff; our own hashed cookie for the anonymous
   customer.
 - Zod at every API boundary and for model output.
