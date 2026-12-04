@@ -137,7 +137,7 @@ export default async function StoreReportPage({ searchParams }: { searchParams: 
   await requireStoreManager().catch((error: unknown) => {
     if (!(error instanceof AccessError)) throw error;
     if (error.status === 401) redirect("/login/store?next=%2Fstore%2Freport");
-    redirect("/denied?panel=store");
+    redirect("/store/forbidden");
   });
   const params = await searchParams;
   const range = resolveReportRange(first(params.range), first(params.from), first(params.to));
