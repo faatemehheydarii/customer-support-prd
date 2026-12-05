@@ -163,9 +163,9 @@ export async function pauseState() {
  * SCR-12 «گفت‌وگوهای دستیار» (US-06-02): conversations the assistant handled without a human.
  * Returns queue-item and detail pairs in the mock shapes for buildBotReviewItems().
  */
-export async function botConversations(currentUserId: string): Promise<{ queueItems: MockAdminQueueItem[]; details: MockAdminConversationDetail[] }> {
+export async function botConversations(currentUserId: string, conversationId?: string): Promise<{ queueItems: MockAdminQueueItem[]; details: MockAdminConversationDetail[] }> {
   const convs = await db.conversation.findMany({
-    where: { hasHumanHistory: false, messages: { some: { sender: "customer" } } },
+    where: { id: conversationId, hasHumanHistory: false, messages: { some: { sender: "customer" } } },
     orderBy: { lastCustomerMessageAt: "desc" },
     take: 200,
     include: {
