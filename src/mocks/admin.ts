@@ -6,6 +6,7 @@ import type {
   Sender,
   Topic,
 } from "@/contracts/enums";
+import type { ProductCard } from "@/contracts/chat";
 
 export type MockAdminAssignee = {
   id: string;
@@ -38,6 +39,12 @@ export type MockAdminConversationMessage = {
   body: string;
   createdAt: string;
   source?: { title: string; version: number; templated?: boolean };
+  cards?: ProductCard[];
+  afterCards?: string;
+  review?: {
+    mark: "correct" | "incorrect" | "should_handoff";
+    correctAnswer: string | null;
+  };
 };
 
 export type MockAdminBotResponseType =

@@ -23,6 +23,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { ConversationActions } from "./conversation-actions";
+import { ProductCard } from "@/components/chat/product-card";
+import { AssistantReview } from "./assistant-review";
 
 type ConversationDetailProps = {
   conversation: MockAdminConversationDetail;
@@ -36,7 +38,11 @@ function hasReferralContext(queueItem: MockAdminQueueItem): boolean {
   return queueItem.hasHumanHistory || queueItem.state === "S3" || queueItem.state === "S4";
 }
 
-function Message({ message }: { message: MockAdminConversationMessage }) {
+function Message({ message, conversationId, fromBotList = false }: {
+  message: MockAdminConversationMessage;
+  conversationId?: string;
+  fromBotList?: boolean;
+}) {
   if (message.sender === "system") {
     return (
       <li className="rounded-md bg-muted px-4 py-2 text-center text-caption text-muted-foreground">
@@ -52,6 +58,8 @@ function Message({ message }: { message: MockAdminConversationMessage }) {
       <article className={`max-w-[85%] space-y-1 rounded-xl border px-4 py-3 ${message.sender === "customer" ? "bg-primary/10" : "bg-card"}`}>
         <p className="text-caption font-medium text-muted-foreground">{SENDERS[message.sender]}</p>
         <p className="whitespace-pre-wrap text-body">{message.body}</p>
+        {message.cards?.map((card, index) => <ProductCard key={`${card.productId}-${index}`} card={card} />)}
+        {message.afterCards && <p className="whitespace-pre-wrap text-body">{message.afterCards}</p>}
         {message.sender === "assistant" && message.source && (
           <div className="flex flex-wrap gap-x-3 text-caption text-muted-foreground">
             <span>منبع: {message.source.title} — نسخه {faNumber(message.source.version)}</span>
@@ -61,6 +69,9 @@ function Message({ message }: { message: MockAdminConversationMessage }) {
         <time className="block text-caption text-muted-foreground" dateTime={message.createdAt}>
           {faDateTime(message.createdAt)}
         </time>
+        {message.sender === "assistant" && conversationId && (
+          <AssistantReview message={message} conversationId={conversationId} fromBotList={fromBotList} />
+        )}
       </article>
     </li>
   );
@@ -273,7 +284,10 @@ export function ConversationDetail({
               </Alert>
             ) : (
               <ol className="space-y-4" aria-label="تاریخچهٔ گفت‌وگو">
-                {orderedMessages.map((message) => <Message key={message.id} message={message} />)}
+                {orderedMessages.map((message) => (
+                  <Message key={message.id} message={message} conversationId={conversation.conversationId}
+                    fromBotList={returnHref === "/admin/bot-conversations"} />
+                ))}
               </ol>
             )}
           </CardContent>
