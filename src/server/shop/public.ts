@@ -13,6 +13,12 @@ export async function landingCategories() {
   return CATEGORIES.filter((c) => keys.has(c.key)).map((c) => ({ key: c.key, label: c.label }));
 }
 
+/** Active partner stores, by name (L1: «فقط فروشگاه‌های همکار»). */
+export async function partnerStoreNames() {
+  const stores = await db.store.findMany({ where: { active: true }, select: { name: true }, orderBy: { name: "asc" } });
+  return stores.map((s) => s.name);
+}
+
 /** The demo store, its widget key and its own products with its own price (SCR-31). */
 export async function demoStore() {
   const store = await db.store.findUnique({ where: { slug: DEMO_STORE_SLUG }, select: { id: true, name: true, city: true, widgetKey: true, widgetEnabled: true } });
