@@ -2,7 +2,8 @@ import "server-only";
 import { z } from "zod";
 import { db } from "@/server/db/client";
 import { DEMO_STORE_SLUG } from "@/server/boot/seed-v3";
-import { CATEGORIES } from "./data";
+import { bestOffer } from "@/domain/shop/rank";
+import { CATEGORIES, loadShop } from "./data";
 
 // Public read models for the landing page (PRD-05d) and the demo store site (PRD-05e). Owner: Claude.
 
@@ -12,6 +13,19 @@ export async function landingCategories() {
   const keys = new Set(used.map((u) => u.category));
   return CATEGORIES.filter((c) => keys.has(c.key)).map((c) => ({ key: c.key, label: c.label }));
 }
+
+/** Catalog for the landing «تجهیز خانه با بودجه» simulator: each product with its lowest fresh price (L8). */
+export async function simulatorCatalog() {
+  const shop = await loadShop({ kind: "app", store: null });
+  const now = new Date();
+  return shop.products
+    .map((p) => {
+      const best = bestOffer(p, now);
+      return best?.price ? { slug: p.slug, name: p.name, brand: p.brand, category: p.category, tier: p.qualityTier, imageUrl: p.imageUrl, price: best.price, store: best.storeName } : null;
+    })
+    .filter((x): x is NonNullable<typeof x> => !!x);
+}
+export type SimItem = Awaited<ReturnType<typeof simulatorCatalog>>[number];
 
 /** Active partner stores, by name (L1: «فقط فروشگاه‌های همکار»). */
 export async function partnerStoreNames() {

@@ -21,7 +21,7 @@ export default async function DemoProduct({ params }: { params: Promise<{ slug: 
       </nav>
       <div className="grid gap-8 md:grid-cols-2">
         {/* eslint-disable-next-line @next/next/no-img-element -- sample illustration */}
-        <img src={p.imageUrl ?? ""} alt={p.name} className="aspect-square w-full rounded-2xl border bg-muted object-contain" />
+        <img src={p.imageUrl ?? ""} alt={p.name} className="aspect-square w-full rounded-[28px] bg-white object-contain p-8" />
         <div className="flex flex-col gap-4">
           <h1 className="text-title-lg font-bold">{p.name}</h1>
           <p className="text-body text-muted-foreground">{p.brand} · <span dir="ltr">{p.model}</span></p>

@@ -45,6 +45,10 @@ export const shopCardSchema = z.object({
   bestStore: z.string().nullable(),
   offers: z.array(shopOfferSchema),
   seenBefore: z.boolean().optional(),
+  /** The customer's stated needs this product meets (all hard filters passed) — shown as check chips. */
+  fits: z.array(z.string()).optional(),
+  /** Outer size in cm for «جا می‌شود؟» (width, height, depth). */
+  dims: z.object({ w: z.number().nullable(), h: z.number().nullable(), d: z.number().nullable() }).optional(),
 });
 export type ShopCard = z.infer<typeof shopCardSchema>;
 

@@ -109,3 +109,10 @@ export async function attachStoreUsers(db: PrismaClient) {
   const demo = await db.store.findUnique({ where: { slug: DEMO_STORE_SLUG }, select: { id: true } });
   if (demo) await db.user.updateMany({ where: { storeRole: { not: null }, storeId: null }, data: { storeId: demo.id } });
 }
+
+/** Product photos follow the seed file (2026-12-12: remote product photos). Runs every boot; changes nothing when equal. */
+export async function syncProductImages(db: PrismaClient) {
+  for (const p of v3Data.products) {
+    if (p.imageUrl) await db.catalogProduct.updateMany({ where: { slug: p.slug, NOT: { imageUrl: p.imageUrl } }, data: { imageUrl: p.imageUrl } });
+  }
+}

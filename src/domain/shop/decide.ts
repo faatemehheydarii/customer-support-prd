@@ -60,7 +60,18 @@ export function card(r: Ranked, n: Needs, i: ShopInput, seen: Set<string>): Shop
     productId: p.id, slug: p.slug, name: p.name, brand: p.brand, model: p.model, imageUrl: p.imageUrl,
     specs: keySpecs(p, cat), reason: reasonLine(r, n, cat, i.fmt.price),
     bestStore: best?.storeSlug ?? null, offers, seenBefore: seen.has(p.id) || undefined,
+    fits: needFits(n, r), dims: { w: p.widthCm, h: p.heightCm, d: p.depthCm },
   };
+}
+
+/** Every product shown passed the hard needs; name them so the card can say «جور با خواسته شما». */
+function needFits(n: Needs, r: Ranked): string[] {
+  const out: string[] = [];
+  if (n.budgetMax) out.push(`تا ${(Math.round(n.budgetMax / 100_000) / 10).toLocaleString("fa-IR")} میلیون`);
+  if (n.maxWidth) out.push(`عرض تا ${n.maxWidth.toLocaleString("fa-IR")} سانت`);
+  for (const f of n.features ?? []) out.push(f);
+  if (n.brandIn?.length) out.push(n.brandIn.join(" یا "));
+  return [...out, ...r.matched].slice(0, 4);
 }
 
 function recommend(i: ShopInput, needs: Needs, opts: { exclude?: Set<string>; lead?: string; events: ShopDecision["events"] }): ShopDecision {

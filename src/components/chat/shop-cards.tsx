@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { ChevronDownIcon, ExternalLinkIcon, StoreIcon } from "lucide-react";
+import { CheckIcon, ChevronDownIcon, ExternalLinkIcon, RulerIcon, StoreIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
@@ -21,7 +21,7 @@ export function FreshnessTag({ o }: { o: ShopOfferView }) {
   if (f === "unknown") return <span className="text-caption text-muted-foreground">زمان به‌روزرسانی نامعلوم</span>;
   const ago = `به‌روزشده ${faMinutesAgo(o.updatedAt!)}`;
   return f === "fresh" ? (
-    <span className="text-caption text-muted-foreground">{ago}</span>
+    <span className="inline-flex items-center gap-1.5 text-caption text-muted-foreground"><span className="live-dot" />{ago}</span>
   ) : (
     <span className="text-caption text-warning">ممکن است تغییر کرده باشد · {ago}</span>
   );
@@ -60,48 +60,109 @@ function OfferRow({ o, onOpen }: { o: ShopOfferView; onOpen: () => void }) {
 type CardProps = { card: ShopCard; selected: boolean; onSelect: (on: boolean) => void; onOpen: (store: string) => void };
 
 export function ShopProductCard({ card, selected, onSelect, onOpen }: CardProps) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState<"stores" | "fit" | null>(null);
   const best = card.offers.find((o) => o.storeSlug === card.bestStore) ?? null;
   const others = card.offers.length - (best ? 1 : 0);
+  const toggle = (k: "stores" | "fit") => setOpen((x) => (x === k ? null : k));
   return (
-    <article className={cn("flex flex-col gap-2 rounded-lg border bg-background p-3 text-body", selected && "border-primary")}>
-      <div className="flex gap-3">
-        <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted">
-          {/* eslint-disable-next-line @next/next/no-img-element -- small SVG/WebP from our own storage */}
-          {card.imageUrl ? <img src={card.imageUrl} alt="" className="size-full object-contain" /> : null}
-        </div>
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <h3 className="text-label font-semibold">{card.name}</h3>
-          {card.seenBefore && <span className="w-fit rounded-full bg-muted px-2 text-caption text-muted-foreground">قبلاً دیده‌اید</span>}
-          <span className="text-caption text-muted-foreground">{card.specs.map(([k, v]) => `${k.replace(/\s*\(.+\)/, "")}: ${v}`).join(" · ")}</span>
-        </div>
-      </div>
-      <p className="rounded-md bg-success-subtle px-2 py-1 text-caption">{card.reason}</p>
-      {best ? (
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <span className="text-title font-semibold">{faPrice(best.price!)}</span>
-          <span className="text-caption">{best.storeName}{others > 0 ? ` · + ${others.toLocaleString("fa-IR")} فروشگاه دیگر` : ""}</span>
-          <span className="w-full"><FreshnessTag o={best} /></span>
-        </div>
-      ) : (
-        <span className="text-caption text-warning">قیمت به‌روز نیست</span>
-      )}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <label className="flex items-center gap-2 text-caption">
+    <article className={cn("rise-in flex flex-col overflow-hidden rounded-3xl bg-card text-body shadow-sm ring-1 ring-foreground/5 transition-shadow", selected && "ring-2 ring-foreground")}>
+      <div className="relative flex aspect-[4/3] items-center justify-center bg-white p-5">
+        {/* eslint-disable-next-line @next/next/no-img-element -- remote product photo */}
+        {card.imageUrl ? <img src={card.imageUrl} alt="" className="max-h-full max-w-full object-contain mix-blend-multiply" loading="lazy" /> : null}
+        {card.seenBefore && <span className="absolute start-3 top-3 rounded-full bg-muted px-2.5 py-0.5 text-caption text-muted-foreground">قبلاً دیده‌اید</span>}
+        <label className="absolute end-3 top-3 flex cursor-pointer items-center gap-1.5 rounded-full bg-card/90 px-2.5 py-1 text-caption shadow-sm">
           <Checkbox checked={selected} onCheckedChange={(v) => onSelect(v === true)} aria-label={`مقایسه ${card.name}`} />
           مقایسه
         </label>
-        <Button size="sm" variant="ghost" onClick={() => setOpen((x) => !x)} aria-expanded={open}>
-          فروشگاه‌ها ({card.offers.length.toLocaleString("fa-IR")})
-          <ChevronDownIcon className={cn("transition-transform", open && "rotate-180")} />
-        </Button>
       </div>
-      {open && (
-        <ul className="rounded-md bg-card px-3">
-          {card.offers.map((o) => <OfferRow key={o.storeSlug} o={o} onOpen={() => onOpen(o.storeSlug)} />)}
+      <div className="flex flex-col gap-3 p-4">
+        {!!card.fits?.length && (
+          <ul className="flex flex-wrap gap-1.5" aria-label="جور با خواسته‌های شما">
+            {card.fits.map((f) => (
+              <li key={f} className="inline-flex items-center gap-1 rounded-full bg-lime px-2.5 py-0.5 text-caption font-medium"><CheckIcon className="size-3" aria-hidden />{f}</li>
+            ))}
+          </ul>
+        )}
+        <div className="flex flex-col gap-1">
+          <h3 className="text-body-lg font-bold leading-7">{card.name}</h3>
+          <p className="text-body text-muted-foreground">{card.reason}</p>
+        </div>
+        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-caption text-muted-foreground">
+          {card.specs.map(([k, v]) => <li key={k}>{k.replace(/\s*\(.+\)/, "")}: <span className="text-foreground">{v}</span></li>)}
         </ul>
-      )}
+        {best ? (
+          <div className="flex items-end justify-between gap-3 border-t border-foreground/10 pt-3">
+            <div className="flex flex-col gap-1">
+              <span className="font-display text-display leading-none">{faPrice(best.price!).replace(" تومان", "")}<span className="ms-1 font-sans text-caption text-muted-foreground">تومان</span></span>
+              <span className="text-caption text-muted-foreground">{best.storeName}{others > 0 ? ` · ارزان‌ترین از ${(others + 1).toLocaleString("fa-IR")} فروشگاه` : ""}</span>
+            </div>
+            <FreshnessTag o={best} />
+          </div>
+        ) : (
+          <span className="rounded-xl bg-warning-subtle px-3 py-2 text-caption text-warning">قیمت این محصول الان به‌روز نیست</span>
+        )}
+        <div className="flex flex-wrap gap-2">
+          {best?.url && (
+            <a href={best.url} target="_blank" rel="noopener noreferrer" onClick={() => onOpen(best.storeSlug)} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-foreground px-4 text-caption font-medium text-background hover:bg-primary-hover">
+              خرید از {best.storeName}<ExternalLinkIcon className="size-3.5" aria-hidden />
+            </a>
+          )}
+          <Button size="sm" variant="outline" className="h-9" onClick={() => toggle("stores")} aria-expanded={open === "stores"}>
+            فروشگاه‌ها<ChevronDownIcon className={cn("transition-transform", open === "stores" && "rotate-180")} />
+          </Button>
+          {card.dims?.w && (
+            <Button size="sm" variant="outline" className="h-9" onClick={() => toggle("fit")} aria-expanded={open === "fit"}>
+              <RulerIcon />جا می‌شود؟
+            </Button>
+          )}
+        </div>
+        {open === "stores" && (
+          <ul className="rounded-2xl bg-muted px-3">
+            {card.offers.map((o) => <OfferRow key={o.storeSlug} o={o} onOpen={() => onOpen(o.storeSlug)} />)}
+          </ul>
+        )}
+        {open === "fit" && card.dims && <FitCheck dims={card.dims} />}
+      </div>
     </article>
+  );
+}
+
+/** «جا می‌شود؟»: the product's outline drawn to scale inside the customer's space. Pure arithmetic on catalog dimensions. */
+function FitCheck({ dims }: { dims: NonNullable<ShopCard["dims"]> }) {
+  const [w, setW] = useState(dims.w ? String(Math.ceil(dims.w / 10) * 10) : "");
+  const [h, setH] = useState(dims.h ? String(Math.ceil(dims.h / 10) * 10 + 10) : "");
+  const sw = Number(w.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))) || 0;
+  const sh = Number(h.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))) || 0;
+  const pw = dims.w ?? 0, ph = dims.h ?? 0;
+  const scale = 140 / Math.max(sw, sh, pw, ph, 1);
+  const fitsW = sw >= pw, fitsH = !ph || !sh || sh >= ph;
+  const ok = sw > 0 && fitsW && fitsH;
+  const fa = (n: number) => Math.round(n).toLocaleString("fa-IR");
+  return (
+    <div className="flex flex-col gap-3 rounded-2xl bg-muted p-3">
+      <div className="flex flex-wrap items-end gap-3">
+        <label className="flex flex-col gap-1 text-caption">عرض جای خالی (سانت)
+          <input inputMode="numeric" value={w} onChange={(e) => setW(e.target.value)} className="h-9 w-24 rounded-full border border-input bg-card px-3 text-body" />
+        </label>
+        {!!ph && (
+          <label className="flex flex-col gap-1 text-caption">ارتفاع (سانت)
+            <input inputMode="numeric" value={h} onChange={(e) => setH(e.target.value)} className="h-9 w-24 rounded-full border border-input bg-card px-3 text-body" />
+          </label>
+        )}
+      </div>
+      <div className="flex items-end gap-4">
+        <svg width="160" height="160" viewBox="0 0 160 160" role="img" aria-label={ok ? "جا می‌شود" : "جا نمی‌شود"} className="shrink-0">
+          {sw > 0 && <rect x={(160 - sw * scale) / 2} y={160 - (sh || ph) * scale} width={sw * scale} height={(sh || ph) * scale} fill="none" stroke="var(--foreground)" strokeDasharray="4 4" rx="4" />}
+          <rect x={(160 - pw * scale) / 2} y={160 - ph * scale} width={pw * scale} height={ph * scale} rx="6" fill={ok ? "var(--lime)" : "var(--danger-subtle)"} stroke={ok ? "var(--lime-deep)" : "var(--destructive)"} />
+        </svg>
+        <p className={cn("text-body", ok ? "text-foreground" : "text-destructive")} role="status">
+          {sw === 0 ? "اندازه جای خالی را بنویسید." : ok
+            ? `جا می‌شود؛ ${fa(sw - pw)} سانت از عرض باقی می‌ماند.`
+            : !fitsW ? `جا نمی‌شود؛ ${fa(pw - sw)} سانت عرض کم است.` : `جا نمی‌شود؛ ${fa(ph - sh)} سانت ارتفاع کم است.`}
+          <span className="mt-1 block text-caption text-muted-foreground">ابعاد دستگاه: {fa(pw)}×{fa(ph)}{dims.d ? `×${fa(dims.d)}` : ""} سانت. برای تهویه چند سانت فاصله بگذارید.</span>
+        </p>
+      </div>
+    </div>
   );
 }
 
@@ -117,7 +178,7 @@ export function ShopActions({ more, active, onMore, onFeedback }: { more: boolea
     <div className="flex flex-wrap gap-2">
       {more && <Button size="sm" disabled={!active} onClick={onMore}>پیشنهادهای بیشتر</Button>}
       {FEEDBACK.map(([k, label]) => (
-        <Button key={k} size="sm" variant="outline" className="rounded-full" disabled={!active} onClick={() => onFeedback(k)}>{label}</Button>
+        <Button key={k} size="sm" variant="outline" className="h-9 border-foreground/25" disabled={!active} onClick={() => onFeedback(k)}>{label}</Button>
       ))}
     </div>
   );

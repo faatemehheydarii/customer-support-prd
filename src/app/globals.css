@@ -3,46 +3,57 @@
 
 /* Design tokens — source: design.md and design/design-system/tokens.json. Light theme only. */
 :root {
-  --radius: 10px;
-  --background: #f7faf9;
-  --foreground: #142624;
-  --card: #ffffff;
-  --card-foreground: #142624;
-  --popover: #ffffff;
-  --popover-foreground: #142624;
-  --primary: #0f766e;
-  --primary-foreground: #ffffff;
-  --primary-hover: #115e59;
-  --secondary: #e7f4f1;
-  --secondary-foreground: #0b3b38;
-  --muted: #eef3f2;
-  --muted-foreground: #4f6260;
-  --accent: #e7f4f1;
-  --accent-foreground: #0b3b38;
+  /* Direction A «خانه گرم» (2026-12-12): sand + warm ink + one lime accent. Green v3 kept on branch release/v3-green-design. */
+  --radius: 14px;
+  --background: #f3ede3;
+  --foreground: #1a1714;
+  --card: #fbf8f3;
+  --card-foreground: #1a1714;
+  --popover: #fbf8f3;
+  --popover-foreground: #1a1714;
+  --primary: #1a1714;
+  --primary-foreground: #f7f2ea;
+  --primary-hover: #39322b;
+  --secondary: #e7dccb;
+  --secondary-foreground: #1a1714;
+  --muted: #ebe3d6;
+  --muted-foreground: #665c52;
+  --accent: #e7dccb;
+  --accent-foreground: #1a1714;
   --destructive: #b42318;
   --destructive-foreground: #ffffff;
-  --border: #d3dcda;
-  --input: #7d8e8c;
-  --ring: #0d9488;
-  --sidebar: #0b3b38;
-  --sidebar-foreground: #e6f2ef;
-  --sidebar-muted-foreground: #9cc9c1;
-  --sidebar-active: #155e58;
-  --sidebar-indicator: #99e2d6;
-  --success: #166534;
-  --success-subtle: #e8f5ec;
+  --border: #ddd2c1;
+  --input: #8f8476;
+  --ring: #1a1714;
+  --sidebar: #1a1714;
+  --sidebar-foreground: #f1eadf;
+  --sidebar-muted-foreground: #b3a797;
+  --sidebar-active: #2f2924;
+  --sidebar-indicator: #c8f560;
+  --success: #2f6b2a;
+  --success-subtle: #e4eed6;
   --warning: #8a4b06;
-  --warning-subtle: #fdf1dc;
+  --warning-subtle: #f6e8cb;
   --info: #1d4f91;
-  --info-subtle: #e8f0fb;
-  --danger-subtle: #fdecea;
-  --neutral-strong: #3f4e4c;
-  --neutral-subtle: #edf1f0;
-  --owner-human: #0b3b38;
+  --info-subtle: #e4ecf7;
+  --danger-subtle: #f8e3de;
+  --neutral-strong: #4a423a;
+  --neutral-subtle: #ece4d8;
+  --owner-human: #1a1714;
+  /* The one vivid accent: «fits your needs», live states, highlights. Text on it is always ink. */
+  --lime: #c8f560;
+  --lime-deep: #8fbf1f;
+  --ink-soft: #2a2420;
+  --sand-deep: #d9ccb8;
 }
 
 @theme inline {
-  --font-sans: var(--font-vazirmatn), Tahoma, system-ui, sans-serif;
+  --font-sans: var(--font-estedad), var(--font-vazirmatn), Tahoma, system-ui, sans-serif;
+  --font-display: var(--font-lalezar), var(--font-estedad), Tahoma, sans-serif;
+  --color-lime: var(--lime);
+  --color-lime-deep: var(--lime-deep);
+  --color-ink-soft: var(--ink-soft);
+  --color-sand-deep: var(--sand-deep);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -78,15 +89,17 @@
   --color-neutral-strong: var(--neutral-strong);
   --color-neutral-subtle: var(--neutral-subtle);
   --color-owner-human: var(--owner-human);
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 20px;
-  --shadow-sm: 0 1px 2px rgba(11, 59, 56, 0.08);
-  --shadow-md: 0 4px 12px rgba(11, 59, 56, 0.1);
-  --shadow-lg: 0 12px 32px rgba(11, 59, 56, 0.16);
-  --text-display: 28px;
-  --text-display--line-height: 40px;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --shadow-sm: 0 1px 2px rgba(26, 23, 20, 0.06);
+  --shadow-md: 0 6px 18px rgba(26, 23, 20, 0.08);
+  --shadow-lg: 0 18px 48px rgba(26, 23, 20, 0.14);
+  --text-hero: 56px;
+  --text-hero--line-height: 72px;
+  --text-display: 32px;
+  --text-display--line-height: 46px;
   --text-title-lg: 22px;
   --text-title-lg--line-height: 34px;
   --text-title: 18px;
@@ -120,15 +133,22 @@
 /* Scrollbars (prototype, DEC-306): thin teal thumb on a light rounded track, no arrow buttons.
    Applies everywhere: page, panels, chat history, tables. */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: #e6ecea; border-radius: 999px; margin: 6px 0; }
+::-webkit-scrollbar-track { background: var(--muted); border-radius: 999px; margin: 6px 0; }
 ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 999px; min-height: 28px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--primary-hover); }
 ::-webkit-scrollbar-button, ::-webkit-scrollbar-corner { display: none; width: 0; height: 0; background: transparent; }
 textarea::-webkit-scrollbar-track { margin: 8px 0; }
 @supports not selector(::-webkit-scrollbar) {
-  * { scrollbar-width: thin; scrollbar-color: var(--primary) #e6ecea; }
+  * { scrollbar-width: thin; scrollbar-color: var(--primary) var(--muted); }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
+
+/* Freshness pulse: a small live dot next to «به‌روزشده … پیش» (micro-interaction). */
+@keyframes live-pulse { 0% { box-shadow: 0 0 0 0 rgb(143 191 31 / 0.55); } 70% { box-shadow: 0 0 0 7px rgb(143 191 31 / 0); } 100% { box-shadow: 0 0 0 0 rgb(143 191 31 / 0); } }
+.live-dot { display: inline-block; width: 7px; height: 7px; border-radius: 999px; background: var(--lime-deep); animation: live-pulse 2.2s ease-out infinite; }
+@keyframes rise-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.rise-in { animation: rise-in 0.35s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .live-dot, .rise-in { animation: none; } }

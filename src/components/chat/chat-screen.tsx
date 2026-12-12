@@ -56,7 +56,8 @@ export function ChatScreen({ widget }: { widget?: string }) {
     const active = i === lastBlockIdx && !busy && !humanOwned;
     if (b.kind === "products") {
       return (
-        <div className="flex flex-col gap-2 whitespace-normal">
+        <div className="flex flex-col gap-3 whitespace-normal">
+          <div className={isWidget ? "grid gap-3" : "grid gap-3 sm:grid-cols-2"}>
           {b.cards.map((card) => (
             <ShopProductCard
               key={card.productId}
@@ -66,6 +67,7 @@ export function ChatScreen({ widget }: { widget?: string }) {
               onOpen={(store) => c.track(card.productId, store)}
             />
           ))}
+          </div>
           {active && <ShopActions more={b.more} active={active} onMore={() => c.action({ kind: "more" })} onFeedback={(value) => c.action({ kind: "feedback", value })} />}
         </div>
       );
@@ -77,10 +79,10 @@ export function ChatScreen({ widget }: { widget?: string }) {
   };
 
   return (
-    <div className={isWidget ? "flex h-dvh" : "flex h-dvh justify-center bg-background md:py-6"}>
-      <div className={isWidget ? "flex h-full w-full overflow-hidden" : "flex h-full w-full max-w-5xl overflow-hidden bg-background md:rounded-xl md:border md:shadow-md"}>
+    <div className={isWidget ? "flex h-dvh bg-background" : "flex h-dvh justify-center bg-background md:p-6"}>
+      <div className={isWidget ? "flex h-full w-full overflow-hidden" : "flex h-full w-full max-w-6xl overflow-hidden bg-background md:rounded-[32px] md:shadow-lg md:ring-1 md:ring-foreground/5"}>
         {!isWidget && ready && (
-          <aside className="hidden w-72 shrink-0 overflow-y-auto border-e bg-card lg:block">
+          <aside className="hidden w-80 shrink-0 overflow-y-auto border-e border-foreground/10 bg-secondary/60 lg:block">
             <NeedsSummary {...needsProps} />
           </aside>
         )}
@@ -127,11 +129,11 @@ export function ChatScreen({ widget }: { widget?: string }) {
           )}
 
           {ready && picked.length > 0 && (
-            <div className="flex items-center justify-between gap-2 border-t bg-info-subtle px-4 py-2">
+            <div className="mx-4 mb-2 flex items-center justify-between gap-2 rounded-full bg-foreground py-2 pe-2 ps-5 text-background">
               <span className="text-caption">{picked.length === 1 ? "یک محصول دیگر هم برای مقایسه انتخاب کنید." : `${picked.length.toLocaleString("fa-IR")} محصول برای مقایسه`}</span>
               <div className="flex gap-2">
-                <Button size="sm" variant="ghost" onClick={() => setPicked([])}>پاک کردن</Button>
-                <Button size="sm" disabled={picked.length < 2 || busy || humanOwned} onClick={() => { c.action({ kind: "compare", productIds: picked }); setPicked([]); }}>
+                <Button size="sm" variant="ghost" className="text-background hover:bg-background/10 hover:text-background" onClick={() => setPicked([])}>پاک کردن</Button>
+                <Button size="sm" className="bg-lime text-foreground hover:bg-lime/85" disabled={picked.length < 2 || busy || humanOwned} onClick={() => { c.action({ kind: "compare", productIds: picked }); setPicked([]); }}>
                   مقایسه ({picked.length.toLocaleString("fa-IR")})
                 </Button>
               </div>
@@ -151,11 +153,11 @@ function lastIndex<T>(arr: T[], f: (x: T) => boolean) {
 
 export function WelcomeBlock({ view }: { view: ChatView }) {
   return (
-    <div className="flex flex-col items-center gap-2 py-4 text-center">
-      <span className="flex size-14 items-center justify-center rounded-full bg-sidebar text-sidebar-foreground" aria-hidden>
-        <ShoppingBagIcon className="size-7" />
+    <div className="flex flex-col items-center gap-3 py-6 text-center">
+      <span className="flex size-16 items-center justify-center rounded-full bg-foreground text-lime" aria-hidden>
+        <ShoppingBagIcon className="size-8" />
       </span>
-      <span className="text-title font-semibold">{view.storeName}</span>
+      <span className="font-display text-display leading-tight">{view.storeName}</span>
       <span className="text-caption text-muted-foreground">{view.channel === "widget" ? T.headerLabel : T.welcomeSubtitle}</span>
     </div>
   );

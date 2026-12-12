@@ -24,7 +24,8 @@ export function Composer({ onSend, onImage, sendDisabled }: { onSend: (text: str
   }
 
   return (
-    <div className="border-t bg-card px-4 py-3">
+    <div className="px-4 pb-4 pt-2">
+      <div className="rounded-[28px] bg-card p-2 shadow-md ring-1 ring-foreground/5">
       <div className="flex items-end gap-2">
         {onImage && (
           <>
@@ -39,7 +40,7 @@ export function Composer({ onSend, onImage, sendDisabled }: { onSend: (text: str
                 e.target.value = "";
               }}
             />
-            <Button size="icon" variant="outline" disabled={sendDisabled} onClick={() => file.current?.click()} aria-label="فرستادن تصویر" title="فرستادن تصویر (اختیاری؛ پس از ۲۴ ساعت پاک می‌شود)">
+            <Button size="icon" variant="ghost" disabled={sendDisabled} onClick={() => file.current?.click()} aria-label="فرستادن تصویر" title="فرستادن تصویر (اختیاری؛ پس از ۲۴ ساعت پاک می‌شود)">
               <ImagePlusIcon />
             </Button>
           </>
@@ -58,11 +59,12 @@ export function Composer({ onSend, onImage, sendDisabled }: { onSend: (text: str
           placeholder={T.placeholder}
           aria-label={T.placeholder}
           aria-invalid={tooLong}
-          className="max-h-[134px] min-h-11 flex-1 resize-none rounded-md border border-input bg-background px-4 py-2.5 text-body-lg field-sizing-content aria-invalid:border-destructive"
+          className="max-h-[134px] min-h-11 flex-1 resize-none bg-transparent px-3 py-2.5 text-body-lg outline-none field-sizing-content aria-invalid:text-destructive"
         />
         <Button size="icon" onClick={submit} disabled={!canSend} aria-label={T.send}>
           <SendIcon className="-scale-x-100" />
         </Button>
+      </div>
       </div>
       {(text.length >= COUNTER_FROM || tooLong) && (
         <div className="mt-1 flex justify-between gap-2 text-caption">

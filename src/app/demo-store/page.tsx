@@ -22,9 +22,9 @@ export default async function DemoStore() {
             <ul className="grid grid-cols-2 gap-4 md:grid-cols-4">
               {items.map((p) => (
                 <li key={p.slug}>
-                  <Link href={`/demo-store/${p.slug}`} className="flex h-full flex-col gap-2 rounded-xl border bg-card p-3 hover:border-primary">
+                  <Link href={`/demo-store/${p.slug}`} className="flex h-full flex-col gap-2 rounded-3xl bg-card p-3 shadow-sm transition-transform hover:-translate-y-0.5">
                     {/* eslint-disable-next-line @next/next/no-img-element -- sample illustration */}
-                    <img src={p.imageUrl ?? ""} alt="" className="aspect-square w-full rounded-lg bg-muted object-contain" />
+                    <img src={p.imageUrl ?? ""} alt="" className="aspect-square w-full rounded-2xl bg-white object-contain p-3 mix-blend-multiply" />
                     <span className="text-label">{p.name}</span>
                     <span className="text-caption text-muted-foreground">{p.brand}</span>
                     <span className="mt-auto text-label font-bold">{p.availability === "out_of_stock" ? "ناموجود" : p.price ? faPrice(p.price) : "تماس بگیرید"}</span>
