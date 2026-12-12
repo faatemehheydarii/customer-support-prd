@@ -38,6 +38,7 @@ export type UserMinAggregateOutputType = {
   isSupportAdmin: boolean | null
   storeRole: $Enums.StoreRole | null
   mustChangePassword: boolean | null
+  storeId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -56,6 +57,7 @@ export type UserMaxAggregateOutputType = {
   isSupportAdmin: boolean | null
   storeRole: $Enums.StoreRole | null
   mustChangePassword: boolean | null
+  storeId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -74,6 +76,7 @@ export type UserCountAggregateOutputType = {
   isSupportAdmin: number
   storeRole: number
   mustChangePassword: number
+  storeId: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -94,6 +97,7 @@ export type UserMinAggregateInputType = {
   isSupportAdmin?: true
   storeRole?: true
   mustChangePassword?: true
+  storeId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -112,6 +116,7 @@ export type UserMaxAggregateInputType = {
   isSupportAdmin?: true
   storeRole?: true
   mustChangePassword?: true
+  storeId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -130,6 +135,7 @@ export type UserCountAggregateInputType = {
   isSupportAdmin?: true
   storeRole?: true
   mustChangePassword?: true
+  storeId?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -221,6 +227,7 @@ export type UserGroupByOutputType = {
   isSupportAdmin: boolean
   storeRole: $Enums.StoreRole | null
   mustChangePassword: boolean
+  storeId: string | null
   createdAt: Date
   updatedAt: Date
   _count: UserCountAggregateOutputType | null
@@ -260,6 +267,7 @@ export type UserWhereInput = {
   isSupportAdmin?: Prisma.BoolFilter<"User"> | boolean
   storeRole?: Prisma.EnumStoreRoleNullableFilter<"User"> | $Enums.StoreRole | null
   mustChangePassword?: Prisma.BoolFilter<"User"> | boolean
+  storeId?: Prisma.UuidNullableFilter<"User"> | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   sessions?: Prisma.SessionListRelationFilter
@@ -269,6 +277,7 @@ export type UserWhereInput = {
   sentMessages?: Prisma.MessageListRelationFilter
   reads?: Prisma.MessageReadListRelationFilter
   reviewMarks?: Prisma.ReviewMarkListRelationFilter
+  store?: Prisma.XOR<Prisma.StoreNullableScalarRelationFilter, Prisma.StoreWhereInput> | null
 }
 
 export type UserOrderByWithRelationInput = {
@@ -285,6 +294,7 @@ export type UserOrderByWithRelationInput = {
   isSupportAdmin?: Prisma.SortOrder
   storeRole?: Prisma.SortOrderInput | Prisma.SortOrder
   mustChangePassword?: Prisma.SortOrder
+  storeId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   sessions?: Prisma.SessionOrderByRelationAggregateInput
@@ -294,6 +304,7 @@ export type UserOrderByWithRelationInput = {
   sentMessages?: Prisma.MessageOrderByRelationAggregateInput
   reads?: Prisma.MessageReadOrderByRelationAggregateInput
   reviewMarks?: Prisma.ReviewMarkOrderByRelationAggregateInput
+  store?: Prisma.StoreOrderByWithRelationInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -313,6 +324,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   isSupportAdmin?: Prisma.BoolFilter<"User"> | boolean
   storeRole?: Prisma.EnumStoreRoleNullableFilter<"User"> | $Enums.StoreRole | null
   mustChangePassword?: Prisma.BoolFilter<"User"> | boolean
+  storeId?: Prisma.UuidNullableFilter<"User"> | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   sessions?: Prisma.SessionListRelationFilter
@@ -322,6 +334,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   sentMessages?: Prisma.MessageListRelationFilter
   reads?: Prisma.MessageReadListRelationFilter
   reviewMarks?: Prisma.ReviewMarkListRelationFilter
+  store?: Prisma.XOR<Prisma.StoreNullableScalarRelationFilter, Prisma.StoreWhereInput> | null
 }, "id" | "email" | "username">
 
 export type UserOrderByWithAggregationInput = {
@@ -338,6 +351,7 @@ export type UserOrderByWithAggregationInput = {
   isSupportAdmin?: Prisma.SortOrder
   storeRole?: Prisma.SortOrderInput | Prisma.SortOrder
   mustChangePassword?: Prisma.SortOrder
+  storeId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.UserCountOrderByAggregateInput
@@ -362,6 +376,7 @@ export type UserScalarWhereWithAggregatesInput = {
   isSupportAdmin?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   storeRole?: Prisma.EnumStoreRoleNullableWithAggregatesFilter<"User"> | $Enums.StoreRole | null
   mustChangePassword?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
+  storeId?: Prisma.UuidNullableWithAggregatesFilter<"User"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
 }
@@ -389,6 +404,7 @@ export type UserCreateInput = {
   sentMessages?: Prisma.MessageCreateNestedManyWithoutHumanSenderInput
   reads?: Prisma.MessageReadCreateNestedManyWithoutUserInput
   reviewMarks?: Prisma.ReviewMarkCreateNestedManyWithoutUserInput
+  store?: Prisma.StoreCreateNestedOneWithoutUsersInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -405,6 +421,7 @@ export type UserUncheckedCreateInput = {
   isSupportAdmin?: boolean
   storeRole?: $Enums.StoreRole | null
   mustChangePassword?: boolean
+  storeId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
@@ -439,6 +456,7 @@ export type UserUpdateInput = {
   sentMessages?: Prisma.MessageUpdateManyWithoutHumanSenderNestedInput
   reads?: Prisma.MessageReadUpdateManyWithoutUserNestedInput
   reviewMarks?: Prisma.ReviewMarkUpdateManyWithoutUserNestedInput
+  store?: Prisma.StoreUpdateOneWithoutUsersNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -455,6 +473,7 @@ export type UserUncheckedUpdateInput = {
   isSupportAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   storeRole?: Prisma.NullableEnumStoreRoleFieldUpdateOperationsInput | $Enums.StoreRole | null
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  storeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
@@ -480,6 +499,7 @@ export type UserCreateManyInput = {
   isSupportAdmin?: boolean
   storeRole?: $Enums.StoreRole | null
   mustChangePassword?: boolean
+  storeId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -516,6 +536,7 @@ export type UserUncheckedUpdateManyInput = {
   isSupportAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   storeRole?: Prisma.NullableEnumStoreRoleFieldUpdateOperationsInput | $Enums.StoreRole | null
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  storeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -544,6 +565,7 @@ export type UserCountOrderByAggregateInput = {
   isSupportAdmin?: Prisma.SortOrder
   storeRole?: Prisma.SortOrder
   mustChangePassword?: Prisma.SortOrder
+  storeId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -562,6 +584,7 @@ export type UserMaxOrderByAggregateInput = {
   isSupportAdmin?: Prisma.SortOrder
   storeRole?: Prisma.SortOrder
   mustChangePassword?: Prisma.SortOrder
+  storeId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -580,8 +603,19 @@ export type UserMinOrderByAggregateInput = {
   isSupportAdmin?: Prisma.SortOrder
   storeRole?: Prisma.SortOrder
   mustChangePassword?: Prisma.SortOrder
+  storeId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type UserListRelationFilter = {
+  every?: Prisma.UserWhereInput
+  some?: Prisma.UserWhereInput
+  none?: Prisma.UserWhereInput
+}
+
+export type UserOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
 }
 
 export type UserCreateNestedOneWithoutOwnedConversationsInput = {
@@ -690,6 +724,48 @@ export type UserUpdateOneRequiredWithoutAccountsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAccountsInput, Prisma.UserUpdateWithoutAccountsInput>, Prisma.UserUncheckedUpdateWithoutAccountsInput>
 }
 
+export type UserCreateNestedManyWithoutStoreInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutStoreInput, Prisma.UserUncheckedCreateWithoutStoreInput> | Prisma.UserCreateWithoutStoreInput[] | Prisma.UserUncheckedCreateWithoutStoreInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutStoreInput | Prisma.UserCreateOrConnectWithoutStoreInput[]
+  createMany?: Prisma.UserCreateManyStoreInputEnvelope
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+}
+
+export type UserUncheckedCreateNestedManyWithoutStoreInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutStoreInput, Prisma.UserUncheckedCreateWithoutStoreInput> | Prisma.UserCreateWithoutStoreInput[] | Prisma.UserUncheckedCreateWithoutStoreInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutStoreInput | Prisma.UserCreateOrConnectWithoutStoreInput[]
+  createMany?: Prisma.UserCreateManyStoreInputEnvelope
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+}
+
+export type UserUpdateManyWithoutStoreNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutStoreInput, Prisma.UserUncheckedCreateWithoutStoreInput> | Prisma.UserCreateWithoutStoreInput[] | Prisma.UserUncheckedCreateWithoutStoreInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutStoreInput | Prisma.UserCreateOrConnectWithoutStoreInput[]
+  upsert?: Prisma.UserUpsertWithWhereUniqueWithoutStoreInput | Prisma.UserUpsertWithWhereUniqueWithoutStoreInput[]
+  createMany?: Prisma.UserCreateManyStoreInputEnvelope
+  set?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  disconnect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  delete?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  update?: Prisma.UserUpdateWithWhereUniqueWithoutStoreInput | Prisma.UserUpdateWithWhereUniqueWithoutStoreInput[]
+  updateMany?: Prisma.UserUpdateManyWithWhereWithoutStoreInput | Prisma.UserUpdateManyWithWhereWithoutStoreInput[]
+  deleteMany?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
+}
+
+export type UserUncheckedUpdateManyWithoutStoreNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutStoreInput, Prisma.UserUncheckedCreateWithoutStoreInput> | Prisma.UserCreateWithoutStoreInput[] | Prisma.UserUncheckedCreateWithoutStoreInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutStoreInput | Prisma.UserCreateOrConnectWithoutStoreInput[]
+  upsert?: Prisma.UserUpsertWithWhereUniqueWithoutStoreInput | Prisma.UserUpsertWithWhereUniqueWithoutStoreInput[]
+  createMany?: Prisma.UserCreateManyStoreInputEnvelope
+  set?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  disconnect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  delete?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  update?: Prisma.UserUpdateWithWhereUniqueWithoutStoreInput | Prisma.UserUpdateWithWhereUniqueWithoutStoreInput[]
+  updateMany?: Prisma.UserUpdateManyWithWhereWithoutStoreInput | Prisma.UserUpdateManyWithWhereWithoutStoreInput[]
+  deleteMany?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
+}
+
 export type UserCreateWithoutOwnedConversationsInput = {
   id: string
   name: string
@@ -712,6 +788,7 @@ export type UserCreateWithoutOwnedConversationsInput = {
   sentMessages?: Prisma.MessageCreateNestedManyWithoutHumanSenderInput
   reads?: Prisma.MessageReadCreateNestedManyWithoutUserInput
   reviewMarks?: Prisma.ReviewMarkCreateNestedManyWithoutUserInput
+  store?: Prisma.StoreCreateNestedOneWithoutUsersInput
 }
 
 export type UserUncheckedCreateWithoutOwnedConversationsInput = {
@@ -728,6 +805,7 @@ export type UserUncheckedCreateWithoutOwnedConversationsInput = {
   isSupportAdmin?: boolean
   storeRole?: $Enums.StoreRole | null
   mustChangePassword?: boolean
+  storeId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
@@ -776,6 +854,7 @@ export type UserUpdateWithoutOwnedConversationsInput = {
   sentMessages?: Prisma.MessageUpdateManyWithoutHumanSenderNestedInput
   reads?: Prisma.MessageReadUpdateManyWithoutUserNestedInput
   reviewMarks?: Prisma.ReviewMarkUpdateManyWithoutUserNestedInput
+  store?: Prisma.StoreUpdateOneWithoutUsersNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOwnedConversationsInput = {
@@ -792,6 +871,7 @@ export type UserUncheckedUpdateWithoutOwnedConversationsInput = {
   isSupportAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   storeRole?: Prisma.NullableEnumStoreRoleFieldUpdateOperationsInput | $Enums.StoreRole | null
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  storeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
@@ -824,6 +904,7 @@ export type UserCreateWithoutSentMessagesInput = {
   ownedConversations?: Prisma.ConversationCreateNestedManyWithoutOwnerInput
   reads?: Prisma.MessageReadCreateNestedManyWithoutUserInput
   reviewMarks?: Prisma.ReviewMarkCreateNestedManyWithoutUserInput
+  store?: Prisma.StoreCreateNestedOneWithoutUsersInput
 }
 
 export type UserUncheckedCreateWithoutSentMessagesInput = {
@@ -840,6 +921,7 @@ export type UserUncheckedCreateWithoutSentMessagesInput = {
   isSupportAdmin?: boolean
   storeRole?: $Enums.StoreRole | null
   mustChangePassword?: boolean
+  storeId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
@@ -888,6 +970,7 @@ export type UserUpdateWithoutSentMessagesInput = {
   ownedConversations?: Prisma.ConversationUpdateManyWithoutOwnerNestedInput
   reads?: Prisma.MessageReadUpdateManyWithoutUserNestedInput
   reviewMarks?: Prisma.ReviewMarkUpdateManyWithoutUserNestedInput
+  store?: Prisma.StoreUpdateOneWithoutUsersNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSentMessagesInput = {
@@ -904,6 +987,7 @@ export type UserUncheckedUpdateWithoutSentMessagesInput = {
   isSupportAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   storeRole?: Prisma.NullableEnumStoreRoleFieldUpdateOperationsInput | $Enums.StoreRole | null
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  storeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
@@ -936,6 +1020,7 @@ export type UserCreateWithoutReadsInput = {
   ownedConversations?: Prisma.ConversationCreateNestedManyWithoutOwnerInput
   sentMessages?: Prisma.MessageCreateNestedManyWithoutHumanSenderInput
   reviewMarks?: Prisma.ReviewMarkCreateNestedManyWithoutUserInput
+  store?: Prisma.StoreCreateNestedOneWithoutUsersInput
 }
 
 export type UserUncheckedCreateWithoutReadsInput = {
@@ -952,6 +1037,7 @@ export type UserUncheckedCreateWithoutReadsInput = {
   isSupportAdmin?: boolean
   storeRole?: $Enums.StoreRole | null
   mustChangePassword?: boolean
+  storeId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
@@ -1000,6 +1086,7 @@ export type UserUpdateWithoutReadsInput = {
   ownedConversations?: Prisma.ConversationUpdateManyWithoutOwnerNestedInput
   sentMessages?: Prisma.MessageUpdateManyWithoutHumanSenderNestedInput
   reviewMarks?: Prisma.ReviewMarkUpdateManyWithoutUserNestedInput
+  store?: Prisma.StoreUpdateOneWithoutUsersNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReadsInput = {
@@ -1016,6 +1103,7 @@ export type UserUncheckedUpdateWithoutReadsInput = {
   isSupportAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   storeRole?: Prisma.NullableEnumStoreRoleFieldUpdateOperationsInput | $Enums.StoreRole | null
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  storeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
@@ -1048,6 +1136,7 @@ export type UserCreateWithoutReviewMarksInput = {
   ownedConversations?: Prisma.ConversationCreateNestedManyWithoutOwnerInput
   sentMessages?: Prisma.MessageCreateNestedManyWithoutHumanSenderInput
   reads?: Prisma.MessageReadCreateNestedManyWithoutUserInput
+  store?: Prisma.StoreCreateNestedOneWithoutUsersInput
 }
 
 export type UserUncheckedCreateWithoutReviewMarksInput = {
@@ -1064,6 +1153,7 @@ export type UserUncheckedCreateWithoutReviewMarksInput = {
   isSupportAdmin?: boolean
   storeRole?: $Enums.StoreRole | null
   mustChangePassword?: boolean
+  storeId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
@@ -1112,6 +1202,7 @@ export type UserUpdateWithoutReviewMarksInput = {
   ownedConversations?: Prisma.ConversationUpdateManyWithoutOwnerNestedInput
   sentMessages?: Prisma.MessageUpdateManyWithoutHumanSenderNestedInput
   reads?: Prisma.MessageReadUpdateManyWithoutUserNestedInput
+  store?: Prisma.StoreUpdateOneWithoutUsersNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReviewMarksInput = {
@@ -1128,6 +1219,7 @@ export type UserUncheckedUpdateWithoutReviewMarksInput = {
   isSupportAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   storeRole?: Prisma.NullableEnumStoreRoleFieldUpdateOperationsInput | $Enums.StoreRole | null
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  storeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
@@ -1160,6 +1252,7 @@ export type UserCreateWithoutPermissionsInput = {
   sentMessages?: Prisma.MessageCreateNestedManyWithoutHumanSenderInput
   reads?: Prisma.MessageReadCreateNestedManyWithoutUserInput
   reviewMarks?: Prisma.ReviewMarkCreateNestedManyWithoutUserInput
+  store?: Prisma.StoreCreateNestedOneWithoutUsersInput
 }
 
 export type UserUncheckedCreateWithoutPermissionsInput = {
@@ -1176,6 +1269,7 @@ export type UserUncheckedCreateWithoutPermissionsInput = {
   isSupportAdmin?: boolean
   storeRole?: $Enums.StoreRole | null
   mustChangePassword?: boolean
+  storeId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
@@ -1224,6 +1318,7 @@ export type UserUpdateWithoutPermissionsInput = {
   sentMessages?: Prisma.MessageUpdateManyWithoutHumanSenderNestedInput
   reads?: Prisma.MessageReadUpdateManyWithoutUserNestedInput
   reviewMarks?: Prisma.ReviewMarkUpdateManyWithoutUserNestedInput
+  store?: Prisma.StoreUpdateOneWithoutUsersNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPermissionsInput = {
@@ -1240,6 +1335,7 @@ export type UserUncheckedUpdateWithoutPermissionsInput = {
   isSupportAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   storeRole?: Prisma.NullableEnumStoreRoleFieldUpdateOperationsInput | $Enums.StoreRole | null
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  storeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
@@ -1272,6 +1368,7 @@ export type UserCreateWithoutSessionsInput = {
   sentMessages?: Prisma.MessageCreateNestedManyWithoutHumanSenderInput
   reads?: Prisma.MessageReadCreateNestedManyWithoutUserInput
   reviewMarks?: Prisma.ReviewMarkCreateNestedManyWithoutUserInput
+  store?: Prisma.StoreCreateNestedOneWithoutUsersInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -1288,6 +1385,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   isSupportAdmin?: boolean
   storeRole?: $Enums.StoreRole | null
   mustChangePassword?: boolean
+  storeId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
@@ -1336,6 +1434,7 @@ export type UserUpdateWithoutSessionsInput = {
   sentMessages?: Prisma.MessageUpdateManyWithoutHumanSenderNestedInput
   reads?: Prisma.MessageReadUpdateManyWithoutUserNestedInput
   reviewMarks?: Prisma.ReviewMarkUpdateManyWithoutUserNestedInput
+  store?: Prisma.StoreUpdateOneWithoutUsersNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -1352,6 +1451,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   isSupportAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   storeRole?: Prisma.NullableEnumStoreRoleFieldUpdateOperationsInput | $Enums.StoreRole | null
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  storeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
@@ -1384,6 +1484,7 @@ export type UserCreateWithoutAccountsInput = {
   sentMessages?: Prisma.MessageCreateNestedManyWithoutHumanSenderInput
   reads?: Prisma.MessageReadCreateNestedManyWithoutUserInput
   reviewMarks?: Prisma.ReviewMarkCreateNestedManyWithoutUserInput
+  store?: Prisma.StoreCreateNestedOneWithoutUsersInput
 }
 
 export type UserUncheckedCreateWithoutAccountsInput = {
@@ -1400,6 +1501,7 @@ export type UserUncheckedCreateWithoutAccountsInput = {
   isSupportAdmin?: boolean
   storeRole?: $Enums.StoreRole | null
   mustChangePassword?: boolean
+  storeId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
@@ -1448,6 +1550,7 @@ export type UserUpdateWithoutAccountsInput = {
   sentMessages?: Prisma.MessageUpdateManyWithoutHumanSenderNestedInput
   reads?: Prisma.MessageReadUpdateManyWithoutUserNestedInput
   reviewMarks?: Prisma.ReviewMarkUpdateManyWithoutUserNestedInput
+  store?: Prisma.StoreUpdateOneWithoutUsersNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAccountsInput = {
@@ -1464,6 +1567,7 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
   isSupportAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   storeRole?: Prisma.NullableEnumStoreRoleFieldUpdateOperationsInput | $Enums.StoreRole | null
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  storeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
@@ -1472,6 +1576,190 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
   sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutHumanSenderNestedInput
   reads?: Prisma.MessageReadUncheckedUpdateManyWithoutUserNestedInput
   reviewMarks?: Prisma.ReviewMarkUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutStoreInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  username?: string | null
+  displayUsername?: string | null
+  firstName?: string
+  lastName?: string
+  isActive?: boolean
+  isSupportAdmin?: boolean
+  storeRole?: $Enums.StoreRole | null
+  mustChangePassword?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  permissions?: Prisma.StorePermissionCreateNestedManyWithoutUserInput
+  ownedConversations?: Prisma.ConversationCreateNestedManyWithoutOwnerInput
+  sentMessages?: Prisma.MessageCreateNestedManyWithoutHumanSenderInput
+  reads?: Prisma.MessageReadCreateNestedManyWithoutUserInput
+  reviewMarks?: Prisma.ReviewMarkCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutStoreInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  username?: string | null
+  displayUsername?: string | null
+  firstName?: string
+  lastName?: string
+  isActive?: boolean
+  isSupportAdmin?: boolean
+  storeRole?: $Enums.StoreRole | null
+  mustChangePassword?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  permissions?: Prisma.StorePermissionUncheckedCreateNestedManyWithoutUserInput
+  ownedConversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutOwnerInput
+  sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutHumanSenderInput
+  reads?: Prisma.MessageReadUncheckedCreateNestedManyWithoutUserInput
+  reviewMarks?: Prisma.ReviewMarkUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutStoreInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutStoreInput, Prisma.UserUncheckedCreateWithoutStoreInput>
+}
+
+export type UserCreateManyStoreInputEnvelope = {
+  data: Prisma.UserCreateManyStoreInput | Prisma.UserCreateManyStoreInput[]
+  skipDuplicates?: boolean
+}
+
+export type UserUpsertWithWhereUniqueWithoutStoreInput = {
+  where: Prisma.UserWhereUniqueInput
+  update: Prisma.XOR<Prisma.UserUpdateWithoutStoreInput, Prisma.UserUncheckedUpdateWithoutStoreInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutStoreInput, Prisma.UserUncheckedCreateWithoutStoreInput>
+}
+
+export type UserUpdateWithWhereUniqueWithoutStoreInput = {
+  where: Prisma.UserWhereUniqueInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutStoreInput, Prisma.UserUncheckedUpdateWithoutStoreInput>
+}
+
+export type UserUpdateManyWithWhereWithoutStoreInput = {
+  where: Prisma.UserScalarWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateManyMutationInput, Prisma.UserUncheckedUpdateManyWithoutStoreInput>
+}
+
+export type UserScalarWhereInput = {
+  AND?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
+  OR?: Prisma.UserScalarWhereInput[]
+  NOT?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
+  id?: Prisma.StringFilter<"User"> | string
+  name?: Prisma.StringFilter<"User"> | string
+  email?: Prisma.StringFilter<"User"> | string
+  emailVerified?: Prisma.BoolFilter<"User"> | boolean
+  image?: Prisma.StringNullableFilter<"User"> | string | null
+  username?: Prisma.StringNullableFilter<"User"> | string | null
+  displayUsername?: Prisma.StringNullableFilter<"User"> | string | null
+  firstName?: Prisma.StringFilter<"User"> | string
+  lastName?: Prisma.StringFilter<"User"> | string
+  isActive?: Prisma.BoolFilter<"User"> | boolean
+  isSupportAdmin?: Prisma.BoolFilter<"User"> | boolean
+  storeRole?: Prisma.EnumStoreRoleNullableFilter<"User"> | $Enums.StoreRole | null
+  mustChangePassword?: Prisma.BoolFilter<"User"> | boolean
+  storeId?: Prisma.UuidNullableFilter<"User"> | string | null
+  createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
+}
+
+export type UserCreateManyStoreInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  username?: string | null
+  displayUsername?: string | null
+  firstName?: string
+  lastName?: string
+  isActive?: boolean
+  isSupportAdmin?: boolean
+  storeRole?: $Enums.StoreRole | null
+  mustChangePassword?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type UserUpdateWithoutStoreInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSupportAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  storeRole?: Prisma.NullableEnumStoreRoleFieldUpdateOperationsInput | $Enums.StoreRole | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  permissions?: Prisma.StorePermissionUpdateManyWithoutUserNestedInput
+  ownedConversations?: Prisma.ConversationUpdateManyWithoutOwnerNestedInput
+  sentMessages?: Prisma.MessageUpdateManyWithoutHumanSenderNestedInput
+  reads?: Prisma.MessageReadUpdateManyWithoutUserNestedInput
+  reviewMarks?: Prisma.ReviewMarkUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutStoreInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSupportAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  storeRole?: Prisma.NullableEnumStoreRoleFieldUpdateOperationsInput | $Enums.StoreRole | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  permissions?: Prisma.StorePermissionUncheckedUpdateManyWithoutUserNestedInput
+  ownedConversations?: Prisma.ConversationUncheckedUpdateManyWithoutOwnerNestedInput
+  sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutHumanSenderNestedInput
+  reads?: Prisma.MessageReadUncheckedUpdateManyWithoutUserNestedInput
+  reviewMarks?: Prisma.ReviewMarkUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateManyWithoutStoreInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSupportAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  storeRole?: Prisma.NullableEnumStoreRoleFieldUpdateOperationsInput | $Enums.StoreRole | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
@@ -1573,6 +1861,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   isSupportAdmin?: boolean
   storeRole?: boolean
   mustChangePassword?: boolean
+  storeId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
@@ -1582,6 +1871,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   sentMessages?: boolean | Prisma.User$sentMessagesArgs<ExtArgs>
   reads?: boolean | Prisma.User$readsArgs<ExtArgs>
   reviewMarks?: boolean | Prisma.User$reviewMarksArgs<ExtArgs>
+  store?: boolean | Prisma.User$storeArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -1599,8 +1889,10 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   isSupportAdmin?: boolean
   storeRole?: boolean
   mustChangePassword?: boolean
+  storeId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  store?: boolean | Prisma.User$storeArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
 export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1617,8 +1909,10 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   isSupportAdmin?: boolean
   storeRole?: boolean
   mustChangePassword?: boolean
+  storeId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  store?: boolean | Prisma.User$storeArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
 export type UserSelectScalar = {
@@ -1635,11 +1929,12 @@ export type UserSelectScalar = {
   isSupportAdmin?: boolean
   storeRole?: boolean
   mustChangePassword?: boolean
+  storeId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "emailVerified" | "image" | "username" | "displayUsername" | "firstName" | "lastName" | "isActive" | "isSupportAdmin" | "storeRole" | "mustChangePassword" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "emailVerified" | "image" | "username" | "displayUsername" | "firstName" | "lastName" | "isActive" | "isSupportAdmin" | "storeRole" | "mustChangePassword" | "storeId" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
   accounts?: boolean | Prisma.User$accountsArgs<ExtArgs>
@@ -1648,10 +1943,15 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   sentMessages?: boolean | Prisma.User$sentMessagesArgs<ExtArgs>
   reads?: boolean | Prisma.User$readsArgs<ExtArgs>
   reviewMarks?: boolean | Prisma.User$reviewMarksArgs<ExtArgs>
+  store?: boolean | Prisma.User$storeArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
-export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
-export type UserIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  store?: boolean | Prisma.User$storeArgs<ExtArgs>
+}
+export type UserIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  store?: boolean | Prisma.User$storeArgs<ExtArgs>
+}
 
 export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "User"
@@ -1663,6 +1963,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     sentMessages: Prisma.$MessagePayload<ExtArgs>[]
     reads: Prisma.$MessageReadPayload<ExtArgs>[]
     reviewMarks: Prisma.$ReviewMarkPayload<ExtArgs>[]
+    store: Prisma.$StorePayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1678,6 +1979,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     isSupportAdmin: boolean
     storeRole: $Enums.StoreRole | null
     mustChangePassword: boolean
+    storeId: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["user"]>
@@ -2081,6 +2383,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   sentMessages<T extends Prisma.User$sentMessagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$sentMessagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reads<T extends Prisma.User$readsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$readsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MessageReadPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reviewMarks<T extends Prisma.User$reviewMarksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reviewMarksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReviewMarkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  store<T extends Prisma.User$storeArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$storeArgs<ExtArgs>>): Prisma.Prisma__StoreClient<runtime.Types.Result.GetResult<Prisma.$StorePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2123,6 +2426,7 @@ export interface UserFieldRefs {
   readonly isSupportAdmin: Prisma.FieldRef<"User", 'Boolean'>
   readonly storeRole: Prisma.FieldRef<"User", 'StoreRole'>
   readonly mustChangePassword: Prisma.FieldRef<"User", 'Boolean'>
+  readonly storeId: Prisma.FieldRef<"User", 'String'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"User", 'DateTime'>
 }
@@ -2379,6 +2683,10 @@ export type UserCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions
    */
   data: Prisma.UserCreateManyInput | Prisma.UserCreateManyInput[]
   skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -2449,6 +2757,10 @@ export type UserUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions
    * Limit how many Users to update.
    */
   limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -2683,6 +2995,25 @@ export type User$reviewMarksArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.ReviewMarkScalarFieldEnum | Prisma.ReviewMarkScalarFieldEnum[]
+}
+
+/**
+ * User.store
+ */
+export type User$storeArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Store
+   */
+  select?: Prisma.StoreSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Store
+   */
+  omit?: Prisma.StoreOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StoreInclude<ExtArgs> | null
+  where?: Prisma.StoreWhereInput
 }
 
 /**

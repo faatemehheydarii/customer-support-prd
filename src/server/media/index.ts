@@ -1,7 +1,7 @@
 import "server-only";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import type { MediaStoragePort } from "@/ports/media";
 
 // MEDIA_PROVIDER=liara → Liara object storage (S3); otherwise the local .uploads folder (DEC-346).
@@ -22,6 +22,9 @@ export function getMedia(): MediaStoragePort {
           return null;
         }
       },
+      async remove(Key) {
+        await s3.send(new DeleteObjectCommand({ Bucket, Key }));
+      },
     };
   }
   const root = join(process.cwd(), ".uploads");
@@ -37,6 +40,10 @@ export function getMedia(): MediaStoragePort {
       } catch {
         return null;
       }
+    },
+    async remove(key) {
+      if (key.includes("..")) return;
+      await rm(join(root, key), { force: true });
     },
   };
 }

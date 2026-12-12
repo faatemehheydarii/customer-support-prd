@@ -81,7 +81,16 @@ export const ModelName = {
   User: 'User',
   Session: 'Session',
   Account: 'Account',
-  Verification: 'Verification'
+  Verification: 'Verification',
+  Store: 'Store',
+  Branch: 'Branch',
+  CatalogProduct: 'CatalogProduct',
+  Offer: 'Offer',
+  SyncRun: 'SyncRun',
+  ConversationNeeds: 'ConversationNeeds',
+  RecommendationRound: 'RecommendationRound',
+  UserImage: 'UserImage',
+  PartnerRequest: 'PartnerRequest'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -239,7 +248,8 @@ export const ConversationScalarFieldEnum = {
   lastCustomerMessageAt: 'lastCustomerMessageAt',
   lastStateChangeAt: 'lastStateChangeAt',
   isTest: 'isTest',
-  rowVersion: 'rowVersion'
+  rowVersion: 'rowVersion',
+  storeId: 'storeId'
 } as const
 
 export type ConversationScalarFieldEnum = (typeof ConversationScalarFieldEnum)[keyof typeof ConversationScalarFieldEnum]
@@ -510,6 +520,7 @@ export const UserScalarFieldEnum = {
   isSupportAdmin: 'isSupportAdmin',
   storeRole: 'storeRole',
   mustChangePassword: 'mustChangePassword',
+  storeId: 'storeId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -560,6 +571,154 @@ export const VerificationScalarFieldEnum = {
 } as const
 
 export type VerificationScalarFieldEnum = (typeof VerificationScalarFieldEnum)[keyof typeof VerificationScalarFieldEnum]
+
+
+export const StoreScalarFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  name: 'name',
+  kind: 'kind',
+  city: 'city',
+  website: 'website',
+  logoUrl: 'logoUrl',
+  active: 'active',
+  supportHours: 'supportHours',
+  policies: 'policies',
+  widgetKey: 'widgetKey',
+  widgetEnabled: 'widgetEnabled',
+  widgetDomains: 'widgetDomains',
+  widgetWelcome: 'widgetWelcome',
+  freshnessMinutes: 'freshnessMinutes',
+  sourceType: 'sourceType',
+  createdAt: 'createdAt'
+} as const
+
+export type StoreScalarFieldEnum = (typeof StoreScalarFieldEnum)[keyof typeof StoreScalarFieldEnum]
+
+
+export const BranchScalarFieldEnum = {
+  id: 'id',
+  storeId: 'storeId',
+  name: 'name',
+  city: 'city',
+  address: 'address',
+  hours: 'hours',
+  mapUrl: 'mapUrl',
+  active: 'active',
+  verifiedAt: 'verifiedAt'
+} as const
+
+export type BranchScalarFieldEnum = (typeof BranchScalarFieldEnum)[keyof typeof BranchScalarFieldEnum]
+
+
+export const CatalogProductScalarFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  name: 'name',
+  brand: 'brand',
+  model: 'model',
+  category: 'category',
+  specs: 'specs',
+  widthCm: 'widthCm',
+  depthCm: 'depthCm',
+  heightCm: 'heightCm',
+  style: 'style',
+  colors: 'colors',
+  qualityTier: 'qualityTier',
+  imageUrl: 'imageUrl',
+  guides: 'guides',
+  warranty: 'warranty',
+  active: 'active'
+} as const
+
+export type CatalogProductScalarFieldEnum = (typeof CatalogProductScalarFieldEnum)[keyof typeof CatalogProductScalarFieldEnum]
+
+
+export const OfferScalarFieldEnum = {
+  id: 'id',
+  storeId: 'storeId',
+  productId: 'productId',
+  price: 'price',
+  availability: 'availability',
+  url: 'url',
+  urlBroken: 'urlBroken',
+  warranty: 'warranty',
+  shipping: 'shipping',
+  delivery: 'delivery',
+  sourceUpdatedAt: 'sourceUpdatedAt',
+  source: 'source',
+  conflicting: 'conflicting',
+  syncRunId: 'syncRunId'
+} as const
+
+export type OfferScalarFieldEnum = (typeof OfferScalarFieldEnum)[keyof typeof OfferScalarFieldEnum]
+
+
+export const SyncRunScalarFieldEnum = {
+  id: 'id',
+  storeId: 'storeId',
+  source: 'source',
+  startedAt: 'startedAt',
+  finishedAt: 'finishedAt',
+  readCount: 'readCount',
+  updated: 'updated',
+  rejected: 'rejected',
+  status: 'status',
+  error: 'error'
+} as const
+
+export type SyncRunScalarFieldEnum = (typeof SyncRunScalarFieldEnum)[keyof typeof SyncRunScalarFieldEnum]
+
+
+export const ConversationNeedsScalarFieldEnum = {
+  conversationId: 'conversationId',
+  category: 'category',
+  criteria: 'criteria',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ConversationNeedsScalarFieldEnum = (typeof ConversationNeedsScalarFieldEnum)[keyof typeof ConversationNeedsScalarFieldEnum]
+
+
+export const RecommendationRoundScalarFieldEnum = {
+  id: 'id',
+  conversationId: 'conversationId',
+  productIds: 'productIds',
+  criteria: 'criteria',
+  createdAt: 'createdAt'
+} as const
+
+export type RecommendationRoundScalarFieldEnum = (typeof RecommendationRoundScalarFieldEnum)[keyof typeof RecommendationRoundScalarFieldEnum]
+
+
+export const UserImageScalarFieldEnum = {
+  id: 'id',
+  conversationId: 'conversationId',
+  storageKey: 'storageKey',
+  mime: 'mime',
+  size: 'size',
+  uploadedAt: 'uploadedAt',
+  deleteAfter: 'deleteAfter',
+  deletedAt: 'deletedAt',
+  analysis: 'analysis',
+  confirmed: 'confirmed'
+} as const
+
+export type UserImageScalarFieldEnum = (typeof UserImageScalarFieldEnum)[keyof typeof UserImageScalarFieldEnum]
+
+
+export const PartnerRequestScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  storeName: 'storeName',
+  city: 'city',
+  contact: 'contact',
+  message: 'message',
+  handled: 'handled',
+  createdAt: 'createdAt'
+} as const
+
+export type PartnerRequestScalarFieldEnum = (typeof PartnerRequestScalarFieldEnum)[keyof typeof PartnerRequestScalarFieldEnum]
 
 
 export const SortOrder = {

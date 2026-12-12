@@ -196,3 +196,48 @@ export type Account = Prisma.AccountModel
  * 
  */
 export type Verification = Prisma.VerificationModel
+/**
+ * Model Store
+ * DS-22 فروشگاه
+ */
+export type Store = Prisma.StoreModel
+/**
+ * Model Branch
+ * DS-23 شعبه حضوری
+ */
+export type Branch = Prisma.BranchModel
+/**
+ * Model CatalogProduct
+ * DS-20 محصول (کاتالوگ مرجع)
+ */
+export type CatalogProduct = Prisma.CatalogProductModel
+/**
+ * Model Offer
+ * DS-21 پیشنهاد فروش
+ */
+export type Offer = Prisma.OfferModel
+/**
+ * Model SyncRun
+ * DS-27 اجرای همگام‌سازی
+ */
+export type SyncRun = Prisma.SyncRunModel
+/**
+ * Model ConversationNeeds
+ * DS-24 نیازهای نشست
+ */
+export type ConversationNeeds = Prisma.ConversationNeedsModel
+/**
+ * Model RecommendationRound
+ * DS-25 سابقه پیشنهاد
+ */
+export type RecommendationRound = Prisma.RecommendationRoundModel
+/**
+ * Model UserImage
+ * DS-26 تصویر کاربر (حذف پس از ۲۴ ساعت)
+ */
+export type UserImage = Prisma.UserImageModel
+/**
+ * Model PartnerRequest
+ * فرم «درخواست همکاری» لندینگ (Q-56)
+ */
+export type PartnerRequest = Prisma.PartnerRequestModel

@@ -356,8 +356,13 @@ model Conversation {
   lastStateChangeAt     DateTime          @default(now()) @map("last_state_change_at") @db.Timestamptz
   isTest                Boolean           @default(true) @map("is_test")
   rowVersion            Int               @default(1) @map("row_version")
+  storeId               String?           @map("store_id") @db.Uuid
 
   browserToken BrowserToken  @relation(fields: [browserTokenId], references: [id], onDelete: Cascade)
+  store        Store?        @relation(fields: [storeId], references: [id])
+  needs        ConversationNeeds?
+  recRounds    RecommendationRound[]
+  images       UserImage[]
   owner        User?         @relation("conversationOwner", fields: [ownerUserId], references: [id])
   messages     Message[]
   referrals    Referral[]
@@ -667,6 +672,7 @@ model User {
   isSupportAdmin     Boolean    @default(false) @map("is_support_admin")
   storeRole          StoreRole? @map("store_role")
   mustChangePassword Boolean    @default(false) @map("must_change_password")
+  storeId            String?    @map("store_id") @db.Uuid
   createdAt          DateTime   @default(now()) @map("created_at") @db.Timestamptz
   updatedAt          DateTime   @updatedAt @map("updated_at") @db.Timestamptz
 
@@ -677,6 +683,7 @@ model User {
   sentMessages       Message[]         @relation("messageSender")
   reads              MessageRead[]
   reviewMarks        ReviewMark[]
+  store              Store?            @relation(fields: [storeId], references: [id])
 
   @@map("user")
 }
@@ -728,4 +735,207 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+// ---------- v3 (CH-70): multi-store home-appliance catalog — PRD-04-DD §DD.5 ----------
+
+enum StoreKind {
+  online
+  physical
+  both
+
+  @@map("store_kind")
+}
+
+enum OfferAvailability {
+  in_stock
+  out_of_stock
+  unknown
+
+  @@map("offer_availability")
+}
+
+enum SyncStatus {
+  success
+  partial
+  failed
+
+  @@map("sync_status")
+}
+
+/// DS-22 فروشگاه
+model Store {
+  id               String    @id @default(uuid(7)) @db.Uuid
+  slug             String    @unique
+  name             String
+  kind             StoreKind @default(online)
+  city             String    @default("")
+  website          String    @default("")
+  logoUrl          String?   @map("logo_url")
+  active           Boolean   @default(true)
+  supportHours     String    @default("") @map("support_hours")
+  policies         Json      @default("{}")
+  widgetKey        String    @unique @map("widget_key")
+  widgetEnabled    Boolean   @default(true) @map("widget_enabled")
+  widgetDomains    String[]  @default([]) @map("widget_domains")
+  widgetWelcome    String    @default("") @map("widget_welcome")
+  freshnessMinutes Int       @default(120) @map("freshness_minutes")
+  sourceType       String    @default("mock") @map("source_type")
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  offers        Offer[]
+  branches      Branch[]
+  syncRuns      SyncRun[]
+  users         User[]
+  conversations Conversation[]
+
+  @@map("store")
+}
+
+/// DS-23 شعبه حضوری
+model Branch {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  storeId    String    @map("store_id") @db.Uuid
+  name       String
+  city       String
+  address    String
+  hours      String    @default("")
+  mapUrl     String    @default("") @map("map_url")
+  active     Boolean   @default(true)
+  verifiedAt DateTime? @map("verified_at") @db.Timestamptz
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([storeId])
+  @@map("branch")
+}
+
+/// DS-20 محصول (کاتالوگ مرجع)
+model CatalogProduct {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  slug        String   @unique
+  name        String
+  brand       String
+  model       String
+  category    String
+  specs       Json     @default("{}")
+  widthCm     Int?     @map("width_cm")
+  depthCm     Int?     @map("depth_cm")
+  heightCm    Int?     @map("height_cm")
+  style       String?
+  colors      String[] @default([])
+  qualityTier Int      @default(2) @map("quality_tier")
+  imageUrl    String?  @map("image_url")
+  guides      Json     @default("[]")
+  warranty    String?
+  active      Boolean  @default(true)
+
+  offers Offer[]
+
+  @@unique([brand, model])
+  @@index([category])
+  @@map("catalog_product")
+}
+
+/// DS-21 پیشنهاد فروش
+model Offer {
+  id           String            @id @default(uuid(7)) @db.Uuid
+  storeId      String            @map("store_id") @db.Uuid
+  productId    String            @map("product_id") @db.Uuid
+  price        Int?
+  availability OfferAvailability @default(unknown)
+  url          String            @default("")
+  urlBroken    Boolean           @default(false) @map("url_broken")
+  warranty     String?
+  shipping     String?
+  delivery     String?
+  sourceUpdatedAt DateTime?      @map("source_updated_at") @db.Timestamptz
+  source       String            @default("mock")
+  conflicting  Boolean           @default(false)
+  syncRunId    String?           @map("sync_run_id") @db.Uuid
+
+  store   Store          @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  product CatalogProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([storeId, productId])
+  @@index([productId])
+  @@map("offer")
+}
+
+/// DS-27 اجرای همگام‌سازی
+model SyncRun {
+  id         String     @id @default(uuid(7)) @db.Uuid
+  storeId    String     @map("store_id") @db.Uuid
+  source     String
+  startedAt  DateTime   @default(now()) @map("started_at") @db.Timestamptz
+  finishedAt DateTime?  @map("finished_at") @db.Timestamptz
+  readCount  Int        @default(0) @map("read_count")
+  updated    Int        @default(0)
+  rejected   Int        @default(0)
+  status     SyncStatus @default(success)
+  error      String?
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([storeId, startedAt])
+  @@map("sync_run")
+}
+
+/// DS-24 نیازهای نشست
+model ConversationNeeds {
+  conversationId String   @id @map("conversation_id") @db.Uuid
+  category       String?
+  criteria       Json     @default("{}")
+  updatedAt      DateTime @default(now()) @map("updated_at") @db.Timestamptz
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@map("conversation_needs")
+}
+
+/// DS-25 سابقه پیشنهاد
+model RecommendationRound {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  conversationId String   @map("conversation_id") @db.Uuid
+  productIds     String[] @map("product_ids")
+  criteria       Json     @default("{}")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId])
+  @@map("recommendation_round")
+}
+
+/// DS-26 تصویر کاربر (حذف پس از ۲۴ ساعت)
+model UserImage {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  conversationId String    @map("conversation_id") @db.Uuid
+  storageKey     String    @map("storage_key")
+  mime           String
+  size           Int
+  uploadedAt     DateTime  @default(now()) @map("uploaded_at") @db.Timestamptz
+  deleteAfter    DateTime  @map("delete_after") @db.Timestamptz
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz
+  analysis       Json?
+  confirmed      Boolean   @default(false)
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([deleteAfter])
+  @@map("user_image")
+}
+
+/// فرم «درخواست همکاری» لندینگ (Q-56)
+model PartnerRequest {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  name      String
+  storeName String   @map("store_name")
+  city      String   @default("")
+  contact   String
+  message   String   @default("")
+  handled   Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@map("partner_request")
 }

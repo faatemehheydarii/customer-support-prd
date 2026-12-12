@@ -54,6 +54,8 @@ export type MockAdminConversationDetail = {
   relatedVariant?: { productName: string; variantName: string };
   sampleOrderId?: string;
   missingInfo: string[];
+  /** v3 (PRD-05b §5b.v3): channel, store, needs and products shown — so the customer need not repeat. */
+  context?: string[];
   assistantActions: string[];
   suggestedAction?: string;
   messages: MockAdminConversationMessage[];

@@ -10,6 +10,10 @@ export async function demoRefresh(db: PrismaClient, value: string, log: (m: stri
     UPDATE inventory_record SET verified_at = now()
     WHERE source = 'داده نمونه' AND approval_status = 'approved'
       AND verified_at >= created_at - interval '1 hour'`;
+  // v3: mock offers become fresh again, except the store whose source fails on purpose.
+  await db.$executeRaw`
+    UPDATE offer SET source_updated_at = now() - (random() * interval '30 minutes')
+    WHERE source = 'mock' AND store_id NOT IN (SELECT id FROM store WHERE slug = 'bazar-pars')`;
   await db.discrepancy.updateMany({ where: { status: "open", type: "stale" }, data: { status: "closed", closeMethod: "demo_refresh", closedAt: new Date() } });
   await db.setupLog.create({ data: { action: "demo_refresh", detail: value } });
   log(`demo refresh: ${n} stock records re-stamped`);
