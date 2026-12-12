@@ -3,7 +3,11 @@ import { canEnter, panelOf } from "@/lib/panels";
 
 // Panel gate (ENV-40a/b). Reads the session through Better Auth's own endpoint, so the user's
 // roles and active flag come fresh from the database. Pages only; API routes check with guards.ts.
+// v2 store pages (clothing catalog, inventory, knowledge, settings, report) are not part of v3 (UX-02).
+const V2_STORE_PAGES = /^\/store\/(products|attributes|inventory|knowledge|settings|report)(\/|$)/;
+
 export async function proxy(req: NextRequest) {
+  if (V2_STORE_PAGES.test(req.nextUrl.pathname)) return NextResponse.redirect(new URL("/store", req.nextUrl.origin));
   const panel = panelOf(req.nextUrl.pathname);
   if (!panel) return NextResponse.next();
 

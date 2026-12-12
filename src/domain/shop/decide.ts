@@ -105,6 +105,13 @@ function recommend(i: ShopInput, needs: Needs, opts: { exclude?: Set<string>; le
 
 /** Name the criterion that made the result empty (SRC-07 §8.6). */
 function noResult(i: ShopInput, n: Needs, cat: CategoryInfo | undefined): string {
+  // Prices too old to compare with a budget: say so instead of "not found" (UX-01; US-09-02).
+  if (n.budgetMax !== undefined || n.budgetMin !== undefined) {
+    const anyPrice = rank(i.products, { ...n, budgetMax: undefined, budgetMin: undefined }, i.now);
+    if (anyPrice.length && anyPrice.every((r) => !r.best)) {
+      return `قیمت ${cat?.label ?? "این محصولات"} ${i.hostStore ? `در ${i.hostStore.name}` : "در فروشگاه‌های همکار"} الان به‌روز نیست، برای همین نمی‌توانم بگویم کدام در بودجه شماست. کمی بعد دوباره بپرسید، یا بنویسید «بودجه مهم نیست» تا گزینه‌ها را بدون قیمت ببینید.`;
+    }
+  }
   const tries: [keyof Needs, string][] = [["budgetMax", "بودجه"], ["maxWidth", "عرض"], ["brandIn", "برند"], ["features", "ویژگی خواسته‌شده"], ["style", "سبک"], ["budgetMin", "حداقل قیمت"]];
   for (const [k, label] of tries) {
     if (n[k] === undefined) continue;
@@ -126,9 +133,12 @@ export function decideShop(i: ShopInput): ShopDecision {
   if (u.intent === "human") return { replies: [], needs: keep, confirm: false, handoff: "customer_request", events: [{ type: "EV-08", payload: { via: "text" } }] };
 
   if (u.safety) {
-    const p = productsFrom(i, u.productRefs ?? i.lastRound.slice(0, 1))[0];
+    // Name a product only if it is the one the customer means: never a different category from the last round.
+    const guess = productsFrom(i, u.productRefs ?? i.lastRound.slice(0, 1))[0];
+    const p = guess && (!u.needs.category || guess.category === u.needs.category) ? guess : undefined;
+    const what = !p && u.needs.category ? i.categories.find((c) => c.key === u.needs.category)?.label : undefined;
     return {
-      replies: [{ body: `${SAFETY}${p ? `\nدرباره «${p.name}» درخواست شما را برای کارشناس پشتیبانی ثبت می‌کنم.` : ""}`, answerType: "partial", action: { kind: "handoff", label: "ثبت برای پشتیبانی" } }],
+      replies: [{ body: `${SAFETY}\nبرای اینکه کارشناس پشتیبانی ${p ? `درباره «${p.name}» ` : what ? `درباره ${what} ` : ""}در همین گفت‌وگو پیگیری کند، «ثبت برای پشتیبانی» را بزنید.`, answerType: "partial", action: { kind: "handoff", label: "ثبت برای پشتیبانی" } }],
       needs: keep, confirm: false, events: [{ type: "EV-04", payload: { type: "safety" } }],
     };
   }
@@ -178,7 +188,10 @@ export function decideShop(i: ShopInput): ShopDecision {
     }
   }
   if (/^(سلام|درود|ممنون|مرسی|متشکرم|خسته نباشید)/.test(i.text.trim())) {
-    return { replies: [{ body: "خواهش می‌کنم! بگویید دنبال چه وسیله‌ای هستید یا درباره کدام دستگاه سؤال دارید.", answerType: "partial" }], needs: keep, confirm: false, events };
+    // A greeting gets a greeting, thanks get «خواهش می‌کنم» (UX-08).
+    const thanks = /^(ممنون|مرسی|متشکرم)/.test(i.text.trim());
+    const body = `${thanks ? "خواهش می‌کنم!" : "سلام!"} بگویید دنبال چه وسیله‌ای هستید یا درباره کدام دستگاه سؤال دارید.`;
+    return { replies: [{ body, answerType: "partial" }], needs: keep, confirm: false, events };
   }
   return { replies: [{ body: NO_ANSWER, answerType: "no_answer", action: HANDOFF }], needs: keep, confirm: false, events: [{ type: "EV-04", payload: { type: "no_answer" } }] };
 }
@@ -208,9 +221,15 @@ export function compare(i: ShopInput, picked: ShopProduct[], events: ShopDecisio
 function support(i: ShopInput, events: ShopDecision["events"]): ShopDecision {
   const { u } = i;
   const refs = productsFrom(i, u.productRefs ?? []);
-  const p = refs[0] ?? (i.lastRound.length === 1 ? productsFrom(i, i.lastRound)[0] : undefined);
+  // A brand alone narrows the question (UX-07): one product of that brand → answer it; several → list only those.
+  const brand = u.needs.brandIn?.[0];
+  const ofBrand = brand ? (() => {
+    const shown = productsFrom(i, [...new Set(i.shown)]).filter((x) => x.brand === brand);
+    return shown.length ? shown : i.products.filter((x) => x.brand === brand && (!u.needs.category || x.category === u.needs.category));
+  })() : [];
+  const p = refs[0] ?? (ofBrand.length === 1 ? ofBrand[0] : undefined) ?? (i.lastRound.length === 1 && !brand ? productsFrom(i, i.lastRound)[0] : undefined);
   if (!p) {
-    const recent = productsFrom(i, [...new Set(i.shown)].slice(-4));
+    const recent = ofBrand.length ? ofBrand.slice(0, 4) : productsFrom(i, [...new Set(i.shown)].slice(-4));
     return {
       replies: [{ body: "درباره کدام دستگاه می‌پرسید؟ نام یا مدلش را بنویسید.", answerType: "partial", action: recent.length ? { kind: "starters", options: recent.map((x) => `${x.brand} ${x.model}`) } : undefined }],
       needs: i.needs, confirm: false, events,

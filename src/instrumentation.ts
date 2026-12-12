@@ -32,6 +32,8 @@ export async function register() {
     await attachStoreUsers(db);
     // Mock source: hourly sync (US-09-03). One client stays open for the timer.
     const { syncAll } = await import("./server/boot/mock-sync");
+    // Sync once at boot too: after a deploy prices must not look stale for an hour (UX-01).
+    await syncAll(db).catch((e) => console.error("[sync] failed:", e));
     setInterval(() => syncAll(db).catch((e) => console.error("[sync] failed:", e)), 60 * 60_000).unref();
   } catch (e) {
     console.error("[boot] database setup failed:", e);
