@@ -1,4 +1,6 @@
 import "server-only";
+import { categoryLabel } from "@/server/shop/data";
+import { faPrice } from "@/lib/format";
 import { db } from "@/server/db/client";
 import { logEvent } from "@/server/chat/events";
 import { T } from "@/components/chat/texts";
@@ -58,9 +60,22 @@ export async function conversationDetail(conversationId: string, currentUserId: 
     include: {
       referrals: { orderBy: { createdAt: "desc" } },
       messages: { orderBy: { createdAt: "asc" }, include: { humanSender: { select: { name: true } } } },
+      store: { select: { name: true } },
+      needs: true,
+      recRounds: { orderBy: { createdAt: "desc" }, take: 3 },
+      images: { where: { deletedAt: null, deleteAfter: { gt: new Date() } }, select: { id: true } },
     },
   });
   if (!c) return null;
+  const shownIds = [...new Set(c.recRounds.flatMap((r) => r.productIds))].slice(0, 6);
+  const shown = shownIds.length ? await db.catalogProduct.findMany({ where: { id: { in: shownIds } }, select: { name: true } }) : [];
+  const n = (c.needs?.criteria ?? {}) as { category?: string; budgetMax?: number; brandOut?: string[]; priority?: string };
+  const context = [
+    c.channel === "widget" ? `کانال: ویجت ${c.store?.name ?? ""}` : c.channel === "app" ? "کانال: وب‌اپ دستیار" : null,
+    n.category ? `دنبال: ${categoryLabel(n.category)}${n.budgetMax ? ` تا ${faPrice(n.budgetMax)}` : ""}${n.brandOut?.length ? ` · به‌جز ${n.brandOut.join("، ")}` : ""}` : null,
+    shown.length ? `محصولات پیشنهادشده: ${shown.map((p) => p.name).join("، ")}` : null,
+    c.images.length ? "تصویر مشتری دارد (تا ۲۴ ساعت پس از ارسال)" : null,
+  ].filter((x): x is string => !!x);
   await db.messageRead.upsert({
     where: { conversationId_userId: { conversationId, userId: currentUserId } },
     create: { conversationId, userId: currentUserId, lastReadAt: new Date() },
@@ -83,6 +98,7 @@ export async function conversationDetail(conversationId: string, currentUserId: 
     conversationId: c.id,
     summary: r?.summaryStatus === "ready" ? r.summary : null,
     missingInfo: [],
+    context,
     assistantActions: c.messages.filter((m) => m.sender === "assistant" && m.answerType).map((m) => m.body.split("\n")[0]).slice(-3),
     suggestedAction: r?.suggestedAction ?? undefined,
     messages,

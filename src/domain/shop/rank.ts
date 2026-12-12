@@ -115,17 +115,22 @@ export function compareTable(products: ShopProduct[], cat: CategoryInfo | undefi
   return rows.map((r) => ({ ...r, differs: new Set(r.values).size > 1 }));
 }
 
-/** «مناسب برای …» per product, from data only. */
+/** «مناسب برای …» per product, from data only; a trait is named only if this product alone has it. */
 export function fitLine(p: ShopProduct, all: ShopProduct[], now: Date): string {
-  const prices = all.map((x) => bestOffer(x, now)?.price ?? Infinity);
-  const mine = bestOffer(p, now)?.price ?? Infinity;
+  const only = <T,>(get: (x: ShopProduct) => T | undefined, best: (vals: T[]) => T) => {
+    const vals = all.map(get).filter((v): v is T => v !== undefined && !(typeof v === "number" && Number.isNaN(v)));
+    if (vals.length < 2) return false;
+    const b = best(vals);
+    return get(p) === b && vals.filter((v) => v === b).length === 1;
+  };
+  const price = (x: ShopProduct) => bestOffer(x, now)?.price ?? undefined;
+  const energy = (x: ShopProduct) => { const e = ENERGY.indexOf(x.specs["رده انرژی"] ?? ""); return e >= 0 ? e : undefined; };
+  const noise = (x: ShopProduct) => { const d = num(x.specs["صدا (دسی‌بل)"]); return Number.isNaN(d) ? undefined : d; };
   const parts: string[] = [];
-  if (Number.isFinite(mine) && mine === Math.min(...prices)) parts.push("بودجه محدودتر");
-  if (p.qualityTier === Math.max(...all.map((x) => x.qualityTier)) && p.qualityTier === 3) parts.push("کسی که دوام و کیفیت برایش مهم‌تر است");
-  const e = ENERGY.indexOf(p.specs["رده انرژی"] ?? "");
-  if (e >= 0 && e === Math.min(...all.map((x) => ENERGY.indexOf(x.specs["رده انرژی"] ?? "Z")).filter((x) => x >= 0))) parts.push("مصرف برق کمتر");
-  const db = num(p.specs["صدا (دسی‌بل)"]);
-  if (!Number.isNaN(db) && db === Math.min(...all.map((x) => num(x.specs["صدا (دسی‌بل)"])).filter((x) => !Number.isNaN(x)))) parts.push("خانه‌ای که صدای کم مهم است");
-  if (p.widthCm && p.widthCm === Math.min(...all.map((x) => x.widthCm ?? Infinity))) parts.push("جای کمتر");
+  if (only(price, (v) => Math.min(...v))) parts.push("بودجه محدودتر");
+  if (only((x) => x.qualityTier, (v) => Math.max(...v))) parts.push("کسی که دوام و کیفیت برایش مهم‌تر است");
+  if (only(energy, (v) => Math.min(...v))) parts.push("مصرف برق کمتر");
+  if (only(noise, (v) => Math.min(...v))) parts.push("خانه‌ای که صدای کم مهم است");
+  if (only((x) => x.widthCm ?? undefined, (v) => Math.min(...v))) parts.push("جای کمتر");
   return parts.length ? `${p.name}: مناسب برای ${parts.slice(0, 2).join(" و ")}` : `${p.name}: گزینه میانه این مقایسه`;
 }

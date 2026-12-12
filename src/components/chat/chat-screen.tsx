@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Loader2Icon, ShoppingBagIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { ChatMessage, ChatView } from "@/contracts/chat";
@@ -27,6 +27,19 @@ export function ChatScreen({ widget }: { widget?: string }) {
   const busy = view.state === "H5" || view.typing;
   const isWidget = view.channel === "widget";
   const humanOwned = view.state === "H6" || view.state === "H7";
+
+  // ح۲۲: a message written on the landing page arrives as ?q= and is sent once (PRD-05a §5a.v3).
+  const sentQ = useRef(false);
+  useEffect(() => {
+    if (!ready || sentQ.current || isWidget) return;
+    const url = new URL(window.location.href);
+    const q = url.searchParams.get("q")?.trim();
+    if (!q) return;
+    sentQ.current = true;
+    url.searchParams.delete("q");
+    window.history.replaceState(null, "", url.pathname + url.search);
+    c.send(q.slice(0, 1000));
+  }, [ready, isWidget, c]);
 
   const needsProps = {
     needs: view.needs,

@@ -149,6 +149,10 @@ export function decideShop(i: ShopInput): ShopDecision {
       const next = applyFeedback(keep, u.feedback, last);
       events.push({ type: "EV-31", payload: { feedback: u.feedback } });
       const lead = { cheaper: "گزینه‌های ارزان‌تر:", better: "گزینه‌های باکیفیت‌تر:", other_brand: "از برندهای دیگر:", other_design: "با طراحی متفاوت:" }[u.feedback];
+      if (!rank(i.products, next, i.now).length) {
+        const none = { cheaper: "ارزان‌تر از این‌ها", better: "باکیفیت‌تر از این‌ها", other_brand: "از برند دیگری", other_design: "با طراحی متفاوت" }[u.feedback];
+        return { replies: [{ body: `گزینه ${none} با بقیه معیارهای شما پیدا نکردم. اگر یکی از معیارها را تغییر بدهید، دوباره می‌گردم.`, answerType: "partial" }], needs: keep, confirm: false, events };
+      }
       return recommend(i, next, { lead, events });
     }
     case "compare": {

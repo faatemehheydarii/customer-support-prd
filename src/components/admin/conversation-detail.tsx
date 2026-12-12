@@ -159,6 +159,15 @@ function DeliveryBundle({
             </section>
           )}
 
+          {conversation.context && conversation.context.length > 0 && (
+            <section className="space-y-1">
+              <h3 className="text-label font-medium">زمینه گفت‌وگو</h3>
+              <ul className="list-inside list-disc text-body">
+                {conversation.context.map((item) => <li key={item}>{item}</li>)}
+              </ul>
+            </section>
+          )}
+
           {conversation.missingInfo.length > 0 && (
             <section className="space-y-1">
               <h3 className="text-label font-medium">اطلاعات ناقص</h3>
