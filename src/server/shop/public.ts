@@ -35,6 +35,13 @@ export async function demoStore() {
   };
 }
 
+/** One product of the demo store, by slug (SCR-31 product page). */
+export async function demoStoreProduct(slug: string) {
+  const store = await demoStore();
+  const product = store?.products.find((p) => p.slug === slug);
+  return store && product ? { store, product } : null;
+}
+
 /** Landing «درخواست همکاری» form (Q-56). */
 export const partnerRequestSchema = z.object({
   name: z.string().trim().min(2).max(80),

@@ -94,3 +94,11 @@ describe("decideShop", () => {
   it("human request → referral", () => expect(decideShop(input("می‌خوام با پشتیبان صحبت کنم")).handoff).toBe("customer_request"));
   it("safety words come first", () => expect(decideShop(input("سرخ‌کنم بوی سوختگی میده")).replies[0].body).toContain("از برق جدا کنید"));
 });
+
+describe("fridge type as a need", () => {
+  it("«ساید بای ساید» becomes a feature so other fridge types are not offered", () => {
+    const u = understandShop("یخچال ساید بای ساید تا ۸۰ میلیون می‌خوام", vocab);
+    expect(u.needs.features).toContain("ساید بای ساید");
+    expect(u.needs.budgetMax).toBe(80_000_000);
+  });
+});

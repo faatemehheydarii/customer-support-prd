@@ -94,6 +94,9 @@ export function understandShop(raw: string, v: ShopVocabulary): ShopUnderstandin
   if (/توکار/.test(t)) features.push("توکار");
   if (/فر ?دار|با فر/.test(t)) features.push("فر");
   if (/شارژی|بی ?سیم/.test(t)) features.push("شارژی");
+  if (/ساید ?بای ?ساید|دوقلو ?ساید/.test(t)) features.push("ساید بای ساید");
+  else if (/فریزر (پایین|زیر)/.test(t)) features.push("فریزر پایین");
+  else if (/فریزر (بالا|رو)/.test(t)) features.push("فریزر بالا");
   if (features.length) needs.features = features;
 
   const productRefs = v.products
