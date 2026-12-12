@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ShoppingBagIcon, HeadsetIcon } from "lucide-react";
+import { ShoppingBagIcon, HeadsetIcon, XIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -41,6 +41,18 @@ export function ChatHeader({ storeName, state, onHuman, widget = false }: { stor
         >
           <HeadsetIcon />
           {T.humanButton}
+        </Button>
+      )}
+      {/* In the widget the panel closes from its own header, so the floating button never covers «ارسال» (UX-13). */}
+      {widget && (
+        <Button
+          size="icon"
+          variant="ghost"
+          aria-label="بستن"
+          onClick={() => window.parent.postMessage({ type: "storeAssistant:close" }, "*")}
+          className="shrink-0 text-sidebar-foreground hover:bg-sidebar-active hover:text-sidebar-foreground"
+        >
+          <XIcon />
         </Button>
       )}
     </header>

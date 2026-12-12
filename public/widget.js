@@ -23,7 +23,12 @@
     frame.style.display = open ? "block" : "none";
     btn.textContent = open ? "بستن" : "سؤالی دارید؟";
     if (open) resize();
+    // On a phone the panel is full screen and has its own close button; hide the floating one (UX-13).
+    btn.style.display = open && window.innerWidth < 640 ? "none" : "block";
   }
+  window.addEventListener("message", function (e) {
+    if (e.origin === origin && e.data && e.data.type === "storeAssistant:close") show(false);
+  });
   btn.onclick = function () { show(!open); };
   // A store page can open the widget with a first question (PRD-05e §5e.1: «درباره همین محصول بپرسید»).
   window.storeAssistant = {

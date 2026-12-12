@@ -102,3 +102,27 @@ describe("fridge type as a need", () => {
     expect(u.needs.budgetMax).toBe(80_000_000);
   });
 });
+
+describe("audit quick wins (UX-01, UX-07, UX-08)", () => {
+  it("a greeting is answered with a greeting, thanks with «خواهش می‌کنم»", () => {
+    expect(decideShop(input("سلام")).replies[0].body.startsWith("سلام")).toBe(true);
+    expect(decideShop(input("ممنون")).replies[0].body.startsWith("خواهش می‌کنم")).toBe(true);
+  });
+  it("old prices are named as old, not as «not found» (UX-01)", () => {
+    const stale = products.map((p) => ({ ...p, offers: p.offers.map((o) => ({ ...o, updatedAt: ago(500) })) }));
+    const body = decideShop(input("سرخ‌کن بدون روغن زیر ۲۰ میلیون", { products: stale })).replies[0].body;
+    expect(body).toContain("به‌روز نیست");
+  });
+  it("a warranty question with a brand answers that brand's product (UX-07)", () => {
+    const d = decideShop(input("گارانتی فیلیپس چطوره؟"));
+    expect(d.replies[0].body).toContain("فیلیپس");
+  });
+});
+
+describe("safety names the right product", () => {
+  it("does not name a product of another category from the last round", () => {
+    const d = decideShop(input("یخچالم بوی سوختگی میده", { lastRound: ["p1"] }));
+    expect(d.replies[0].body).not.toContain("سرخ‌کن فیلیپس");
+    expect(d.replies[0].body).toContain("ثبت برای پشتیبانی");
+  });
+});
