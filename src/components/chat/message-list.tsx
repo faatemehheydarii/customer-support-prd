@@ -83,7 +83,7 @@ export function MessageList({ messages, typing, onResend, top, renderAfter, rend
   return (
     // The scrollbar sits on the right like the rest of the Persian page: the scroll box is LTR,
     // its content RTL (owner feedback, Dec 4).
-    <div className="min-h-0 flex-1 overflow-y-auto [direction:ltr]">
+    <div className="relative min-h-0 flex-1 overflow-y-auto [direction:ltr]">
     <div className="flex flex-col gap-5 px-5 pb-6 pt-5 sm:px-8 [direction:rtl]" aria-live="polite">
       {top}
       {messages.map((m, i) => (
