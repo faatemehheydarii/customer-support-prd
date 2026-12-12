@@ -89,7 +89,6 @@ export function ChatScreen({ widget }: { widget?: string }) {
         <div className="flex min-w-0 flex-1 flex-col">
           <ChatHeader storeName={view.storeName} state={view.state} onHuman={c.requestHuman} widget={isWidget} />
           <StatusBar state={view.state} supportName={view.supportName} />
-          {ready && <QuickTopics onSend={(t) => c.send(t)} disabled={busy} />}
           {ready && (view.needs.length > 0 || isWidget) && (
             <div className={isWidget ? "" : "lg:hidden"}>
               <NeedsSummary {...needsProps} compact />
@@ -129,7 +128,7 @@ export function ChatScreen({ widget }: { widget?: string }) {
           )}
 
           {ready && picked.length > 0 && (
-            <div className="mx-4 mb-2 flex items-center justify-between gap-2 rounded-full bg-foreground py-2 pe-2 ps-5 text-background">
+            <div className="mx-5 mb-2 flex items-center sm:mx-8 justify-between gap-2 rounded-full bg-foreground py-2 pe-2 ps-5 text-background">
               <span className="text-caption">{picked.length === 1 ? "یک محصول دیگر هم برای مقایسه انتخاب کنید." : `${picked.length.toLocaleString("fa-IR")} محصول برای مقایسه`}</span>
               <div className="flex gap-2">
                 <Button size="sm" variant="ghost" className="text-background hover:bg-background/10 hover:text-background" onClick={() => setPicked([])}>پاک کردن</Button>
@@ -139,6 +138,7 @@ export function ChatScreen({ widget }: { widget?: string }) {
               </div>
             </div>
           )}
+          {ready && <QuickTopics onSend={(t) => c.send(t)} disabled={busy} />}
           {ready && <Composer onSend={(t) => c.send(t)} onImage={c.sendImage} sendDisabled={view.state === "H5"} />}
         </div>
       </div>

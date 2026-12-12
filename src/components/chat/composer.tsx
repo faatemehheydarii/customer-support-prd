@@ -24,9 +24,10 @@ export function Composer({ onSend, onImage, sendDisabled }: { onSend: (text: str
   }
 
   return (
-    <div className="px-4 pb-4 pt-2">
-      <div className="rounded-[28px] bg-card p-2 shadow-md ring-1 ring-foreground/5">
-      <div className="flex items-end gap-2">
+    <div className="px-5 pb-5 pt-2 sm:px-8">
+      <div className="rounded-[28px] bg-card p-1.5 shadow-md ring-1 ring-foreground/5">
+      {/* Equal 6px inset on all sides; both round buttons 44px with 20px icons so they match (Ava, Dec 12). */}
+      <div className="flex items-end gap-1">
         {onImage && (
           <>
             <input
@@ -40,8 +41,8 @@ export function Composer({ onSend, onImage, sendDisabled }: { onSend: (text: str
                 e.target.value = "";
               }}
             />
-            <Button size="icon" variant="ghost" disabled={sendDisabled} onClick={() => file.current?.click()} aria-label="فرستادن تصویر" title="فرستادن تصویر (اختیاری؛ پس از ۲۴ ساعت پاک می‌شود)">
-              <ImagePlusIcon />
+            <Button size="icon" variant="ghost" className="size-11 shrink-0 rounded-full text-muted-foreground hover:text-foreground [&_svg]:size-5" disabled={sendDisabled} onClick={() => file.current?.click()} aria-label="فرستادن تصویر" title="فرستادن تصویر (اختیاری؛ پس از ۲۴ ساعت پاک می‌شود)">
+              <ImagePlusIcon strokeWidth={2} />
             </Button>
           </>
         )}
@@ -59,10 +60,10 @@ export function Composer({ onSend, onImage, sendDisabled }: { onSend: (text: str
           placeholder={T.placeholder}
           aria-label={T.placeholder}
           aria-invalid={tooLong}
-          className="max-h-[134px] min-h-11 flex-1 resize-none bg-transparent px-3 py-2.5 text-body-lg outline-none field-sizing-content aria-invalid:text-destructive"
+          className="max-h-[134px] min-h-11 flex-1 resize-none bg-transparent px-2 py-2.5 text-body-lg leading-6 outline-none field-sizing-content aria-invalid:text-destructive"
         />
-        <Button size="icon" onClick={submit} disabled={!canSend} aria-label={T.send} className="disabled:bg-secondary disabled:text-foreground/50 disabled:opacity-100">
-          <SendIcon className="-scale-x-100" />
+        <Button size="icon" onClick={submit} disabled={!canSend} aria-label={T.send} className="size-11 shrink-0 rounded-full [&_svg]:size-5 disabled:bg-secondary disabled:text-foreground/50 disabled:opacity-100">
+          <SendIcon className="-scale-x-100" strokeWidth={2} />
         </Button>
       </div>
       </div>
