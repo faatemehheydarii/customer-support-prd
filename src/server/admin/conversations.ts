@@ -5,12 +5,55 @@ import { db } from "@/server/db/client";
 import { logEvent } from "@/server/chat/events";
 import { T } from "@/components/chat/texts";
 import type { MockAdminConversationDetail, MockAdminQueueItem } from "@/mocks/admin";
+import { productCardSchema } from "@/contracts/chat";
+import { assistantEventLabel, conversationTopic, suggestedReferralAction } from "@/domain/admin/conversation-summary";
+import type { Message, ReviewMark } from "@/generated/prisma/client";
 
 // Real data for the admin panel (PRD-05b SCR-10, SCR-11). Same shapes as src/mocks/admin.ts so the
 // Codex screens can swap the mock import for these functions. Callers must run requireAdmin() first.
 
 const full = (u: { firstName: string | null; lastName: string | null; name: string } | null) =>
   u ? [u.firstName, u.lastName].filter(Boolean).join(" ") || u.name : "";
+
+function historyMessage(message: Message & { reviewMarks: Pick<ReviewMark, "mark" | "correctAnswer">[] }) {
+  const meta = message.sourceRefs as { refs?: { kind: string; version?: number }[]; afterCards?: unknown } | null;
+  const ref = Array.isArray(meta?.refs) ? meta.refs[0] : undefined;
+  const cards = Array.isArray(message.cards) ? message.cards.flatMap((entry) => {
+    const parsed = productCardSchema.safeParse(entry);
+    return parsed.success ? [parsed.data] : [];
+  }) : [];
+  return {
+    id: message.id,
+    sender: message.sender,
+    body: message.body,
+    createdAt: message.createdAt.toISOString(),
+    source: ref ? { title: ref.kind, version: ref.version ?? 1, templated: message.checkResult === "template" } : undefined,
+    cards,
+    afterCards: typeof meta?.afterCards === "string" ? meta.afterCards : undefined,
+    review: message.reviewMarks[0],
+  };
+}
+
+async function assistantHistory(conversationId: string) {
+  const events = await db.event.findMany({
+    where: { conversationId, type: { in: ["EV-03", "EV-04", "EV-05", "EV-29", "EV-30", "EV-31", "EV-32"] } },
+    orderBy: { occurredAt: "desc" },
+    take: 30,
+    select: { type: true, payload: true },
+  });
+  const actions = events.map(assistantEventLabel).filter((label): label is string => Boolean(label));
+  return { actions: [...new Set(actions)].slice(0, 6).reverse(), hasAlternatives: events.some((event) => event.type === "EV-31") };
+}
+
+async function markConversationRead(conversationId: string, userId: string) {
+  const lastReadAt = new Date();
+  await db.messageRead.upsert({
+    where: { conversationId_userId: { conversationId, userId } },
+    create: { conversationId, userId, lastReadAt },
+    update: { lastReadAt },
+  });
+  await logEvent("EV-13", { conversationId, actorType: "admin" });
+}
 
 /** SCR-10: every conversation that has a referral, newest activity first. */
 export async function listQueue(currentUserId: string): Promise<MockAdminQueueItem[]> {
@@ -59,7 +102,9 @@ export async function conversationDetail(conversationId: string, currentUserId: 
     where: { id: conversationId },
     include: {
       referrals: { orderBy: { createdAt: "desc" } },
-      messages: { orderBy: { createdAt: "asc" }, include: { humanSender: { select: { name: true } } } },
+      messages: { orderBy: { createdAt: "asc" }, include: {
+        reviewMarks: { where: { userId: currentUserId }, orderBy: { createdAt: "desc" }, take: 1, select: { mark: true, correctAnswer: true } },
+      } },
       store: { select: { name: true } },
       needs: true,
       recRounds: { orderBy: { createdAt: "desc" }, take: 3 },
@@ -67,6 +112,7 @@ export async function conversationDetail(conversationId: string, currentUserId: 
     },
   });
   if (!c) return null;
+  await markConversationRead(conversationId, currentUserId);
   const shownIds = [...new Set(c.recRounds.flatMap((r) => r.productIds))].slice(0, 6);
   const shown = shownIds.length ? await db.catalogProduct.findMany({ where: { id: { in: shownIds } }, select: { name: true } }) : [];
   const n = (c.needs?.criteria ?? {}) as { category?: string; budgetMax?: number; brandOut?: string[]; priority?: string };
@@ -76,32 +122,19 @@ export async function conversationDetail(conversationId: string, currentUserId: 
     shown.length ? `محصولات پیشنهادشده: ${shown.map((p) => p.name).join("، ")}` : null,
     c.images.length ? "تصویر مشتری دارد (تا ۲۴ ساعت پس از ارسال)" : null,
   ].filter((x): x is string => !!x);
-  await db.messageRead.upsert({
-    where: { conversationId_userId: { conversationId, userId: currentUserId } },
-    create: { conversationId, userId: currentUserId, lastReadAt: new Date() },
-    update: { lastReadAt: new Date() },
-  });
-  await logEvent("EV-13", { conversationId, actorType: "admin", payload: {} });
   const r = c.referrals[0];
-  const messages = c.messages.map((m) => {
-    const refs = ((m.sourceRefs ?? {}) as { refs?: { kind: string; version?: number }[] }).refs ?? [];
-    return {
-      id: m.id,
-      sender: m.sender,
-      body: m.body,
-      createdAt: m.createdAt.toISOString(),
-      source: refs[0] ? { title: refs[0].kind, version: refs[0].version ?? 1, templated: m.checkResult === "template" } : undefined,
-    };
-  });
+  const topic = conversationTopic(c.lastTopic);
+  const history = await assistantHistory(conversationId);
   return {
     routeKey: c.id,
     conversationId: c.id,
+    topic,
     summary: r?.summaryStatus === "ready" ? r.summary : null,
     missingInfo: [],
     context,
-    assistantActions: c.messages.filter((m) => m.sender === "assistant" && m.answerType).map((m) => m.body.split("\n")[0]).slice(-3),
-    suggestedAction: r?.suggestedAction ?? undefined,
-    messages,
+    assistantActions: history.actions,
+    suggestedAction: r ? suggestedReferralAction(topic, history.hasAlternatives) : undefined,
+    messages: c.messages.map(historyMessage),
     closure: r?.closedAt ? { result: r.status, basis: r.outcomeBasis ?? "unconfirmed", reason: r.outcomeNote ?? r.closeReason ?? "", reopenLabel: r.reopenLabel ?? undefined, closedAt: r.closedAt.toISOString() } : undefined,
   };
 }
@@ -179,16 +212,20 @@ export async function pauseState() {
  * SCR-12 «گفت‌وگوهای دستیار» (US-06-02): conversations the assistant handled without a human.
  * Returns queue-item and detail pairs in the mock shapes for buildBotReviewItems().
  */
-export async function botConversations(currentUserId: string): Promise<{ queueItems: MockAdminQueueItem[]; details: MockAdminConversationDetail[] }> {
+export async function botConversations(currentUserId: string, conversationId?: string): Promise<{ queueItems: MockAdminQueueItem[]; details: MockAdminConversationDetail[] }> {
   const convs = await db.conversation.findMany({
-    where: { hasHumanHistory: false, messages: { some: { sender: "customer" } } },
+    where: { id: conversationId, hasHumanHistory: false, messages: { some: { sender: "customer" } } },
     orderBy: { lastCustomerMessageAt: "desc" },
     take: 200,
     include: {
-      messages: { orderBy: { createdAt: "asc" }, include: { reviewMarks: { select: { id: true } } } },
+      messages: { orderBy: { createdAt: "asc" }, include: {
+        reviewMarks: { where: { userId: currentUserId }, orderBy: { createdAt: "desc" }, take: 1, select: { mark: true, correctAnswer: true } },
+        _count: { select: { reviewMarks: true } },
+      } },
       reads: { where: { userId: currentUserId } },
     },
   });
+  if (conversationId && convs.length) await markConversationRead(conversationId, currentUserId);
   const queueItems: MockAdminQueueItem[] = [];
   const details: MockAdminConversationDetail[] = [];
   for (const c of convs) {
@@ -220,11 +257,14 @@ export async function botConversations(currentUserId: string): Promise<{ queueIt
       routeKey: c.id,
       conversationId: c.id,
       summary: null,
+      topic: conversationTopic(c.lastTopic),
       missingInfo: [],
-      assistantActions: [],
-      messages: c.messages.map((m) => ({ id: m.id, sender: m.sender, body: m.body, createdAt: m.createdAt.toISOString() })),
+      assistantActions: conversationId ? (await assistantHistory(c.id)).actions : [],
+      messages: conversationId ? c.messages.map(historyMessage) : c.messages.map((m) => ({
+        id: m.id, sender: m.sender, body: m.body, createdAt: m.createdAt.toISOString(),
+      })),
       botResponseTypes: [...types],
-      reviewedResponseCount: assistant.filter((m) => m.reviewMarks.length > 0).length,
+      reviewedResponseCount: assistant.filter((m) => m._count.reviewMarks > 0).length,
     });
   }
   return { queueItems, details };
