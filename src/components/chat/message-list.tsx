@@ -10,7 +10,17 @@ function CustomerBubble({ m, onResend }: { m: ChatMessage; onResend: (m: ChatMes
   return (
     <div className="flex flex-col items-start gap-1">
       <div className={cn("max-w-[85%] whitespace-pre-wrap rounded-xl rounded-ss-sm bg-primary px-4 py-2 text-body-lg text-primary-foreground", m.delivery === "sending" && "opacity-70")}>
-        {m.body}
+        {m.imageId ? (
+          // eslint-disable-next-line @next/next/no-img-element -- private, short-lived customer image
+          <img
+            src={m.imageId.startsWith("local:") ? m.imageId.slice(6) : `/api/chat/image/${m.imageId}`}
+            alt="تصویر ارسالی شما"
+            className="max-h-48 rounded-md bg-background object-contain"
+            onError={(e) => { e.currentTarget.replaceWith(Object.assign(document.createElement("span"), { textContent: "تصویر حذف شده است" })); }}
+          />
+        ) : (
+          m.body
+        )}
       </div>
       {m.delivery === "failed" && (
         <div className="flex items-center gap-2 text-caption text-destructive">
@@ -25,11 +35,11 @@ function CustomerBubble({ m, onResend }: { m: ChatMessage; onResend: (m: ChatMes
   );
 }
 
-function AgentBubble({ m }: { m: ChatMessage }) {
+function AgentBubble({ m, block }: { m: ChatMessage; block?: React.ReactNode }) {
   const support = m.sender === "support";
   return (
     <div className="flex items-end justify-end gap-2">
-      <div className="flex max-w-[85%] flex-col items-end gap-1">
+      <div className={cn("flex flex-col items-end gap-1", block ? "w-full md:max-w-[92%]" : "max-w-[85%]")}>
         <div className={cn("flex w-full flex-col gap-2 whitespace-pre-wrap rounded-xl rounded-ee-sm border px-4 py-2 text-body-lg", support ? "border-secondary bg-secondary text-secondary-foreground" : "bg-card")}>
           <span>{m.body}</span>
           {m.cards && m.cards.length > 0 && (
@@ -39,6 +49,7 @@ function AgentBubble({ m }: { m: ChatMessage }) {
               ))}
             </div>
           )}
+          {block}
           {m.afterCards && <span>{m.afterCards}</span>}
         </div>
         <span className="text-caption text-muted-foreground">{support ? T.supportLabel(m.supportName ?? "") : "دستیار"}</span>
@@ -56,9 +67,11 @@ type ListProps = {
   onResend: (m: ChatMessage) => void;
   top?: React.ReactNode;
   renderAfter?: (m: ChatMessage, index: number) => React.ReactNode;
+  /** v3 shop block inside the assistant bubble (cards, comparison, image reading). */
+  renderBlock?: (m: ChatMessage, index: number) => React.ReactNode;
 };
 
-export function MessageList({ messages, typing, onResend, top, renderAfter }: ListProps) {
+export function MessageList({ messages, typing, onResend, top, renderAfter, renderBlock }: ListProps) {
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => {
     end.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -76,7 +89,7 @@ export function MessageList({ messages, typing, onResend, top, renderAfter }: Li
           ) : m.sender === "system" ? (
             <p className="mx-auto max-w-[90%] rounded-full bg-muted px-3 py-1 text-center text-caption text-muted-foreground">{m.body}</p>
           ) : (
-            <AgentBubble m={m} />
+            <AgentBubble m={m} block={renderBlock?.(m, i)} />
           )}
           {renderAfter?.(m, i)}
         </Fragment>

@@ -1,6 +1,6 @@
 "use client";
-import { useState } from "react";
-import { SendIcon } from "lucide-react";
+import { useRef, useState } from "react";
+import { ImagePlusIcon, SendIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { faNumber } from "@/lib/format";
 import { T } from "./texts";
@@ -10,8 +10,9 @@ const COUNTER_FROM = 900;
 
 // Grows to 4 lines; the scrollbar appears only after that (DEC-306).
 // R3 composer (PRD-05a): desktop Enter = send, Shift+Enter = newline; mobile Enter = newline (DEC-295).
-export function Composer({ onSend, sendDisabled }: { onSend: (text: string) => void; sendDisabled: boolean }) {
+export function Composer({ onSend, onImage, sendDisabled }: { onSend: (text: string) => void; onImage?: (file: File) => void; sendDisabled: boolean }) {
   const [text, setText] = useState("");
+  const file = useRef<HTMLInputElement>(null);
   const tooLong = text.length > MAX;
   const empty = text.trim().length === 0;
   const canSend = !empty && !tooLong && !sendDisabled;
@@ -25,6 +26,24 @@ export function Composer({ onSend, sendDisabled }: { onSend: (text: string) => v
   return (
     <div className="border-t bg-card px-4 py-3">
       <div className="flex items-end gap-2">
+        {onImage && (
+          <>
+            <input
+              ref={file}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              className="hidden"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) onImage(f);
+                e.target.value = "";
+              }}
+            />
+            <Button size="icon" variant="outline" disabled={sendDisabled} onClick={() => file.current?.click()} aria-label="فرستادن تصویر" title="فرستادن تصویر (اختیاری؛ پس از ۲۴ ساعت پاک می‌شود)">
+              <ImagePlusIcon />
+            </Button>
+          </>
+        )}
         <textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
