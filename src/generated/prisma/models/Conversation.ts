@@ -53,6 +53,7 @@ export type ConversationMinAggregateOutputType = {
   lastStateChangeAt: Date | null
   isTest: boolean | null
   rowVersion: number | null
+  storeId: string | null
 }
 
 export type ConversationMaxAggregateOutputType = {
@@ -72,6 +73,7 @@ export type ConversationMaxAggregateOutputType = {
   lastStateChangeAt: Date | null
   isTest: boolean | null
   rowVersion: number | null
+  storeId: string | null
 }
 
 export type ConversationCountAggregateOutputType = {
@@ -92,6 +94,7 @@ export type ConversationCountAggregateOutputType = {
   lastStateChangeAt: number
   isTest: number
   rowVersion: number
+  storeId: number
   _all: number
 }
 
@@ -123,6 +126,7 @@ export type ConversationMinAggregateInputType = {
   lastStateChangeAt?: true
   isTest?: true
   rowVersion?: true
+  storeId?: true
 }
 
 export type ConversationMaxAggregateInputType = {
@@ -142,6 +146,7 @@ export type ConversationMaxAggregateInputType = {
   lastStateChangeAt?: true
   isTest?: true
   rowVersion?: true
+  storeId?: true
 }
 
 export type ConversationCountAggregateInputType = {
@@ -162,6 +167,7 @@ export type ConversationCountAggregateInputType = {
   lastStateChangeAt?: true
   isTest?: true
   rowVersion?: true
+  storeId?: true
   _all?: true
 }
 
@@ -269,6 +275,7 @@ export type ConversationGroupByOutputType = {
   lastStateChangeAt: Date
   isTest: boolean
   rowVersion: number
+  storeId: string | null
   _count: ConversationCountAggregateOutputType | null
   _avg: ConversationAvgAggregateOutputType | null
   _sum: ConversationSumAggregateOutputType | null
@@ -312,7 +319,12 @@ export type ConversationWhereInput = {
   lastStateChangeAt?: Prisma.DateTimeFilter<"Conversation"> | Date | string
   isTest?: Prisma.BoolFilter<"Conversation"> | boolean
   rowVersion?: Prisma.IntFilter<"Conversation"> | number
+  storeId?: Prisma.UuidNullableFilter<"Conversation"> | string | null
   browserToken?: Prisma.XOR<Prisma.BrowserTokenScalarRelationFilter, Prisma.BrowserTokenWhereInput>
+  store?: Prisma.XOR<Prisma.StoreNullableScalarRelationFilter, Prisma.StoreWhereInput> | null
+  needs?: Prisma.XOR<Prisma.ConversationNeedsNullableScalarRelationFilter, Prisma.ConversationNeedsWhereInput> | null
+  recRounds?: Prisma.RecommendationRoundListRelationFilter
+  images?: Prisma.UserImageListRelationFilter
   owner?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   messages?: Prisma.MessageListRelationFilter
   referrals?: Prisma.ReferralListRelationFilter
@@ -338,7 +350,12 @@ export type ConversationOrderByWithRelationInput = {
   lastStateChangeAt?: Prisma.SortOrder
   isTest?: Prisma.SortOrder
   rowVersion?: Prisma.SortOrder
+  storeId?: Prisma.SortOrderInput | Prisma.SortOrder
   browserToken?: Prisma.BrowserTokenOrderByWithRelationInput
+  store?: Prisma.StoreOrderByWithRelationInput
+  needs?: Prisma.ConversationNeedsOrderByWithRelationInput
+  recRounds?: Prisma.RecommendationRoundOrderByRelationAggregateInput
+  images?: Prisma.UserImageOrderByRelationAggregateInput
   owner?: Prisma.UserOrderByWithRelationInput
   messages?: Prisma.MessageOrderByRelationAggregateInput
   referrals?: Prisma.ReferralOrderByRelationAggregateInput
@@ -367,7 +384,12 @@ export type ConversationWhereUniqueInput = Prisma.AtLeast<{
   lastStateChangeAt?: Prisma.DateTimeFilter<"Conversation"> | Date | string
   isTest?: Prisma.BoolFilter<"Conversation"> | boolean
   rowVersion?: Prisma.IntFilter<"Conversation"> | number
+  storeId?: Prisma.UuidNullableFilter<"Conversation"> | string | null
   browserToken?: Prisma.XOR<Prisma.BrowserTokenScalarRelationFilter, Prisma.BrowserTokenWhereInput>
+  store?: Prisma.XOR<Prisma.StoreNullableScalarRelationFilter, Prisma.StoreWhereInput> | null
+  needs?: Prisma.XOR<Prisma.ConversationNeedsNullableScalarRelationFilter, Prisma.ConversationNeedsWhereInput> | null
+  recRounds?: Prisma.RecommendationRoundListRelationFilter
+  images?: Prisma.UserImageListRelationFilter
   owner?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   messages?: Prisma.MessageListRelationFilter
   referrals?: Prisma.ReferralListRelationFilter
@@ -393,6 +415,7 @@ export type ConversationOrderByWithAggregationInput = {
   lastStateChangeAt?: Prisma.SortOrder
   isTest?: Prisma.SortOrder
   rowVersion?: Prisma.SortOrder
+  storeId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.ConversationCountOrderByAggregateInput
   _avg?: Prisma.ConversationAvgOrderByAggregateInput
   _max?: Prisma.ConversationMaxOrderByAggregateInput
@@ -421,6 +444,7 @@ export type ConversationScalarWhereWithAggregatesInput = {
   lastStateChangeAt?: Prisma.DateTimeWithAggregatesFilter<"Conversation"> | Date | string
   isTest?: Prisma.BoolWithAggregatesFilter<"Conversation"> | boolean
   rowVersion?: Prisma.IntWithAggregatesFilter<"Conversation"> | number
+  storeId?: Prisma.UuidNullableWithAggregatesFilter<"Conversation"> | string | null
 }
 
 export type ConversationCreateInput = {
@@ -440,6 +464,10 @@ export type ConversationCreateInput = {
   isTest?: boolean
   rowVersion?: number
   browserToken: Prisma.BrowserTokenCreateNestedOneWithoutConversationsInput
+  store?: Prisma.StoreCreateNestedOneWithoutConversationsInput
+  needs?: Prisma.ConversationNeedsCreateNestedOneWithoutConversationInput
+  recRounds?: Prisma.RecommendationRoundCreateNestedManyWithoutConversationInput
+  images?: Prisma.UserImageCreateNestedManyWithoutConversationInput
   owner?: Prisma.UserCreateNestedOneWithoutOwnedConversationsInput
   messages?: Prisma.MessageCreateNestedManyWithoutConversationInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutConversationInput
@@ -465,6 +493,10 @@ export type ConversationUncheckedCreateInput = {
   lastStateChangeAt?: Date | string
   isTest?: boolean
   rowVersion?: number
+  storeId?: string | null
+  needs?: Prisma.ConversationNeedsUncheckedCreateNestedOneWithoutConversationInput
+  recRounds?: Prisma.RecommendationRoundUncheckedCreateNestedManyWithoutConversationInput
+  images?: Prisma.UserImageUncheckedCreateNestedManyWithoutConversationInput
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutConversationInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutConversationInput
   reads?: Prisma.MessageReadUncheckedCreateNestedManyWithoutConversationInput
@@ -488,6 +520,10 @@ export type ConversationUpdateInput = {
   isTest?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rowVersion?: Prisma.IntFieldUpdateOperationsInput | number
   browserToken?: Prisma.BrowserTokenUpdateOneRequiredWithoutConversationsNestedInput
+  store?: Prisma.StoreUpdateOneWithoutConversationsNestedInput
+  needs?: Prisma.ConversationNeedsUpdateOneWithoutConversationNestedInput
+  recRounds?: Prisma.RecommendationRoundUpdateManyWithoutConversationNestedInput
+  images?: Prisma.UserImageUpdateManyWithoutConversationNestedInput
   owner?: Prisma.UserUpdateOneWithoutOwnedConversationsNestedInput
   messages?: Prisma.MessageUpdateManyWithoutConversationNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutConversationNestedInput
@@ -513,6 +549,10 @@ export type ConversationUncheckedUpdateInput = {
   lastStateChangeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   isTest?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rowVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  storeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  needs?: Prisma.ConversationNeedsUncheckedUpdateOneWithoutConversationNestedInput
+  recRounds?: Prisma.RecommendationRoundUncheckedUpdateManyWithoutConversationNestedInput
+  images?: Prisma.UserImageUncheckedUpdateManyWithoutConversationNestedInput
   messages?: Prisma.MessageUncheckedUpdateManyWithoutConversationNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutConversationNestedInput
   reads?: Prisma.MessageReadUncheckedUpdateManyWithoutConversationNestedInput
@@ -537,6 +577,7 @@ export type ConversationCreateManyInput = {
   lastStateChangeAt?: Date | string
   isTest?: boolean
   rowVersion?: number
+  storeId?: string | null
 }
 
 export type ConversationUpdateManyMutationInput = {
@@ -575,6 +616,7 @@ export type ConversationUncheckedUpdateManyInput = {
   lastStateChangeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   isTest?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rowVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  storeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ConversationListRelationFilter = {
@@ -613,6 +655,7 @@ export type ConversationCountOrderByAggregateInput = {
   lastStateChangeAt?: Prisma.SortOrder
   isTest?: Prisma.SortOrder
   rowVersion?: Prisma.SortOrder
+  storeId?: Prisma.SortOrder
 }
 
 export type ConversationAvgOrderByAggregateInput = {
@@ -637,6 +680,7 @@ export type ConversationMaxOrderByAggregateInput = {
   lastStateChangeAt?: Prisma.SortOrder
   isTest?: Prisma.SortOrder
   rowVersion?: Prisma.SortOrder
+  storeId?: Prisma.SortOrder
 }
 
 export type ConversationMinOrderByAggregateInput = {
@@ -656,6 +700,7 @@ export type ConversationMinOrderByAggregateInput = {
   lastStateChangeAt?: Prisma.SortOrder
   isTest?: Prisma.SortOrder
   rowVersion?: Prisma.SortOrder
+  storeId?: Prisma.SortOrder
 }
 
 export type ConversationSumOrderByAggregateInput = {
@@ -829,6 +874,90 @@ export type ConversationUncheckedUpdateManyWithoutOwnerNestedInput = {
   deleteMany?: Prisma.ConversationScalarWhereInput | Prisma.ConversationScalarWhereInput[]
 }
 
+export type ConversationCreateNestedManyWithoutStoreInput = {
+  create?: Prisma.XOR<Prisma.ConversationCreateWithoutStoreInput, Prisma.ConversationUncheckedCreateWithoutStoreInput> | Prisma.ConversationCreateWithoutStoreInput[] | Prisma.ConversationUncheckedCreateWithoutStoreInput[]
+  connectOrCreate?: Prisma.ConversationCreateOrConnectWithoutStoreInput | Prisma.ConversationCreateOrConnectWithoutStoreInput[]
+  createMany?: Prisma.ConversationCreateManyStoreInputEnvelope
+  connect?: Prisma.ConversationWhereUniqueInput | Prisma.ConversationWhereUniqueInput[]
+}
+
+export type ConversationUncheckedCreateNestedManyWithoutStoreInput = {
+  create?: Prisma.XOR<Prisma.ConversationCreateWithoutStoreInput, Prisma.ConversationUncheckedCreateWithoutStoreInput> | Prisma.ConversationCreateWithoutStoreInput[] | Prisma.ConversationUncheckedCreateWithoutStoreInput[]
+  connectOrCreate?: Prisma.ConversationCreateOrConnectWithoutStoreInput | Prisma.ConversationCreateOrConnectWithoutStoreInput[]
+  createMany?: Prisma.ConversationCreateManyStoreInputEnvelope
+  connect?: Prisma.ConversationWhereUniqueInput | Prisma.ConversationWhereUniqueInput[]
+}
+
+export type ConversationUpdateManyWithoutStoreNestedInput = {
+  create?: Prisma.XOR<Prisma.ConversationCreateWithoutStoreInput, Prisma.ConversationUncheckedCreateWithoutStoreInput> | Prisma.ConversationCreateWithoutStoreInput[] | Prisma.ConversationUncheckedCreateWithoutStoreInput[]
+  connectOrCreate?: Prisma.ConversationCreateOrConnectWithoutStoreInput | Prisma.ConversationCreateOrConnectWithoutStoreInput[]
+  upsert?: Prisma.ConversationUpsertWithWhereUniqueWithoutStoreInput | Prisma.ConversationUpsertWithWhereUniqueWithoutStoreInput[]
+  createMany?: Prisma.ConversationCreateManyStoreInputEnvelope
+  set?: Prisma.ConversationWhereUniqueInput | Prisma.ConversationWhereUniqueInput[]
+  disconnect?: Prisma.ConversationWhereUniqueInput | Prisma.ConversationWhereUniqueInput[]
+  delete?: Prisma.ConversationWhereUniqueInput | Prisma.ConversationWhereUniqueInput[]
+  connect?: Prisma.ConversationWhereUniqueInput | Prisma.ConversationWhereUniqueInput[]
+  update?: Prisma.ConversationUpdateWithWhereUniqueWithoutStoreInput | Prisma.ConversationUpdateWithWhereUniqueWithoutStoreInput[]
+  updateMany?: Prisma.ConversationUpdateManyWithWhereWithoutStoreInput | Prisma.ConversationUpdateManyWithWhereWithoutStoreInput[]
+  deleteMany?: Prisma.ConversationScalarWhereInput | Prisma.ConversationScalarWhereInput[]
+}
+
+export type ConversationUncheckedUpdateManyWithoutStoreNestedInput = {
+  create?: Prisma.XOR<Prisma.ConversationCreateWithoutStoreInput, Prisma.ConversationUncheckedCreateWithoutStoreInput> | Prisma.ConversationCreateWithoutStoreInput[] | Prisma.ConversationUncheckedCreateWithoutStoreInput[]
+  connectOrCreate?: Prisma.ConversationCreateOrConnectWithoutStoreInput | Prisma.ConversationCreateOrConnectWithoutStoreInput[]
+  upsert?: Prisma.ConversationUpsertWithWhereUniqueWithoutStoreInput | Prisma.ConversationUpsertWithWhereUniqueWithoutStoreInput[]
+  createMany?: Prisma.ConversationCreateManyStoreInputEnvelope
+  set?: Prisma.ConversationWhereUniqueInput | Prisma.ConversationWhereUniqueInput[]
+  disconnect?: Prisma.ConversationWhereUniqueInput | Prisma.ConversationWhereUniqueInput[]
+  delete?: Prisma.ConversationWhereUniqueInput | Prisma.ConversationWhereUniqueInput[]
+  connect?: Prisma.ConversationWhereUniqueInput | Prisma.ConversationWhereUniqueInput[]
+  update?: Prisma.ConversationUpdateWithWhereUniqueWithoutStoreInput | Prisma.ConversationUpdateWithWhereUniqueWithoutStoreInput[]
+  updateMany?: Prisma.ConversationUpdateManyWithWhereWithoutStoreInput | Prisma.ConversationUpdateManyWithWhereWithoutStoreInput[]
+  deleteMany?: Prisma.ConversationScalarWhereInput | Prisma.ConversationScalarWhereInput[]
+}
+
+export type ConversationCreateNestedOneWithoutNeedsInput = {
+  create?: Prisma.XOR<Prisma.ConversationCreateWithoutNeedsInput, Prisma.ConversationUncheckedCreateWithoutNeedsInput>
+  connectOrCreate?: Prisma.ConversationCreateOrConnectWithoutNeedsInput
+  connect?: Prisma.ConversationWhereUniqueInput
+}
+
+export type ConversationUpdateOneRequiredWithoutNeedsNestedInput = {
+  create?: Prisma.XOR<Prisma.ConversationCreateWithoutNeedsInput, Prisma.ConversationUncheckedCreateWithoutNeedsInput>
+  connectOrCreate?: Prisma.ConversationCreateOrConnectWithoutNeedsInput
+  upsert?: Prisma.ConversationUpsertWithoutNeedsInput
+  connect?: Prisma.ConversationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ConversationUpdateToOneWithWhereWithoutNeedsInput, Prisma.ConversationUpdateWithoutNeedsInput>, Prisma.ConversationUncheckedUpdateWithoutNeedsInput>
+}
+
+export type ConversationCreateNestedOneWithoutRecRoundsInput = {
+  create?: Prisma.XOR<Prisma.ConversationCreateWithoutRecRoundsInput, Prisma.ConversationUncheckedCreateWithoutRecRoundsInput>
+  connectOrCreate?: Prisma.ConversationCreateOrConnectWithoutRecRoundsInput
+  connect?: Prisma.ConversationWhereUniqueInput
+}
+
+export type ConversationUpdateOneRequiredWithoutRecRoundsNestedInput = {
+  create?: Prisma.XOR<Prisma.ConversationCreateWithoutRecRoundsInput, Prisma.ConversationUncheckedCreateWithoutRecRoundsInput>
+  connectOrCreate?: Prisma.ConversationCreateOrConnectWithoutRecRoundsInput
+  upsert?: Prisma.ConversationUpsertWithoutRecRoundsInput
+  connect?: Prisma.ConversationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ConversationUpdateToOneWithWhereWithoutRecRoundsInput, Prisma.ConversationUpdateWithoutRecRoundsInput>, Prisma.ConversationUncheckedUpdateWithoutRecRoundsInput>
+}
+
+export type ConversationCreateNestedOneWithoutImagesInput = {
+  create?: Prisma.XOR<Prisma.ConversationCreateWithoutImagesInput, Prisma.ConversationUncheckedCreateWithoutImagesInput>
+  connectOrCreate?: Prisma.ConversationCreateOrConnectWithoutImagesInput
+  connect?: Prisma.ConversationWhereUniqueInput
+}
+
+export type ConversationUpdateOneRequiredWithoutImagesNestedInput = {
+  create?: Prisma.XOR<Prisma.ConversationCreateWithoutImagesInput, Prisma.ConversationUncheckedCreateWithoutImagesInput>
+  connectOrCreate?: Prisma.ConversationCreateOrConnectWithoutImagesInput
+  upsert?: Prisma.ConversationUpsertWithoutImagesInput
+  connect?: Prisma.ConversationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ConversationUpdateToOneWithWhereWithoutImagesInput, Prisma.ConversationUpdateWithoutImagesInput>, Prisma.ConversationUncheckedUpdateWithoutImagesInput>
+}
+
 export type ConversationCreateWithoutBrowserTokenInput = {
   id?: string
   channel?: string
@@ -845,6 +974,10 @@ export type ConversationCreateWithoutBrowserTokenInput = {
   lastStateChangeAt?: Date | string
   isTest?: boolean
   rowVersion?: number
+  store?: Prisma.StoreCreateNestedOneWithoutConversationsInput
+  needs?: Prisma.ConversationNeedsCreateNestedOneWithoutConversationInput
+  recRounds?: Prisma.RecommendationRoundCreateNestedManyWithoutConversationInput
+  images?: Prisma.UserImageCreateNestedManyWithoutConversationInput
   owner?: Prisma.UserCreateNestedOneWithoutOwnedConversationsInput
   messages?: Prisma.MessageCreateNestedManyWithoutConversationInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutConversationInput
@@ -869,6 +1002,10 @@ export type ConversationUncheckedCreateWithoutBrowserTokenInput = {
   lastStateChangeAt?: Date | string
   isTest?: boolean
   rowVersion?: number
+  storeId?: string | null
+  needs?: Prisma.ConversationNeedsUncheckedCreateNestedOneWithoutConversationInput
+  recRounds?: Prisma.RecommendationRoundUncheckedCreateNestedManyWithoutConversationInput
+  images?: Prisma.UserImageUncheckedCreateNestedManyWithoutConversationInput
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutConversationInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutConversationInput
   reads?: Prisma.MessageReadUncheckedCreateNestedManyWithoutConversationInput
@@ -922,6 +1059,7 @@ export type ConversationScalarWhereInput = {
   lastStateChangeAt?: Prisma.DateTimeFilter<"Conversation"> | Date | string
   isTest?: Prisma.BoolFilter<"Conversation"> | boolean
   rowVersion?: Prisma.IntFilter<"Conversation"> | number
+  storeId?: Prisma.UuidNullableFilter<"Conversation"> | string | null
 }
 
 export type ConversationCreateWithoutMessagesInput = {
@@ -941,6 +1079,10 @@ export type ConversationCreateWithoutMessagesInput = {
   isTest?: boolean
   rowVersion?: number
   browserToken: Prisma.BrowserTokenCreateNestedOneWithoutConversationsInput
+  store?: Prisma.StoreCreateNestedOneWithoutConversationsInput
+  needs?: Prisma.ConversationNeedsCreateNestedOneWithoutConversationInput
+  recRounds?: Prisma.RecommendationRoundCreateNestedManyWithoutConversationInput
+  images?: Prisma.UserImageCreateNestedManyWithoutConversationInput
   owner?: Prisma.UserCreateNestedOneWithoutOwnedConversationsInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutConversationInput
   reads?: Prisma.MessageReadCreateNestedManyWithoutConversationInput
@@ -965,6 +1107,10 @@ export type ConversationUncheckedCreateWithoutMessagesInput = {
   lastStateChangeAt?: Date | string
   isTest?: boolean
   rowVersion?: number
+  storeId?: string | null
+  needs?: Prisma.ConversationNeedsUncheckedCreateNestedOneWithoutConversationInput
+  recRounds?: Prisma.RecommendationRoundUncheckedCreateNestedManyWithoutConversationInput
+  images?: Prisma.UserImageUncheckedCreateNestedManyWithoutConversationInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutConversationInput
   reads?: Prisma.MessageReadUncheckedCreateNestedManyWithoutConversationInput
   jobs?: Prisma.PendingJobUncheckedCreateNestedManyWithoutConversationInput
@@ -1003,6 +1149,10 @@ export type ConversationUpdateWithoutMessagesInput = {
   isTest?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rowVersion?: Prisma.IntFieldUpdateOperationsInput | number
   browserToken?: Prisma.BrowserTokenUpdateOneRequiredWithoutConversationsNestedInput
+  store?: Prisma.StoreUpdateOneWithoutConversationsNestedInput
+  needs?: Prisma.ConversationNeedsUpdateOneWithoutConversationNestedInput
+  recRounds?: Prisma.RecommendationRoundUpdateManyWithoutConversationNestedInput
+  images?: Prisma.UserImageUpdateManyWithoutConversationNestedInput
   owner?: Prisma.UserUpdateOneWithoutOwnedConversationsNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutConversationNestedInput
   reads?: Prisma.MessageReadUpdateManyWithoutConversationNestedInput
@@ -1027,6 +1177,10 @@ export type ConversationUncheckedUpdateWithoutMessagesInput = {
   lastStateChangeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   isTest?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rowVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  storeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  needs?: Prisma.ConversationNeedsUncheckedUpdateOneWithoutConversationNestedInput
+  recRounds?: Prisma.RecommendationRoundUncheckedUpdateManyWithoutConversationNestedInput
+  images?: Prisma.UserImageUncheckedUpdateManyWithoutConversationNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutConversationNestedInput
   reads?: Prisma.MessageReadUncheckedUpdateManyWithoutConversationNestedInput
   jobs?: Prisma.PendingJobUncheckedUpdateManyWithoutConversationNestedInput
@@ -1049,6 +1203,10 @@ export type ConversationCreateWithoutReadsInput = {
   isTest?: boolean
   rowVersion?: number
   browserToken: Prisma.BrowserTokenCreateNestedOneWithoutConversationsInput
+  store?: Prisma.StoreCreateNestedOneWithoutConversationsInput
+  needs?: Prisma.ConversationNeedsCreateNestedOneWithoutConversationInput
+  recRounds?: Prisma.RecommendationRoundCreateNestedManyWithoutConversationInput
+  images?: Prisma.UserImageCreateNestedManyWithoutConversationInput
   owner?: Prisma.UserCreateNestedOneWithoutOwnedConversationsInput
   messages?: Prisma.MessageCreateNestedManyWithoutConversationInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutConversationInput
@@ -1073,6 +1231,10 @@ export type ConversationUncheckedCreateWithoutReadsInput = {
   lastStateChangeAt?: Date | string
   isTest?: boolean
   rowVersion?: number
+  storeId?: string | null
+  needs?: Prisma.ConversationNeedsUncheckedCreateNestedOneWithoutConversationInput
+  recRounds?: Prisma.RecommendationRoundUncheckedCreateNestedManyWithoutConversationInput
+  images?: Prisma.UserImageUncheckedCreateNestedManyWithoutConversationInput
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutConversationInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutConversationInput
   jobs?: Prisma.PendingJobUncheckedCreateNestedManyWithoutConversationInput
@@ -1111,6 +1273,10 @@ export type ConversationUpdateWithoutReadsInput = {
   isTest?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rowVersion?: Prisma.IntFieldUpdateOperationsInput | number
   browserToken?: Prisma.BrowserTokenUpdateOneRequiredWithoutConversationsNestedInput
+  store?: Prisma.StoreUpdateOneWithoutConversationsNestedInput
+  needs?: Prisma.ConversationNeedsUpdateOneWithoutConversationNestedInput
+  recRounds?: Prisma.RecommendationRoundUpdateManyWithoutConversationNestedInput
+  images?: Prisma.UserImageUpdateManyWithoutConversationNestedInput
   owner?: Prisma.UserUpdateOneWithoutOwnedConversationsNestedInput
   messages?: Prisma.MessageUpdateManyWithoutConversationNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutConversationNestedInput
@@ -1135,6 +1301,10 @@ export type ConversationUncheckedUpdateWithoutReadsInput = {
   lastStateChangeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   isTest?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rowVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  storeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  needs?: Prisma.ConversationNeedsUncheckedUpdateOneWithoutConversationNestedInput
+  recRounds?: Prisma.RecommendationRoundUncheckedUpdateManyWithoutConversationNestedInput
+  images?: Prisma.UserImageUncheckedUpdateManyWithoutConversationNestedInput
   messages?: Prisma.MessageUncheckedUpdateManyWithoutConversationNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutConversationNestedInput
   jobs?: Prisma.PendingJobUncheckedUpdateManyWithoutConversationNestedInput
@@ -1157,6 +1327,10 @@ export type ConversationCreateWithoutReferralsInput = {
   isTest?: boolean
   rowVersion?: number
   browserToken: Prisma.BrowserTokenCreateNestedOneWithoutConversationsInput
+  store?: Prisma.StoreCreateNestedOneWithoutConversationsInput
+  needs?: Prisma.ConversationNeedsCreateNestedOneWithoutConversationInput
+  recRounds?: Prisma.RecommendationRoundCreateNestedManyWithoutConversationInput
+  images?: Prisma.UserImageCreateNestedManyWithoutConversationInput
   owner?: Prisma.UserCreateNestedOneWithoutOwnedConversationsInput
   messages?: Prisma.MessageCreateNestedManyWithoutConversationInput
   reads?: Prisma.MessageReadCreateNestedManyWithoutConversationInput
@@ -1181,6 +1355,10 @@ export type ConversationUncheckedCreateWithoutReferralsInput = {
   lastStateChangeAt?: Date | string
   isTest?: boolean
   rowVersion?: number
+  storeId?: string | null
+  needs?: Prisma.ConversationNeedsUncheckedCreateNestedOneWithoutConversationInput
+  recRounds?: Prisma.RecommendationRoundUncheckedCreateNestedManyWithoutConversationInput
+  images?: Prisma.UserImageUncheckedCreateNestedManyWithoutConversationInput
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutConversationInput
   reads?: Prisma.MessageReadUncheckedCreateNestedManyWithoutConversationInput
   jobs?: Prisma.PendingJobUncheckedCreateNestedManyWithoutConversationInput
@@ -1219,6 +1397,10 @@ export type ConversationUpdateWithoutReferralsInput = {
   isTest?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rowVersion?: Prisma.IntFieldUpdateOperationsInput | number
   browserToken?: Prisma.BrowserTokenUpdateOneRequiredWithoutConversationsNestedInput
+  store?: Prisma.StoreUpdateOneWithoutConversationsNestedInput
+  needs?: Prisma.ConversationNeedsUpdateOneWithoutConversationNestedInput
+  recRounds?: Prisma.RecommendationRoundUpdateManyWithoutConversationNestedInput
+  images?: Prisma.UserImageUpdateManyWithoutConversationNestedInput
   owner?: Prisma.UserUpdateOneWithoutOwnedConversationsNestedInput
   messages?: Prisma.MessageUpdateManyWithoutConversationNestedInput
   reads?: Prisma.MessageReadUpdateManyWithoutConversationNestedInput
@@ -1243,6 +1425,10 @@ export type ConversationUncheckedUpdateWithoutReferralsInput = {
   lastStateChangeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   isTest?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rowVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  storeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  needs?: Prisma.ConversationNeedsUncheckedUpdateOneWithoutConversationNestedInput
+  recRounds?: Prisma.RecommendationRoundUncheckedUpdateManyWithoutConversationNestedInput
+  images?: Prisma.UserImageUncheckedUpdateManyWithoutConversationNestedInput
   messages?: Prisma.MessageUncheckedUpdateManyWithoutConversationNestedInput
   reads?: Prisma.MessageReadUncheckedUpdateManyWithoutConversationNestedInput
   jobs?: Prisma.PendingJobUncheckedUpdateManyWithoutConversationNestedInput
@@ -1265,6 +1451,10 @@ export type ConversationCreateWithoutJobsInput = {
   isTest?: boolean
   rowVersion?: number
   browserToken: Prisma.BrowserTokenCreateNestedOneWithoutConversationsInput
+  store?: Prisma.StoreCreateNestedOneWithoutConversationsInput
+  needs?: Prisma.ConversationNeedsCreateNestedOneWithoutConversationInput
+  recRounds?: Prisma.RecommendationRoundCreateNestedManyWithoutConversationInput
+  images?: Prisma.UserImageCreateNestedManyWithoutConversationInput
   owner?: Prisma.UserCreateNestedOneWithoutOwnedConversationsInput
   messages?: Prisma.MessageCreateNestedManyWithoutConversationInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutConversationInput
@@ -1289,6 +1479,10 @@ export type ConversationUncheckedCreateWithoutJobsInput = {
   lastStateChangeAt?: Date | string
   isTest?: boolean
   rowVersion?: number
+  storeId?: string | null
+  needs?: Prisma.ConversationNeedsUncheckedCreateNestedOneWithoutConversationInput
+  recRounds?: Prisma.RecommendationRoundUncheckedCreateNestedManyWithoutConversationInput
+  images?: Prisma.UserImageUncheckedCreateNestedManyWithoutConversationInput
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutConversationInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutConversationInput
   reads?: Prisma.MessageReadUncheckedCreateNestedManyWithoutConversationInput
@@ -1327,6 +1521,10 @@ export type ConversationUpdateWithoutJobsInput = {
   isTest?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rowVersion?: Prisma.IntFieldUpdateOperationsInput | number
   browserToken?: Prisma.BrowserTokenUpdateOneRequiredWithoutConversationsNestedInput
+  store?: Prisma.StoreUpdateOneWithoutConversationsNestedInput
+  needs?: Prisma.ConversationNeedsUpdateOneWithoutConversationNestedInput
+  recRounds?: Prisma.RecommendationRoundUpdateManyWithoutConversationNestedInput
+  images?: Prisma.UserImageUpdateManyWithoutConversationNestedInput
   owner?: Prisma.UserUpdateOneWithoutOwnedConversationsNestedInput
   messages?: Prisma.MessageUpdateManyWithoutConversationNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutConversationNestedInput
@@ -1351,6 +1549,10 @@ export type ConversationUncheckedUpdateWithoutJobsInput = {
   lastStateChangeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   isTest?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rowVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  storeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  needs?: Prisma.ConversationNeedsUncheckedUpdateOneWithoutConversationNestedInput
+  recRounds?: Prisma.RecommendationRoundUncheckedUpdateManyWithoutConversationNestedInput
+  images?: Prisma.UserImageUncheckedUpdateManyWithoutConversationNestedInput
   messages?: Prisma.MessageUncheckedUpdateManyWithoutConversationNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutConversationNestedInput
   reads?: Prisma.MessageReadUncheckedUpdateManyWithoutConversationNestedInput
@@ -1373,6 +1575,10 @@ export type ConversationCreateWithoutOwnerInput = {
   isTest?: boolean
   rowVersion?: number
   browserToken: Prisma.BrowserTokenCreateNestedOneWithoutConversationsInput
+  store?: Prisma.StoreCreateNestedOneWithoutConversationsInput
+  needs?: Prisma.ConversationNeedsCreateNestedOneWithoutConversationInput
+  recRounds?: Prisma.RecommendationRoundCreateNestedManyWithoutConversationInput
+  images?: Prisma.UserImageCreateNestedManyWithoutConversationInput
   messages?: Prisma.MessageCreateNestedManyWithoutConversationInput
   referrals?: Prisma.ReferralCreateNestedManyWithoutConversationInput
   reads?: Prisma.MessageReadCreateNestedManyWithoutConversationInput
@@ -1396,6 +1602,10 @@ export type ConversationUncheckedCreateWithoutOwnerInput = {
   lastStateChangeAt?: Date | string
   isTest?: boolean
   rowVersion?: number
+  storeId?: string | null
+  needs?: Prisma.ConversationNeedsUncheckedCreateNestedOneWithoutConversationInput
+  recRounds?: Prisma.RecommendationRoundUncheckedCreateNestedManyWithoutConversationInput
+  images?: Prisma.UserImageUncheckedCreateNestedManyWithoutConversationInput
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutConversationInput
   referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutConversationInput
   reads?: Prisma.MessageReadUncheckedCreateNestedManyWithoutConversationInput
@@ -1428,6 +1638,458 @@ export type ConversationUpdateManyWithWhereWithoutOwnerInput = {
   data: Prisma.XOR<Prisma.ConversationUpdateManyMutationInput, Prisma.ConversationUncheckedUpdateManyWithoutOwnerInput>
 }
 
+export type ConversationCreateWithoutStoreInput = {
+  id?: string
+  channel?: string
+  state?: $Enums.ConversationState
+  waitType?: $Enums.WaitType | null
+  clarifyTurns?: number
+  clarifyProductRef?: string | null
+  ownerType?: $Enums.OwnerType
+  hasHumanHistory?: boolean
+  topics?: Prisma.ConversationCreatetopicsInput | string[]
+  lastTopic?: string | null
+  createdAt?: Date | string
+  lastCustomerMessageAt?: Date | string | null
+  lastStateChangeAt?: Date | string
+  isTest?: boolean
+  rowVersion?: number
+  browserToken: Prisma.BrowserTokenCreateNestedOneWithoutConversationsInput
+  needs?: Prisma.ConversationNeedsCreateNestedOneWithoutConversationInput
+  recRounds?: Prisma.RecommendationRoundCreateNestedManyWithoutConversationInput
+  images?: Prisma.UserImageCreateNestedManyWithoutConversationInput
+  owner?: Prisma.UserCreateNestedOneWithoutOwnedConversationsInput
+  messages?: Prisma.MessageCreateNestedManyWithoutConversationInput
+  referrals?: Prisma.ReferralCreateNestedManyWithoutConversationInput
+  reads?: Prisma.MessageReadCreateNestedManyWithoutConversationInput
+  jobs?: Prisma.PendingJobCreateNestedManyWithoutConversationInput
+}
+
+export type ConversationUncheckedCreateWithoutStoreInput = {
+  id?: string
+  browserTokenId: string
+  channel?: string
+  state?: $Enums.ConversationState
+  waitType?: $Enums.WaitType | null
+  clarifyTurns?: number
+  clarifyProductRef?: string | null
+  ownerType?: $Enums.OwnerType
+  ownerUserId?: string | null
+  hasHumanHistory?: boolean
+  topics?: Prisma.ConversationCreatetopicsInput | string[]
+  lastTopic?: string | null
+  createdAt?: Date | string
+  lastCustomerMessageAt?: Date | string | null
+  lastStateChangeAt?: Date | string
+  isTest?: boolean
+  rowVersion?: number
+  needs?: Prisma.ConversationNeedsUncheckedCreateNestedOneWithoutConversationInput
+  recRounds?: Prisma.RecommendationRoundUncheckedCreateNestedManyWithoutConversationInput
+  images?: Prisma.UserImageUncheckedCreateNestedManyWithoutConversationInput
+  messages?: Prisma.MessageUncheckedCreateNestedManyWithoutConversationInput
+  referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutConversationInput
+  reads?: Prisma.MessageReadUncheckedCreateNestedManyWithoutConversationInput
+  jobs?: Prisma.PendingJobUncheckedCreateNestedManyWithoutConversationInput
+}
+
+export type ConversationCreateOrConnectWithoutStoreInput = {
+  where: Prisma.ConversationWhereUniqueInput
+  create: Prisma.XOR<Prisma.ConversationCreateWithoutStoreInput, Prisma.ConversationUncheckedCreateWithoutStoreInput>
+}
+
+export type ConversationCreateManyStoreInputEnvelope = {
+  data: Prisma.ConversationCreateManyStoreInput | Prisma.ConversationCreateManyStoreInput[]
+  skipDuplicates?: boolean
+}
+
+export type ConversationUpsertWithWhereUniqueWithoutStoreInput = {
+  where: Prisma.ConversationWhereUniqueInput
+  update: Prisma.XOR<Prisma.ConversationUpdateWithoutStoreInput, Prisma.ConversationUncheckedUpdateWithoutStoreInput>
+  create: Prisma.XOR<Prisma.ConversationCreateWithoutStoreInput, Prisma.ConversationUncheckedCreateWithoutStoreInput>
+}
+
+export type ConversationUpdateWithWhereUniqueWithoutStoreInput = {
+  where: Prisma.ConversationWhereUniqueInput
+  data: Prisma.XOR<Prisma.ConversationUpdateWithoutStoreInput, Prisma.ConversationUncheckedUpdateWithoutStoreInput>
+}
+
+export type ConversationUpdateManyWithWhereWithoutStoreInput = {
+  where: Prisma.ConversationScalarWhereInput
+  data: Prisma.XOR<Prisma.ConversationUpdateManyMutationInput, Prisma.ConversationUncheckedUpdateManyWithoutStoreInput>
+}
+
+export type ConversationCreateWithoutNeedsInput = {
+  id?: string
+  channel?: string
+  state?: $Enums.ConversationState
+  waitType?: $Enums.WaitType | null
+  clarifyTurns?: number
+  clarifyProductRef?: string | null
+  ownerType?: $Enums.OwnerType
+  hasHumanHistory?: boolean
+  topics?: Prisma.ConversationCreatetopicsInput | string[]
+  lastTopic?: string | null
+  createdAt?: Date | string
+  lastCustomerMessageAt?: Date | string | null
+  lastStateChangeAt?: Date | string
+  isTest?: boolean
+  rowVersion?: number
+  browserToken: Prisma.BrowserTokenCreateNestedOneWithoutConversationsInput
+  store?: Prisma.StoreCreateNestedOneWithoutConversationsInput
+  recRounds?: Prisma.RecommendationRoundCreateNestedManyWithoutConversationInput
+  images?: Prisma.UserImageCreateNestedManyWithoutConversationInput
+  owner?: Prisma.UserCreateNestedOneWithoutOwnedConversationsInput
+  messages?: Prisma.MessageCreateNestedManyWithoutConversationInput
+  referrals?: Prisma.ReferralCreateNestedManyWithoutConversationInput
+  reads?: Prisma.MessageReadCreateNestedManyWithoutConversationInput
+  jobs?: Prisma.PendingJobCreateNestedManyWithoutConversationInput
+}
+
+export type ConversationUncheckedCreateWithoutNeedsInput = {
+  id?: string
+  browserTokenId: string
+  channel?: string
+  state?: $Enums.ConversationState
+  waitType?: $Enums.WaitType | null
+  clarifyTurns?: number
+  clarifyProductRef?: string | null
+  ownerType?: $Enums.OwnerType
+  ownerUserId?: string | null
+  hasHumanHistory?: boolean
+  topics?: Prisma.ConversationCreatetopicsInput | string[]
+  lastTopic?: string | null
+  createdAt?: Date | string
+  lastCustomerMessageAt?: Date | string | null
+  lastStateChangeAt?: Date | string
+  isTest?: boolean
+  rowVersion?: number
+  storeId?: string | null
+  recRounds?: Prisma.RecommendationRoundUncheckedCreateNestedManyWithoutConversationInput
+  images?: Prisma.UserImageUncheckedCreateNestedManyWithoutConversationInput
+  messages?: Prisma.MessageUncheckedCreateNestedManyWithoutConversationInput
+  referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutConversationInput
+  reads?: Prisma.MessageReadUncheckedCreateNestedManyWithoutConversationInput
+  jobs?: Prisma.PendingJobUncheckedCreateNestedManyWithoutConversationInput
+}
+
+export type ConversationCreateOrConnectWithoutNeedsInput = {
+  where: Prisma.ConversationWhereUniqueInput
+  create: Prisma.XOR<Prisma.ConversationCreateWithoutNeedsInput, Prisma.ConversationUncheckedCreateWithoutNeedsInput>
+}
+
+export type ConversationUpsertWithoutNeedsInput = {
+  update: Prisma.XOR<Prisma.ConversationUpdateWithoutNeedsInput, Prisma.ConversationUncheckedUpdateWithoutNeedsInput>
+  create: Prisma.XOR<Prisma.ConversationCreateWithoutNeedsInput, Prisma.ConversationUncheckedCreateWithoutNeedsInput>
+  where?: Prisma.ConversationWhereInput
+}
+
+export type ConversationUpdateToOneWithWhereWithoutNeedsInput = {
+  where?: Prisma.ConversationWhereInput
+  data: Prisma.XOR<Prisma.ConversationUpdateWithoutNeedsInput, Prisma.ConversationUncheckedUpdateWithoutNeedsInput>
+}
+
+export type ConversationUpdateWithoutNeedsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  channel?: Prisma.StringFieldUpdateOperationsInput | string
+  state?: Prisma.EnumConversationStateFieldUpdateOperationsInput | $Enums.ConversationState
+  waitType?: Prisma.NullableEnumWaitTypeFieldUpdateOperationsInput | $Enums.WaitType | null
+  clarifyTurns?: Prisma.IntFieldUpdateOperationsInput | number
+  clarifyProductRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerType?: Prisma.EnumOwnerTypeFieldUpdateOperationsInput | $Enums.OwnerType
+  hasHumanHistory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  topics?: Prisma.ConversationUpdatetopicsInput | string[]
+  lastTopic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastCustomerMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastStateChangeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isTest?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  rowVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  browserToken?: Prisma.BrowserTokenUpdateOneRequiredWithoutConversationsNestedInput
+  store?: Prisma.StoreUpdateOneWithoutConversationsNestedInput
+  recRounds?: Prisma.RecommendationRoundUpdateManyWithoutConversationNestedInput
+  images?: Prisma.UserImageUpdateManyWithoutConversationNestedInput
+  owner?: Prisma.UserUpdateOneWithoutOwnedConversationsNestedInput
+  messages?: Prisma.MessageUpdateManyWithoutConversationNestedInput
+  referrals?: Prisma.ReferralUpdateManyWithoutConversationNestedInput
+  reads?: Prisma.MessageReadUpdateManyWithoutConversationNestedInput
+  jobs?: Prisma.PendingJobUpdateManyWithoutConversationNestedInput
+}
+
+export type ConversationUncheckedUpdateWithoutNeedsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  browserTokenId?: Prisma.StringFieldUpdateOperationsInput | string
+  channel?: Prisma.StringFieldUpdateOperationsInput | string
+  state?: Prisma.EnumConversationStateFieldUpdateOperationsInput | $Enums.ConversationState
+  waitType?: Prisma.NullableEnumWaitTypeFieldUpdateOperationsInput | $Enums.WaitType | null
+  clarifyTurns?: Prisma.IntFieldUpdateOperationsInput | number
+  clarifyProductRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerType?: Prisma.EnumOwnerTypeFieldUpdateOperationsInput | $Enums.OwnerType
+  ownerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hasHumanHistory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  topics?: Prisma.ConversationUpdatetopicsInput | string[]
+  lastTopic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastCustomerMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastStateChangeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isTest?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  rowVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  storeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recRounds?: Prisma.RecommendationRoundUncheckedUpdateManyWithoutConversationNestedInput
+  images?: Prisma.UserImageUncheckedUpdateManyWithoutConversationNestedInput
+  messages?: Prisma.MessageUncheckedUpdateManyWithoutConversationNestedInput
+  referrals?: Prisma.ReferralUncheckedUpdateManyWithoutConversationNestedInput
+  reads?: Prisma.MessageReadUncheckedUpdateManyWithoutConversationNestedInput
+  jobs?: Prisma.PendingJobUncheckedUpdateManyWithoutConversationNestedInput
+}
+
+export type ConversationCreateWithoutRecRoundsInput = {
+  id?: string
+  channel?: string
+  state?: $Enums.ConversationState
+  waitType?: $Enums.WaitType | null
+  clarifyTurns?: number
+  clarifyProductRef?: string | null
+  ownerType?: $Enums.OwnerType
+  hasHumanHistory?: boolean
+  topics?: Prisma.ConversationCreatetopicsInput | string[]
+  lastTopic?: string | null
+  createdAt?: Date | string
+  lastCustomerMessageAt?: Date | string | null
+  lastStateChangeAt?: Date | string
+  isTest?: boolean
+  rowVersion?: number
+  browserToken: Prisma.BrowserTokenCreateNestedOneWithoutConversationsInput
+  store?: Prisma.StoreCreateNestedOneWithoutConversationsInput
+  needs?: Prisma.ConversationNeedsCreateNestedOneWithoutConversationInput
+  images?: Prisma.UserImageCreateNestedManyWithoutConversationInput
+  owner?: Prisma.UserCreateNestedOneWithoutOwnedConversationsInput
+  messages?: Prisma.MessageCreateNestedManyWithoutConversationInput
+  referrals?: Prisma.ReferralCreateNestedManyWithoutConversationInput
+  reads?: Prisma.MessageReadCreateNestedManyWithoutConversationInput
+  jobs?: Prisma.PendingJobCreateNestedManyWithoutConversationInput
+}
+
+export type ConversationUncheckedCreateWithoutRecRoundsInput = {
+  id?: string
+  browserTokenId: string
+  channel?: string
+  state?: $Enums.ConversationState
+  waitType?: $Enums.WaitType | null
+  clarifyTurns?: number
+  clarifyProductRef?: string | null
+  ownerType?: $Enums.OwnerType
+  ownerUserId?: string | null
+  hasHumanHistory?: boolean
+  topics?: Prisma.ConversationCreatetopicsInput | string[]
+  lastTopic?: string | null
+  createdAt?: Date | string
+  lastCustomerMessageAt?: Date | string | null
+  lastStateChangeAt?: Date | string
+  isTest?: boolean
+  rowVersion?: number
+  storeId?: string | null
+  needs?: Prisma.ConversationNeedsUncheckedCreateNestedOneWithoutConversationInput
+  images?: Prisma.UserImageUncheckedCreateNestedManyWithoutConversationInput
+  messages?: Prisma.MessageUncheckedCreateNestedManyWithoutConversationInput
+  referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutConversationInput
+  reads?: Prisma.MessageReadUncheckedCreateNestedManyWithoutConversationInput
+  jobs?: Prisma.PendingJobUncheckedCreateNestedManyWithoutConversationInput
+}
+
+export type ConversationCreateOrConnectWithoutRecRoundsInput = {
+  where: Prisma.ConversationWhereUniqueInput
+  create: Prisma.XOR<Prisma.ConversationCreateWithoutRecRoundsInput, Prisma.ConversationUncheckedCreateWithoutRecRoundsInput>
+}
+
+export type ConversationUpsertWithoutRecRoundsInput = {
+  update: Prisma.XOR<Prisma.ConversationUpdateWithoutRecRoundsInput, Prisma.ConversationUncheckedUpdateWithoutRecRoundsInput>
+  create: Prisma.XOR<Prisma.ConversationCreateWithoutRecRoundsInput, Prisma.ConversationUncheckedCreateWithoutRecRoundsInput>
+  where?: Prisma.ConversationWhereInput
+}
+
+export type ConversationUpdateToOneWithWhereWithoutRecRoundsInput = {
+  where?: Prisma.ConversationWhereInput
+  data: Prisma.XOR<Prisma.ConversationUpdateWithoutRecRoundsInput, Prisma.ConversationUncheckedUpdateWithoutRecRoundsInput>
+}
+
+export type ConversationUpdateWithoutRecRoundsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  channel?: Prisma.StringFieldUpdateOperationsInput | string
+  state?: Prisma.EnumConversationStateFieldUpdateOperationsInput | $Enums.ConversationState
+  waitType?: Prisma.NullableEnumWaitTypeFieldUpdateOperationsInput | $Enums.WaitType | null
+  clarifyTurns?: Prisma.IntFieldUpdateOperationsInput | number
+  clarifyProductRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerType?: Prisma.EnumOwnerTypeFieldUpdateOperationsInput | $Enums.OwnerType
+  hasHumanHistory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  topics?: Prisma.ConversationUpdatetopicsInput | string[]
+  lastTopic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastCustomerMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastStateChangeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isTest?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  rowVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  browserToken?: Prisma.BrowserTokenUpdateOneRequiredWithoutConversationsNestedInput
+  store?: Prisma.StoreUpdateOneWithoutConversationsNestedInput
+  needs?: Prisma.ConversationNeedsUpdateOneWithoutConversationNestedInput
+  images?: Prisma.UserImageUpdateManyWithoutConversationNestedInput
+  owner?: Prisma.UserUpdateOneWithoutOwnedConversationsNestedInput
+  messages?: Prisma.MessageUpdateManyWithoutConversationNestedInput
+  referrals?: Prisma.ReferralUpdateManyWithoutConversationNestedInput
+  reads?: Prisma.MessageReadUpdateManyWithoutConversationNestedInput
+  jobs?: Prisma.PendingJobUpdateManyWithoutConversationNestedInput
+}
+
+export type ConversationUncheckedUpdateWithoutRecRoundsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  browserTokenId?: Prisma.StringFieldUpdateOperationsInput | string
+  channel?: Prisma.StringFieldUpdateOperationsInput | string
+  state?: Prisma.EnumConversationStateFieldUpdateOperationsInput | $Enums.ConversationState
+  waitType?: Prisma.NullableEnumWaitTypeFieldUpdateOperationsInput | $Enums.WaitType | null
+  clarifyTurns?: Prisma.IntFieldUpdateOperationsInput | number
+  clarifyProductRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerType?: Prisma.EnumOwnerTypeFieldUpdateOperationsInput | $Enums.OwnerType
+  ownerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hasHumanHistory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  topics?: Prisma.ConversationUpdatetopicsInput | string[]
+  lastTopic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastCustomerMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastStateChangeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isTest?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  rowVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  storeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  needs?: Prisma.ConversationNeedsUncheckedUpdateOneWithoutConversationNestedInput
+  images?: Prisma.UserImageUncheckedUpdateManyWithoutConversationNestedInput
+  messages?: Prisma.MessageUncheckedUpdateManyWithoutConversationNestedInput
+  referrals?: Prisma.ReferralUncheckedUpdateManyWithoutConversationNestedInput
+  reads?: Prisma.MessageReadUncheckedUpdateManyWithoutConversationNestedInput
+  jobs?: Prisma.PendingJobUncheckedUpdateManyWithoutConversationNestedInput
+}
+
+export type ConversationCreateWithoutImagesInput = {
+  id?: string
+  channel?: string
+  state?: $Enums.ConversationState
+  waitType?: $Enums.WaitType | null
+  clarifyTurns?: number
+  clarifyProductRef?: string | null
+  ownerType?: $Enums.OwnerType
+  hasHumanHistory?: boolean
+  topics?: Prisma.ConversationCreatetopicsInput | string[]
+  lastTopic?: string | null
+  createdAt?: Date | string
+  lastCustomerMessageAt?: Date | string | null
+  lastStateChangeAt?: Date | string
+  isTest?: boolean
+  rowVersion?: number
+  browserToken: Prisma.BrowserTokenCreateNestedOneWithoutConversationsInput
+  store?: Prisma.StoreCreateNestedOneWithoutConversationsInput
+  needs?: Prisma.ConversationNeedsCreateNestedOneWithoutConversationInput
+  recRounds?: Prisma.RecommendationRoundCreateNestedManyWithoutConversationInput
+  owner?: Prisma.UserCreateNestedOneWithoutOwnedConversationsInput
+  messages?: Prisma.MessageCreateNestedManyWithoutConversationInput
+  referrals?: Prisma.ReferralCreateNestedManyWithoutConversationInput
+  reads?: Prisma.MessageReadCreateNestedManyWithoutConversationInput
+  jobs?: Prisma.PendingJobCreateNestedManyWithoutConversationInput
+}
+
+export type ConversationUncheckedCreateWithoutImagesInput = {
+  id?: string
+  browserTokenId: string
+  channel?: string
+  state?: $Enums.ConversationState
+  waitType?: $Enums.WaitType | null
+  clarifyTurns?: number
+  clarifyProductRef?: string | null
+  ownerType?: $Enums.OwnerType
+  ownerUserId?: string | null
+  hasHumanHistory?: boolean
+  topics?: Prisma.ConversationCreatetopicsInput | string[]
+  lastTopic?: string | null
+  createdAt?: Date | string
+  lastCustomerMessageAt?: Date | string | null
+  lastStateChangeAt?: Date | string
+  isTest?: boolean
+  rowVersion?: number
+  storeId?: string | null
+  needs?: Prisma.ConversationNeedsUncheckedCreateNestedOneWithoutConversationInput
+  recRounds?: Prisma.RecommendationRoundUncheckedCreateNestedManyWithoutConversationInput
+  messages?: Prisma.MessageUncheckedCreateNestedManyWithoutConversationInput
+  referrals?: Prisma.ReferralUncheckedCreateNestedManyWithoutConversationInput
+  reads?: Prisma.MessageReadUncheckedCreateNestedManyWithoutConversationInput
+  jobs?: Prisma.PendingJobUncheckedCreateNestedManyWithoutConversationInput
+}
+
+export type ConversationCreateOrConnectWithoutImagesInput = {
+  where: Prisma.ConversationWhereUniqueInput
+  create: Prisma.XOR<Prisma.ConversationCreateWithoutImagesInput, Prisma.ConversationUncheckedCreateWithoutImagesInput>
+}
+
+export type ConversationUpsertWithoutImagesInput = {
+  update: Prisma.XOR<Prisma.ConversationUpdateWithoutImagesInput, Prisma.ConversationUncheckedUpdateWithoutImagesInput>
+  create: Prisma.XOR<Prisma.ConversationCreateWithoutImagesInput, Prisma.ConversationUncheckedCreateWithoutImagesInput>
+  where?: Prisma.ConversationWhereInput
+}
+
+export type ConversationUpdateToOneWithWhereWithoutImagesInput = {
+  where?: Prisma.ConversationWhereInput
+  data: Prisma.XOR<Prisma.ConversationUpdateWithoutImagesInput, Prisma.ConversationUncheckedUpdateWithoutImagesInput>
+}
+
+export type ConversationUpdateWithoutImagesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  channel?: Prisma.StringFieldUpdateOperationsInput | string
+  state?: Prisma.EnumConversationStateFieldUpdateOperationsInput | $Enums.ConversationState
+  waitType?: Prisma.NullableEnumWaitTypeFieldUpdateOperationsInput | $Enums.WaitType | null
+  clarifyTurns?: Prisma.IntFieldUpdateOperationsInput | number
+  clarifyProductRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerType?: Prisma.EnumOwnerTypeFieldUpdateOperationsInput | $Enums.OwnerType
+  hasHumanHistory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  topics?: Prisma.ConversationUpdatetopicsInput | string[]
+  lastTopic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastCustomerMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastStateChangeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isTest?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  rowVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  browserToken?: Prisma.BrowserTokenUpdateOneRequiredWithoutConversationsNestedInput
+  store?: Prisma.StoreUpdateOneWithoutConversationsNestedInput
+  needs?: Prisma.ConversationNeedsUpdateOneWithoutConversationNestedInput
+  recRounds?: Prisma.RecommendationRoundUpdateManyWithoutConversationNestedInput
+  owner?: Prisma.UserUpdateOneWithoutOwnedConversationsNestedInput
+  messages?: Prisma.MessageUpdateManyWithoutConversationNestedInput
+  referrals?: Prisma.ReferralUpdateManyWithoutConversationNestedInput
+  reads?: Prisma.MessageReadUpdateManyWithoutConversationNestedInput
+  jobs?: Prisma.PendingJobUpdateManyWithoutConversationNestedInput
+}
+
+export type ConversationUncheckedUpdateWithoutImagesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  browserTokenId?: Prisma.StringFieldUpdateOperationsInput | string
+  channel?: Prisma.StringFieldUpdateOperationsInput | string
+  state?: Prisma.EnumConversationStateFieldUpdateOperationsInput | $Enums.ConversationState
+  waitType?: Prisma.NullableEnumWaitTypeFieldUpdateOperationsInput | $Enums.WaitType | null
+  clarifyTurns?: Prisma.IntFieldUpdateOperationsInput | number
+  clarifyProductRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerType?: Prisma.EnumOwnerTypeFieldUpdateOperationsInput | $Enums.OwnerType
+  ownerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hasHumanHistory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  topics?: Prisma.ConversationUpdatetopicsInput | string[]
+  lastTopic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastCustomerMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastStateChangeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isTest?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  rowVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  storeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  needs?: Prisma.ConversationNeedsUncheckedUpdateOneWithoutConversationNestedInput
+  recRounds?: Prisma.RecommendationRoundUncheckedUpdateManyWithoutConversationNestedInput
+  messages?: Prisma.MessageUncheckedUpdateManyWithoutConversationNestedInput
+  referrals?: Prisma.ReferralUncheckedUpdateManyWithoutConversationNestedInput
+  reads?: Prisma.MessageReadUncheckedUpdateManyWithoutConversationNestedInput
+  jobs?: Prisma.PendingJobUncheckedUpdateManyWithoutConversationNestedInput
+}
+
 export type ConversationCreateManyBrowserTokenInput = {
   id?: string
   channel?: string
@@ -1445,6 +2107,7 @@ export type ConversationCreateManyBrowserTokenInput = {
   lastStateChangeAt?: Date | string
   isTest?: boolean
   rowVersion?: number
+  storeId?: string | null
 }
 
 export type ConversationUpdateWithoutBrowserTokenInput = {
@@ -1463,6 +2126,10 @@ export type ConversationUpdateWithoutBrowserTokenInput = {
   lastStateChangeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   isTest?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rowVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  store?: Prisma.StoreUpdateOneWithoutConversationsNestedInput
+  needs?: Prisma.ConversationNeedsUpdateOneWithoutConversationNestedInput
+  recRounds?: Prisma.RecommendationRoundUpdateManyWithoutConversationNestedInput
+  images?: Prisma.UserImageUpdateManyWithoutConversationNestedInput
   owner?: Prisma.UserUpdateOneWithoutOwnedConversationsNestedInput
   messages?: Prisma.MessageUpdateManyWithoutConversationNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutConversationNestedInput
@@ -1487,6 +2154,10 @@ export type ConversationUncheckedUpdateWithoutBrowserTokenInput = {
   lastStateChangeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   isTest?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rowVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  storeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  needs?: Prisma.ConversationNeedsUncheckedUpdateOneWithoutConversationNestedInput
+  recRounds?: Prisma.RecommendationRoundUncheckedUpdateManyWithoutConversationNestedInput
+  images?: Prisma.UserImageUncheckedUpdateManyWithoutConversationNestedInput
   messages?: Prisma.MessageUncheckedUpdateManyWithoutConversationNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutConversationNestedInput
   reads?: Prisma.MessageReadUncheckedUpdateManyWithoutConversationNestedInput
@@ -1510,6 +2181,7 @@ export type ConversationUncheckedUpdateManyWithoutBrowserTokenInput = {
   lastStateChangeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   isTest?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rowVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  storeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ConversationCreateManyOwnerInput = {
@@ -1529,6 +2201,7 @@ export type ConversationCreateManyOwnerInput = {
   lastStateChangeAt?: Date | string
   isTest?: boolean
   rowVersion?: number
+  storeId?: string | null
 }
 
 export type ConversationUpdateWithoutOwnerInput = {
@@ -1548,6 +2221,10 @@ export type ConversationUpdateWithoutOwnerInput = {
   isTest?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rowVersion?: Prisma.IntFieldUpdateOperationsInput | number
   browserToken?: Prisma.BrowserTokenUpdateOneRequiredWithoutConversationsNestedInput
+  store?: Prisma.StoreUpdateOneWithoutConversationsNestedInput
+  needs?: Prisma.ConversationNeedsUpdateOneWithoutConversationNestedInput
+  recRounds?: Prisma.RecommendationRoundUpdateManyWithoutConversationNestedInput
+  images?: Prisma.UserImageUpdateManyWithoutConversationNestedInput
   messages?: Prisma.MessageUpdateManyWithoutConversationNestedInput
   referrals?: Prisma.ReferralUpdateManyWithoutConversationNestedInput
   reads?: Prisma.MessageReadUpdateManyWithoutConversationNestedInput
@@ -1571,6 +2248,10 @@ export type ConversationUncheckedUpdateWithoutOwnerInput = {
   lastStateChangeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   isTest?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rowVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  storeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  needs?: Prisma.ConversationNeedsUncheckedUpdateOneWithoutConversationNestedInput
+  recRounds?: Prisma.RecommendationRoundUncheckedUpdateManyWithoutConversationNestedInput
+  images?: Prisma.UserImageUncheckedUpdateManyWithoutConversationNestedInput
   messages?: Prisma.MessageUncheckedUpdateManyWithoutConversationNestedInput
   referrals?: Prisma.ReferralUncheckedUpdateManyWithoutConversationNestedInput
   reads?: Prisma.MessageReadUncheckedUpdateManyWithoutConversationNestedInput
@@ -1594,6 +2275,101 @@ export type ConversationUncheckedUpdateManyWithoutOwnerInput = {
   lastStateChangeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   isTest?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rowVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  storeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type ConversationCreateManyStoreInput = {
+  id?: string
+  browserTokenId: string
+  channel?: string
+  state?: $Enums.ConversationState
+  waitType?: $Enums.WaitType | null
+  clarifyTurns?: number
+  clarifyProductRef?: string | null
+  ownerType?: $Enums.OwnerType
+  ownerUserId?: string | null
+  hasHumanHistory?: boolean
+  topics?: Prisma.ConversationCreatetopicsInput | string[]
+  lastTopic?: string | null
+  createdAt?: Date | string
+  lastCustomerMessageAt?: Date | string | null
+  lastStateChangeAt?: Date | string
+  isTest?: boolean
+  rowVersion?: number
+}
+
+export type ConversationUpdateWithoutStoreInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  channel?: Prisma.StringFieldUpdateOperationsInput | string
+  state?: Prisma.EnumConversationStateFieldUpdateOperationsInput | $Enums.ConversationState
+  waitType?: Prisma.NullableEnumWaitTypeFieldUpdateOperationsInput | $Enums.WaitType | null
+  clarifyTurns?: Prisma.IntFieldUpdateOperationsInput | number
+  clarifyProductRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerType?: Prisma.EnumOwnerTypeFieldUpdateOperationsInput | $Enums.OwnerType
+  hasHumanHistory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  topics?: Prisma.ConversationUpdatetopicsInput | string[]
+  lastTopic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastCustomerMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastStateChangeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isTest?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  rowVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  browserToken?: Prisma.BrowserTokenUpdateOneRequiredWithoutConversationsNestedInput
+  needs?: Prisma.ConversationNeedsUpdateOneWithoutConversationNestedInput
+  recRounds?: Prisma.RecommendationRoundUpdateManyWithoutConversationNestedInput
+  images?: Prisma.UserImageUpdateManyWithoutConversationNestedInput
+  owner?: Prisma.UserUpdateOneWithoutOwnedConversationsNestedInput
+  messages?: Prisma.MessageUpdateManyWithoutConversationNestedInput
+  referrals?: Prisma.ReferralUpdateManyWithoutConversationNestedInput
+  reads?: Prisma.MessageReadUpdateManyWithoutConversationNestedInput
+  jobs?: Prisma.PendingJobUpdateManyWithoutConversationNestedInput
+}
+
+export type ConversationUncheckedUpdateWithoutStoreInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  browserTokenId?: Prisma.StringFieldUpdateOperationsInput | string
+  channel?: Prisma.StringFieldUpdateOperationsInput | string
+  state?: Prisma.EnumConversationStateFieldUpdateOperationsInput | $Enums.ConversationState
+  waitType?: Prisma.NullableEnumWaitTypeFieldUpdateOperationsInput | $Enums.WaitType | null
+  clarifyTurns?: Prisma.IntFieldUpdateOperationsInput | number
+  clarifyProductRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerType?: Prisma.EnumOwnerTypeFieldUpdateOperationsInput | $Enums.OwnerType
+  ownerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hasHumanHistory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  topics?: Prisma.ConversationUpdatetopicsInput | string[]
+  lastTopic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastCustomerMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastStateChangeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isTest?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  rowVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  needs?: Prisma.ConversationNeedsUncheckedUpdateOneWithoutConversationNestedInput
+  recRounds?: Prisma.RecommendationRoundUncheckedUpdateManyWithoutConversationNestedInput
+  images?: Prisma.UserImageUncheckedUpdateManyWithoutConversationNestedInput
+  messages?: Prisma.MessageUncheckedUpdateManyWithoutConversationNestedInput
+  referrals?: Prisma.ReferralUncheckedUpdateManyWithoutConversationNestedInput
+  reads?: Prisma.MessageReadUncheckedUpdateManyWithoutConversationNestedInput
+  jobs?: Prisma.PendingJobUncheckedUpdateManyWithoutConversationNestedInput
+}
+
+export type ConversationUncheckedUpdateManyWithoutStoreInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  browserTokenId?: Prisma.StringFieldUpdateOperationsInput | string
+  channel?: Prisma.StringFieldUpdateOperationsInput | string
+  state?: Prisma.EnumConversationStateFieldUpdateOperationsInput | $Enums.ConversationState
+  waitType?: Prisma.NullableEnumWaitTypeFieldUpdateOperationsInput | $Enums.WaitType | null
+  clarifyTurns?: Prisma.IntFieldUpdateOperationsInput | number
+  clarifyProductRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerType?: Prisma.EnumOwnerTypeFieldUpdateOperationsInput | $Enums.OwnerType
+  ownerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hasHumanHistory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  topics?: Prisma.ConversationUpdatetopicsInput | string[]
+  lastTopic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastCustomerMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastStateChangeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isTest?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  rowVersion?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 
@@ -1602,6 +2378,8 @@ export type ConversationUncheckedUpdateManyWithoutOwnerInput = {
  */
 
 export type ConversationCountOutputType = {
+  recRounds: number
+  images: number
   messages: number
   referrals: number
   reads: number
@@ -1609,6 +2387,8 @@ export type ConversationCountOutputType = {
 }
 
 export type ConversationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  recRounds?: boolean | ConversationCountOutputTypeCountRecRoundsArgs
+  images?: boolean | ConversationCountOutputTypeCountImagesArgs
   messages?: boolean | ConversationCountOutputTypeCountMessagesArgs
   referrals?: boolean | ConversationCountOutputTypeCountReferralsArgs
   reads?: boolean | ConversationCountOutputTypeCountReadsArgs
@@ -1623,6 +2403,20 @@ export type ConversationCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types
    * Select specific fields to fetch from the ConversationCountOutputType
    */
   select?: Prisma.ConversationCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * ConversationCountOutputType without action
+ */
+export type ConversationCountOutputTypeCountRecRoundsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RecommendationRoundWhereInput
+}
+
+/**
+ * ConversationCountOutputType without action
+ */
+export type ConversationCountOutputTypeCountImagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UserImageWhereInput
 }
 
 /**
@@ -1672,7 +2466,12 @@ export type ConversationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   lastStateChangeAt?: boolean
   isTest?: boolean
   rowVersion?: boolean
+  storeId?: boolean
   browserToken?: boolean | Prisma.BrowserTokenDefaultArgs<ExtArgs>
+  store?: boolean | Prisma.Conversation$storeArgs<ExtArgs>
+  needs?: boolean | Prisma.Conversation$needsArgs<ExtArgs>
+  recRounds?: boolean | Prisma.Conversation$recRoundsArgs<ExtArgs>
+  images?: boolean | Prisma.Conversation$imagesArgs<ExtArgs>
   owner?: boolean | Prisma.Conversation$ownerArgs<ExtArgs>
   messages?: boolean | Prisma.Conversation$messagesArgs<ExtArgs>
   referrals?: boolean | Prisma.Conversation$referralsArgs<ExtArgs>
@@ -1699,7 +2498,9 @@ export type ConversationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   lastStateChangeAt?: boolean
   isTest?: boolean
   rowVersion?: boolean
+  storeId?: boolean
   browserToken?: boolean | Prisma.BrowserTokenDefaultArgs<ExtArgs>
+  store?: boolean | Prisma.Conversation$storeArgs<ExtArgs>
   owner?: boolean | Prisma.Conversation$ownerArgs<ExtArgs>
 }, ExtArgs["result"]["conversation"]>
 
@@ -1721,7 +2522,9 @@ export type ConversationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   lastStateChangeAt?: boolean
   isTest?: boolean
   rowVersion?: boolean
+  storeId?: boolean
   browserToken?: boolean | Prisma.BrowserTokenDefaultArgs<ExtArgs>
+  store?: boolean | Prisma.Conversation$storeArgs<ExtArgs>
   owner?: boolean | Prisma.Conversation$ownerArgs<ExtArgs>
 }, ExtArgs["result"]["conversation"]>
 
@@ -1743,11 +2546,16 @@ export type ConversationSelectScalar = {
   lastStateChangeAt?: boolean
   isTest?: boolean
   rowVersion?: boolean
+  storeId?: boolean
 }
 
-export type ConversationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "browserTokenId" | "channel" | "state" | "waitType" | "clarifyTurns" | "clarifyProductRef" | "ownerType" | "ownerUserId" | "hasHumanHistory" | "topics" | "lastTopic" | "createdAt" | "lastCustomerMessageAt" | "lastStateChangeAt" | "isTest" | "rowVersion", ExtArgs["result"]["conversation"]>
+export type ConversationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "browserTokenId" | "channel" | "state" | "waitType" | "clarifyTurns" | "clarifyProductRef" | "ownerType" | "ownerUserId" | "hasHumanHistory" | "topics" | "lastTopic" | "createdAt" | "lastCustomerMessageAt" | "lastStateChangeAt" | "isTest" | "rowVersion" | "storeId", ExtArgs["result"]["conversation"]>
 export type ConversationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   browserToken?: boolean | Prisma.BrowserTokenDefaultArgs<ExtArgs>
+  store?: boolean | Prisma.Conversation$storeArgs<ExtArgs>
+  needs?: boolean | Prisma.Conversation$needsArgs<ExtArgs>
+  recRounds?: boolean | Prisma.Conversation$recRoundsArgs<ExtArgs>
+  images?: boolean | Prisma.Conversation$imagesArgs<ExtArgs>
   owner?: boolean | Prisma.Conversation$ownerArgs<ExtArgs>
   messages?: boolean | Prisma.Conversation$messagesArgs<ExtArgs>
   referrals?: boolean | Prisma.Conversation$referralsArgs<ExtArgs>
@@ -1757,10 +2565,12 @@ export type ConversationInclude<ExtArgs extends runtime.Types.Extensions.Interna
 }
 export type ConversationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   browserToken?: boolean | Prisma.BrowserTokenDefaultArgs<ExtArgs>
+  store?: boolean | Prisma.Conversation$storeArgs<ExtArgs>
   owner?: boolean | Prisma.Conversation$ownerArgs<ExtArgs>
 }
 export type ConversationIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   browserToken?: boolean | Prisma.BrowserTokenDefaultArgs<ExtArgs>
+  store?: boolean | Prisma.Conversation$storeArgs<ExtArgs>
   owner?: boolean | Prisma.Conversation$ownerArgs<ExtArgs>
 }
 
@@ -1768,6 +2578,10 @@ export type $ConversationPayload<ExtArgs extends runtime.Types.Extensions.Intern
   name: "Conversation"
   objects: {
     browserToken: Prisma.$BrowserTokenPayload<ExtArgs>
+    store: Prisma.$StorePayload<ExtArgs> | null
+    needs: Prisma.$ConversationNeedsPayload<ExtArgs> | null
+    recRounds: Prisma.$RecommendationRoundPayload<ExtArgs>[]
+    images: Prisma.$UserImagePayload<ExtArgs>[]
     owner: Prisma.$UserPayload<ExtArgs> | null
     messages: Prisma.$MessagePayload<ExtArgs>[]
     referrals: Prisma.$ReferralPayload<ExtArgs>[]
@@ -1792,6 +2606,7 @@ export type $ConversationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     lastStateChangeAt: Date
     isTest: boolean
     rowVersion: number
+    storeId: string | null
   }, ExtArgs["result"]["conversation"]>
   composites: {}
 }
@@ -2187,6 +3002,10 @@ readonly fields: ConversationFieldRefs;
 export interface Prisma__ConversationClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   browserToken<T extends Prisma.BrowserTokenDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BrowserTokenDefaultArgs<ExtArgs>>): Prisma.Prisma__BrowserTokenClient<runtime.Types.Result.GetResult<Prisma.$BrowserTokenPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  store<T extends Prisma.Conversation$storeArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Conversation$storeArgs<ExtArgs>>): Prisma.Prisma__StoreClient<runtime.Types.Result.GetResult<Prisma.$StorePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  needs<T extends Prisma.Conversation$needsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Conversation$needsArgs<ExtArgs>>): Prisma.Prisma__ConversationNeedsClient<runtime.Types.Result.GetResult<Prisma.$ConversationNeedsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  recRounds<T extends Prisma.Conversation$recRoundsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Conversation$recRoundsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RecommendationRoundPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  images<T extends Prisma.Conversation$imagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Conversation$imagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserImagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   owner<T extends Prisma.Conversation$ownerArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Conversation$ownerArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   messages<T extends Prisma.Conversation$messagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Conversation$messagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   referrals<T extends Prisma.Conversation$referralsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Conversation$referralsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReferralPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2238,6 +3057,7 @@ export interface ConversationFieldRefs {
   readonly lastStateChangeAt: Prisma.FieldRef<"Conversation", 'DateTime'>
   readonly isTest: Prisma.FieldRef<"Conversation", 'Boolean'>
   readonly rowVersion: Prisma.FieldRef<"Conversation", 'Int'>
+  readonly storeId: Prisma.FieldRef<"Conversation", 'String'>
 }
     
 
@@ -2636,6 +3456,92 @@ export type ConversationDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.
    * Limit how many Conversations to delete.
    */
   limit?: number
+}
+
+/**
+ * Conversation.store
+ */
+export type Conversation$storeArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Store
+   */
+  select?: Prisma.StoreSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Store
+   */
+  omit?: Prisma.StoreOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StoreInclude<ExtArgs> | null
+  where?: Prisma.StoreWhereInput
+}
+
+/**
+ * Conversation.needs
+ */
+export type Conversation$needsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ConversationNeeds
+   */
+  select?: Prisma.ConversationNeedsSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ConversationNeeds
+   */
+  omit?: Prisma.ConversationNeedsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ConversationNeedsInclude<ExtArgs> | null
+  where?: Prisma.ConversationNeedsWhereInput
+}
+
+/**
+ * Conversation.recRounds
+ */
+export type Conversation$recRoundsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RecommendationRound
+   */
+  select?: Prisma.RecommendationRoundSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RecommendationRound
+   */
+  omit?: Prisma.RecommendationRoundOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RecommendationRoundInclude<ExtArgs> | null
+  where?: Prisma.RecommendationRoundWhereInput
+  orderBy?: Prisma.RecommendationRoundOrderByWithRelationInput | Prisma.RecommendationRoundOrderByWithRelationInput[]
+  cursor?: Prisma.RecommendationRoundWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RecommendationRoundScalarFieldEnum | Prisma.RecommendationRoundScalarFieldEnum[]
+}
+
+/**
+ * Conversation.images
+ */
+export type Conversation$imagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UserImage
+   */
+  select?: Prisma.UserImageSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the UserImage
+   */
+  omit?: Prisma.UserImageOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserImageInclude<ExtArgs> | null
+  where?: Prisma.UserImageWhereInput
+  orderBy?: Prisma.UserImageOrderByWithRelationInput | Prisma.UserImageOrderByWithRelationInput[]
+  cursor?: Prisma.UserImageWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.UserImageScalarFieldEnum | Prisma.UserImageScalarFieldEnum[]
 }
 
 /**

@@ -270,3 +270,30 @@ export const JobStatus = {
 } as const
 
 export type JobStatus = (typeof JobStatus)[keyof typeof JobStatus]
+
+
+export const StoreKind = {
+  online: 'online',
+  physical: 'physical',
+  both: 'both'
+} as const
+
+export type StoreKind = (typeof StoreKind)[keyof typeof StoreKind]
+
+
+export const OfferAvailability = {
+  in_stock: 'in_stock',
+  out_of_stock: 'out_of_stock',
+  unknown: 'unknown'
+} as const
+
+export type OfferAvailability = (typeof OfferAvailability)[keyof typeof OfferAvailability]
+
+
+export const SyncStatus = {
+  success: 'success',
+  partial: 'partial',
+  failed: 'failed'
+} as const
+
+export type SyncStatus = (typeof SyncStatus)[keyof typeof SyncStatus]
