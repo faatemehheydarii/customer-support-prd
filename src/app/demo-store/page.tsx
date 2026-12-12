@@ -1,4 +1,3 @@
-import Script from "next/script";
 import { demoStore } from "@/server/shop/public";
 import { faPrice } from "@/lib/format";
 
@@ -21,7 +20,8 @@ export default async function DemoStore() {
           </li>
         ))}
       </ul>
-      {store.widgetKey && <Script src="/widget.js" data-key={store.widgetKey} strategy="afterInteractive" />}
+      {/* The store widget, embedded the way a real store would (EP-11). */}
+      {store.widgetKey && <script src="/widget.js" data-key={store.widgetKey} async />}
     </main>
   );
 }

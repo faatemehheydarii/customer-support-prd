@@ -38,7 +38,7 @@ Spec: `prd/03 - PRD Sections/PRD-05e - Widget & Demo Store.md` §5e.1. Replace t
 - Header with the store name, product grid grouped by `category`, a simple product page `src/app/demo-store/[slug]/page.tsx` (name, image, specs table, price, warranty).
 - On **every** demo-store page, load the widget exactly like this (keep it):
   ```tsx
-  {store.widgetKey && <Script src="/widget.js" data-key={store.widgetKey} strategy="afterInteractive" />}
+  {store.widgetKey && <script src="/widget.js" data-key={store.widgetKey} async />}
   ```
 - Never show prices or products of other stores here (ND-44). Do not show stock counts (DEC-80).
 - `export const dynamic = "force-dynamic";` on both pages (they read the database).
