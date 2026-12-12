@@ -18,11 +18,19 @@
   function resize() {
     if (window.innerWidth < 640) frame.style.cssText += ";inset:0;width:100vw;height:100vh;max-width:none;max-height:none;border-radius:0;bottom:0;left:0";
   }
-  btn.onclick = function () {
-    open = !open;
+  function show(v) {
+    open = v;
     frame.style.display = open ? "block" : "none";
     btn.textContent = open ? "بستن" : "سؤالی دارید؟";
     if (open) resize();
+  }
+  btn.onclick = function () { show(!open); };
+  // A store page can open the widget with a first question (PRD-05e §5e.1: «درباره همین محصول بپرسید»).
+  window.storeAssistant = {
+    open: function (q) {
+      if (q) frame.src = origin + "/widget?key=" + encodeURIComponent(key) + "&q=" + encodeURIComponent(String(q).slice(0, 300));
+      show(true);
+    },
   };
   document.body.appendChild(frame);
   document.body.appendChild(btn);

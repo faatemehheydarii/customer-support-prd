@@ -18,9 +18,9 @@ export function ChatHeader({ storeName, state, onHuman }: { storeName: string; s
       </Link>
       <div className="flex min-w-0 flex-1 flex-col">
         <Link href="/" className="truncate text-label font-semibold hover:font-extrabold">{storeName}</Link>
-        <span className="flex items-center gap-2 whitespace-nowrap text-caption text-sidebar-muted-foreground">
+        <span className="flex items-center gap-2 overflow-hidden whitespace-nowrap text-caption text-sidebar-muted-foreground">
           {T.headerLabel}
-          <Badge className="bg-sidebar-active text-sidebar-foreground">{T.demoLabel}</Badge>
+          <Badge className="bg-sidebar-active text-sidebar-foreground max-sm:hidden">{T.demoLabel}</Badge>
         </span>
       </div>
       {!hidden && (

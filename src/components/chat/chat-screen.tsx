@@ -28,10 +28,10 @@ export function ChatScreen({ widget }: { widget?: string }) {
   const isWidget = view.channel === "widget";
   const humanOwned = view.state === "H6" || view.state === "H7";
 
-  // ح۲۲: a message written on the landing page arrives as ?q= and is sent once (PRD-05a §5a.v3).
+  // ح۲۲: a message written on the landing page (or «درباره همین محصول بپرسید» in the widget) arrives as ?q= and is sent once (PRD-05a §5a.v3; PRD-05e §5e.1).
   const sentQ = useRef(false);
   useEffect(() => {
-    if (!ready || sentQ.current || isWidget) return;
+    if (!ready || sentQ.current) return;
     const url = new URL(window.location.href);
     const q = url.searchParams.get("q")?.trim();
     if (!q) return;
@@ -39,7 +39,7 @@ export function ChatScreen({ widget }: { widget?: string }) {
     url.searchParams.delete("q");
     window.history.replaceState(null, "", url.pathname + url.search);
     c.send(q.slice(0, 1000));
-  }, [ready, isWidget, c]);
+  }, [ready, c]);
 
   const needsProps = {
     needs: view.needs,
