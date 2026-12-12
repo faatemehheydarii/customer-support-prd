@@ -1,87 +1,62 @@
 import Link from "next/link";
 import { PageHeader } from "@/components/shared/page-header";
-import { EmptyState } from "@/components/shared/empty-state";
 import { Badge } from "@/components/ui/badge";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { listDiscrepancies } from "@/server/store/inventory";
-import { DISCREPANCY_TYPES, STOCK_RESULTS } from "@/contracts/enums";
-import { faMinutesAgo, faNumber } from "@/lib/format";
-import { cn } from "@/lib/utils";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { SyncNowButton } from "@/components/store/v3-forms";
+import { requireStoreRole } from "@/server/auth/guards";
+import { dataStatus } from "@/server/store/v3";
+import { faDateTime, faMinutesAgo, faNumber } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
-const GUIDE: Record<keyof typeof DISCREPANCY_TYPES, string> = {
-  stale: "دوباره تأیید یا اصلاح کنید",
-  no_source: "موجودی را ثبت کنید",
-  conflicting: "رکورد درست را انتخاب کنید",
-  invalid_verified_at: "دوباره تأیید کنید",
-  threshold_unset: "آستانه را در تنظیمات تعیین کنید",
-};
+const STATUS = { success: ["موفق", "success"], partial: ["بخشی", "warning"], failed: ["شکست", "danger"] } as const;
+const SOURCE: Record<string, string> = { mock: "داده نمونه (شبیه‌سازی ساعتی)", csv: "فایل CSV", api: "API" };
 
-// SCR-20 (PRD-05c §5c.2, US-05-01). Access is checked by src/proxy.ts; actions on SCR-21.
-export default async function StoreInventoryPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
-  const tab = (await searchParams).tab === "closed" ? "closed" : "open";
-  const [rows, openRows] = await Promise.all([listDiscrepancies(tab), tab === "open" ? null : listDiscrepancies("open")]);
-  const openCount = (openRows ?? rows).length;
+// SCR-20 v3 «وضعیت داده» (PRD-05c §5c.v3; EP-09 US-09-03).
+export default async function DataStatusPage() {
+  const user = await requireStoreRole();
+  const s = user.storeId ? await dataStatus(user.storeId) : null;
+  if (!s) return <p className="text-body">حساب شما به فروشگاهی وصل نیست.</p>;
+  const last = s.runs[0];
+  const items = [
+    ["همه پیشنهادهای فروش", s.counts.total, "/store/offers"],
+    ["قدیمی (موجودی نامشخص)", s.counts.stale, "/store/offers?filter=stale"],
+    ["ناموجود", s.counts.outOfStock, "/store/offers?filter=out_of_stock"],
+    ["لینک خراب", s.counts.broken, "/store/offers"],
+  ] as const;
   return (
-    <div>
-      <PageHeader title="موجودی‌هایی که دستیار نتوانست قطعی جواب بدهد" description="دستیار درباره این محصولات به مشتری جواب قطعی نداده است؛ داده را تأیید یا اصلاح کنید تا دوباره جواب بدهد." />
-      <div className="mb-4 flex items-center gap-2">
-        {(["open", "closed"] as const).map((t) => (
-          <Link key={t} href={t === "open" ? "/store" : "/store?tab=closed"} className={cn("rounded-full border px-4 py-1.5 text-label", tab === t ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted")}>
-            {t === "open" ? `باز (${faNumber(openCount)})` : "بسته"}
+    <div className="flex flex-col gap-6">
+      <PageHeader title="وضعیت داده" description={`منبع داده: ${SOURCE[s.sourceType] ?? s.sourceType} · به‌روزرسانی هر ساعت · آستانه تازگی ${faNumber(s.freshnessMinutes)} دقیقه`} actions={<SyncNowButton />} />
+      {last?.status === "failed" && (
+        <p className="rounded-md bg-danger-subtle px-4 py-3 text-body">آخرین همگام‌سازی شکست خورد ({last.error ?? "خطای منبع"}). تا همگام‌سازی موفق بعدی، دستیار موجودی محصولات شما را «نامشخص» اعلام می‌کند.</p>
+      )}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {items.map(([label, n, href]) => (
+          <Link key={label} href={href}>
+            <Card className="h-full hover:border-primary">
+              <CardContent className="flex flex-col gap-1 py-4">
+                <span className="text-display font-bold">{faNumber(n)}</span>
+                <span className="text-caption text-muted-foreground">{label}</span>
+              </CardContent>
+            </Card>
           </Link>
         ))}
-        {tab === "open" && <span className="ms-auto text-caption text-muted-foreground">{faNumber(openCount)} مورد منتظر بررسی</span>}
       </div>
-      {rows.length === 0 ? (
-        <EmptyState title={tab === "open" ? "موردی منتظر بررسی نیست؛ دستیار برای همه موجودی‌ها داده معتبر دارد." : "هنوز موردی بسته نشده است."} />
-      ) : (
-        <div className="rounded-lg border bg-card">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>گونه</TableHead>
-                <TableHead>نوع</TableHead>
-                <TableHead>مشتری‌هایی که پرسیدند</TableHead>
-                <TableHead>آخرین پرسش</TableHead>
-                <TableHead>داده فعلی</TableHead>
-                <TableHead>وضعیت</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rows.map((r) => (
-                <TableRow key={r.id} className="cursor-pointer">
-                  <TableCell className="font-medium">
-                    <Link href={`/store/inventory/${r.variantId}`} className="text-primary hover:underline">{r.variant}</Link>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex flex-col gap-1">
-                      <Badge variant="outline" className="w-fit">{DISCREPANCY_TYPES[r.type]}</Badge>
-                      <span className="text-caption text-muted-foreground">{GUIDE[r.type]}</span>
-                    </div>
-                  </TableCell>
-                  <TableCell className="tabular-nums">{faNumber(r.customersAsked)}</TableCell>
-                  <TableCell>{faMinutesAgo(r.lastAskedAt)}</TableCell>
-                  <TableCell className="text-caption">
-                    {r.current ? (
-                      <>
-                        {r.current.availability ? STOCK_RESULTS[r.current.availability] : "—"}
-                        {r.current.quantity != null && ` · ${faNumber(r.current.quantity)} عدد`}
-                        <br />
-                        <span className="text-muted-foreground">تأیید: {r.current.verifiedAt ? faMinutesAgo(r.current.verifiedAt) : "—"} · نسخه {faNumber(r.current.version)}</span>
-                      </>
-                    ) : (
-                      "موجودی ثبت نشده"
-                    )}
-                  </TableCell>
-                  <TableCell className="text-caption">{r.status === "open" ? "باز" : `${r.closeMethod === "corrected" ? "اصلاح شد" : r.closeMethod === "closed_without_fix" ? "بستن بدون اصلاح" : "بسته"} · ${r.closedAt ? faMinutesAgo(r.closedAt) : ""}`}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      )}
+      <Card>
+        <CardHeader><CardTitle>همگام‌سازی‌های اخیر</CardTitle></CardHeader>
+        <CardContent>
+          <ul className="flex flex-col divide-y">
+            {s.runs.map((r) => (
+              <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-body">
+                <span>{faDateTime(r.startedAt)} <span className="text-caption text-muted-foreground">({faMinutesAgo(r.startedAt)})</span></span>
+                <span className="text-caption text-muted-foreground">{r.status === "failed" ? r.error : `${faNumber(r.updated)} ردیف به‌روز شد`}</span>
+                <Badge variant={STATUS[r.status][1]}>{STATUS[r.status][0]}</Badge>
+              </li>
+            ))}
+            {!s.runs.length && <li className="py-2 text-caption text-muted-foreground">هنوز همگام‌سازی نشده است.</li>}
+          </ul>
+        </CardContent>
+      </Card>
     </div>
   );
 }
