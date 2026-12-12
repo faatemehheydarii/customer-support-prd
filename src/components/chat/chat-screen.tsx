@@ -26,7 +26,8 @@ export function ChatScreen({ widget }: { widget?: string }) {
   const ready = view.state !== "loading" && view.state !== "load_error";
   const busy = view.state === "H5" || view.typing;
   const isWidget = view.channel === "widget";
-  const humanOwned = view.state === "H6" || view.state === "H7";
+  // H6 (waiting for support) keeps the assistant usable (DEC-371); only a human in the chat (H7) locks it.
+  const humanOwned = view.state === "H7";
 
   // ح۲۲: a message written on the landing page (or «درباره همین محصول بپرسید» in the widget) arrives as ?q= and is sent once (PRD-05a §5a.v3; PRD-05e §5e.1).
   const sentQ = useRef(false);
@@ -84,7 +85,7 @@ export function ChatScreen({ widget }: { widget?: string }) {
           </aside>
         )}
         <div className="flex min-w-0 flex-1 flex-col">
-          <ChatHeader storeName={view.storeName} state={view.state} onHuman={c.requestHuman} />
+          <ChatHeader storeName={view.storeName} state={view.state} onHuman={c.requestHuman} widget={isWidget} />
           <StatusBar state={view.state} supportName={view.supportName} />
           {ready && <QuickTopics onSend={(t) => c.send(t)} disabled={busy} />}
           {ready && (view.needs.length > 0 || isWidget) && (
