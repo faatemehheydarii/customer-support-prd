@@ -2,8 +2,7 @@ import { notFound } from "next/navigation";
 import { ConversationDetail } from "@/components/admin/conversation-detail";
 import { requireAdminPage } from "@/app/admin/access";
 import { db } from "@/server/db/client";
-import { conversationDetail, listQueue } from "@/server/admin/conversations";
-import { mockAdminConversationDetails, mockAdminQueue } from "@/mocks/admin";
+import { assistantPaused, botConversations, conversationDetail, listQueue } from "@/server/admin/conversations";
 
 export default async function AdminConversationPage({
   params,
@@ -22,15 +21,17 @@ export default async function AdminConversationPage({
   const returnHref = requestedReturnTo === "/admin/bot-conversations" ? requestedReturnTo : "/admin";
 
   if (returnHref === "/admin/bot-conversations") {
-    const conversation = mockAdminConversationDetails.find((item) => item.routeKey === conversationKey);
-    const queueItem = mockAdminQueue.find((item) => item.routeKey === conversationKey);
+    const [{ details: [conversation], queueItems: [queueItem] }, paused] = await Promise.all([
+      botConversations(admin.id, conversationKey),
+      assistantPaused(),
+    ]);
     if (!conversation || !queueItem) notFound();
 
     return (
       <ConversationDetail
         conversation={conversation}
         queueItem={queueItem}
-        assistantPaused={false}
+        assistantPaused={paused}
         returnHref={returnHref}
       />
     );

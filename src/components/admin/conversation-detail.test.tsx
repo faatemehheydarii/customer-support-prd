@@ -1,13 +1,14 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { mockAdminConversationDetails, mockAdminQueue } from "@/mocks/admin";
+import { mockAdminConversationDetails, mockAdminQueue, type MockAdminConversationMessage } from "@/mocks/admin";
 
 vi.mock("next/link", () => ({
   default: ({ href, children, ...props }: { href: string; children: React.ReactNode }) =>
     createElement("a", { href, ...props }, children),
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+vi.mock("@/app/admin/review-actions", () => ({ saveAssistantReview: vi.fn() }));
 vi.mock("@/app/admin/conversation-actions", () => ({
   closeAdminConversation: vi.fn(),
   handBackToAssistant: vi.fn(),
@@ -48,8 +49,8 @@ describe("ConversationDetail", () => {
     expect(markup).toContain("نتیجهٔ مکالمه");
     expect(markup).toContain("بسته — بدون تأیید");
     expect(markup).toContain("این گفت‌وگو قبلاً یک بار بسته شده بود");
-    expect(markup).not.toContain("<button");
     expect(markup).not.toContain("تحویل می‌گیرم");
+    expect(markup).not.toContain("واگذاری به دستیار");
   });
 
   it("shows bot-only history without referral fields and returns to the review list", () => {
@@ -58,7 +59,15 @@ describe("ConversationDetail", () => {
     if (!conversation || !queueItem) throw new Error("Missing bot-only fixture");
 
     const markup = renderToStaticMarkup(createElement(ConversationDetail, {
-      conversation,
+      conversation: {
+        ...conversation,
+        messages: conversation.messages.map((message): MockAdminConversationMessage => message.sender === "assistant" ? {
+          ...message,
+          cards: [{ productId: "test", name: "محصول آزمون", price: null, imageUrl: null, line: { kind: "reason", text: "مطابق درخواست" } }],
+          afterCards: "متن پس از کارت",
+          review: { mark: "incorrect", correctAnswer: "اصلاح داخلی" },
+        } : message),
+      },
       queueItem,
       assistantPaused: false,
       returnHref: "/admin/bot-conversations",
@@ -66,6 +75,9 @@ describe("ConversationDetail", () => {
 
     expect(markup).toContain('href="/admin/bot-conversations"');
     expect(markup).toContain("منبع: اطلاعات موجودی — نسخه ۳");
+    expect(markup).toContain("محصول آزمون");
+    expect(markup).toContain("متن پس از کارت");
+    expect(markup).toContain("اصلاح داخلی");
     expect(markup).not.toContain("علت ارجاع");
     expect(markup).not.toContain("ارجاع ۷۵۴");
   });

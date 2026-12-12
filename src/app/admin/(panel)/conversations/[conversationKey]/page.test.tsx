@@ -6,6 +6,8 @@ const mocks = vi.hoisted(() => ({
   }),
   requireAdminPage: vi.fn(async () => ({ id: "admin-test" })),
   conversationDetail: vi.fn(),
+  assistantPaused: vi.fn(),
+  botConversations: vi.fn(),
   listQueue: vi.fn(),
   findSettings: vi.fn(),
 }));
@@ -14,6 +16,8 @@ vi.mock("next/navigation", () => ({ notFound: mocks.notFound }));
 vi.mock("@/app/admin/access", () => ({ requireAdminPage: mocks.requireAdminPage }));
 vi.mock("@/server/admin/conversations", () => ({
   conversationDetail: mocks.conversationDetail,
+  assistantPaused: mocks.assistantPaused,
+  botConversations: mocks.botConversations,
   listQueue: mocks.listQueue,
 }));
 vi.mock("@/server/db/client", () => ({
@@ -31,6 +35,8 @@ describe("AdminConversationPage", () => {
       mockAdminConversationDetails.find((item) => item.routeKey === "c-2483"),
     );
     mocks.listQueue.mockReset().mockResolvedValue(mockAdminQueue);
+    mocks.assistantPaused.mockReset().mockResolvedValue(true);
+    mocks.botConversations.mockReset();
     mocks.findSettings.mockReset().mockResolvedValue({ assistantPaused: false });
   });
 
@@ -54,8 +60,12 @@ describe("AdminConversationPage", () => {
   });
 
   it("returns bot review conversations to the review list", async () => {
+    const routeKey = "real-bot-conversation-id";
+    const conversation = { ...mockAdminConversationDetails[0], routeKey };
+    const queueItem = { ...mockAdminQueue[0], routeKey };
+    mocks.botConversations.mockResolvedValue({ details: [conversation], queueItems: [queueItem] });
     const page = await AdminConversationPage({
-      params: Promise.resolve({ conversationKey: "c-2442" }),
+      params: Promise.resolve({ conversationKey: routeKey }),
       searchParams: Promise.resolve({ returnTo: "/admin/bot-conversations" }),
     });
 
@@ -63,11 +73,13 @@ describe("AdminConversationPage", () => {
     expect(page).toMatchObject({
       props: {
         returnHref: "/admin/bot-conversations",
-        assistantPaused: false,
-        queueItem: mockAdminQueue.find((item) => item.routeKey === "c-2442"),
+        assistantPaused: true,
+        conversation,
+        queueItem,
       },
     });
     expect(mocks.conversationDetail).not.toHaveBeenCalled();
+    expect(mocks.botConversations).toHaveBeenCalledWith("admin-test", routeKey);
     expect(mocks.listQueue).not.toHaveBeenCalled();
     expect(mocks.findSettings).not.toHaveBeenCalled();
   });
