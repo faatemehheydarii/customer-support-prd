@@ -71,7 +71,7 @@ export function HomeSimulator({ items, labels }: { items: SimProduct[]; labels: 
         </fieldset>
         <div className="flex flex-col gap-3">
           <label htmlFor="sim-budget" className="text-label text-sidebar-muted-foreground">۲. بودجه کل شما</label>
-          <output htmlFor="sim-budget" className="font-display text-hero leading-none text-sidebar-foreground">{million(budget)}<span className="ms-2 font-sans text-body-lg text-sidebar-muted-foreground">تومان</span></output>
+          <output htmlFor="sim-budget" className="flex items-baseline gap-3 font-display text-hero leading-tight text-sidebar-foreground">{million(budget)}<span className="font-sans text-body-lg text-sidebar-muted-foreground">تومان</span></output>
           <input
             id="sim-budget"
             type="range"
