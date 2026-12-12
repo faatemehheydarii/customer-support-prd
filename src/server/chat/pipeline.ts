@@ -51,9 +51,12 @@ export async function receiveCustomerMessage(browserTokenId: string, id: string,
 async function botMayAnswer(conversationId: string) {
   const store = await loadStore();
   const conv = (await db.conversation.findUnique({ where: { id: conversationId } }))!;
-  if (conv.state === "S3" || conv.state === "S4") {
-    if (conv.state === "S3") await say(conversationId, { body: T.alreadyRegistered, answerType: "partial" });
-    return false;
+  // A human owns the chat: the assistant publishes nothing (TR-05).
+  if (conv.state === "S4") return false;
+  // Waiting for support (S3): the request stays open and the assistant keeps helping (DEC-371); the notice is said once.
+  if (conv.state === "S3") {
+    await waitNoticeOnce(conversationId);
+    return true;
   }
   if (conv.state === "S5" || conv.state === "S6") {
     await logEvent("EV-22", { conversationId, payload: { to: conv.hasHumanHistory ? "S3" : "S1" } });
@@ -64,6 +67,13 @@ async function botMayAnswer(conversationId: string) {
     await db.conversation.update({ where: { id: conversationId }, data: { state: "S1", waitType: null, clarifyTurns: 0 } });
   }
   return true;
+}
+
+/** «درخواست شما ثبت شده…» once per open referral, not on every message (DEC-371). */
+async function waitNoticeOnce(conversationId: string) {
+  const ref = await db.referral.findFirst({ where: { conversationId, status: "open" }, orderBy: { createdAt: "desc" }, select: { createdAt: true } });
+  const said = await db.message.count({ where: { conversationId, sender: "assistant", body: T.alreadyRegistered, createdAt: { gte: ref?.createdAt ?? new Date(0) } } });
+  if (!said) await say(conversationId, { body: T.alreadyRegistered, answerType: "partial" });
 }
 
 async function sessionInput(conversationId: string, channel: Channel, text: string) {
@@ -88,6 +98,7 @@ async function answer(conversationId: string, text: string, channel: Channel) {
   const model = getModel();
   const signal = AbortSignal.timeout(TIMEOUT_MS);
   const started = Date.now();
+  const waiting = (await db.conversation.findUnique({ where: { id: conversationId }, select: { state: true } }))?.state === "S3";
   try {
     const { shop, base } = await sessionInput(conversationId, channel, text);
     const context = base.needs.category ? `the customer is looking for ${base.needs.category}` : undefined;
@@ -98,7 +109,7 @@ async function answer(conversationId: string, text: string, channel: Channel) {
     // Publish only if nothing changed meanwhile: still bot-owned and no newer customer message (DEC-51, DEC-71).
     const fresh = await db.conversation.findUnique({ where: { id: conversationId } });
     const newer = await db.message.count({ where: { conversationId, sender: "customer", createdAt: { gt: new Date(started) } } });
-    if (!fresh || fresh.state === "S3" || fresh.state === "S4" || newer > 0 || signal.aborted) {
+    if (!fresh || fresh.state === "S4" || (fresh.state === "S3" && !waiting) || newer > 0 || signal.aborted) {
       await logEvent("EV-16", { conversationId, payload: { reason: newer > 0 ? "newer_message" : "taken_over" } });
       return;
     }
@@ -130,6 +141,8 @@ async function compose(replies: ShopReply[], question: string, conversationId: s
 
 async function publish(conversationId: string, d: ShopDecision) {
   const store = await loadStore();
+  const waiting = (await db.conversation.findUnique({ where: { id: conversationId }, select: { state: true } }))?.state === "S3";
+  if (waiting && d.handoff && !d.replies.length) d.replies.push({ body: T.alreadyRegistered, answerType: "partial" } as ShopReply);
   const last = d.replies.at(-1);
   if (last && d.confirm && !last.action) last.action = { kind: "confirm", selected: null };
   for (const r of d.replies) await say(conversationId, r);
@@ -140,11 +153,14 @@ async function publish(conversationId: string, d: ShopDecision) {
     update: { category: d.needs.category ?? null, criteria: d.needs, updatedAt: new Date() },
   });
   if (d.round?.length) await db.recommendationRound.create({ data: { conversationId, productIds: d.round, criteria: d.needs } });
+  // While waiting for support the conversation stays in S3 so the referral keeps its place in the queue.
   await db.conversation.update({
     where: { id: conversationId },
-    data: { state: d.confirm ? "S2" : "S1", waitType: d.confirm ? "confirm" : null, lastTopic: d.needs.category ?? null, lastStateChangeAt: new Date() },
+    data: waiting
+      ? { lastTopic: d.needs.category ?? null }
+      : { state: d.confirm ? "S2" : "S1", waitType: d.confirm ? "confirm" : null, lastTopic: d.needs.category ?? null, lastStateChangeAt: new Date() },
   });
-  if (d.handoff) await createReferral(conversationId, d.handoff, d.handoff === "customer_request" ? "customer" : "system", store);
+  if (d.handoff && !waiting) await createReferral(conversationId, d.handoff, d.handoff === "customer_request" ? "customer" : "system", store);
 }
 
 async function say(conversationId: string, r: Partial<ShopReply> & { body: string; answerType?: ShopReply["answerType"]; checked?: string; meta?: Record<string, unknown> }) {
