@@ -28,7 +28,7 @@ export function StartBox() {
           placeholder="مثلاً: یه ماشین ظرفشویی برای خانواده سه‌نفره، بی‌صدا، تا ۴۰ میلیون"
           className="min-h-14 flex-1 resize-none bg-transparent px-3 py-2 text-body-lg outline-none placeholder:text-muted-foreground"
         />
-        <Button type="submit" size="lg" disabled={!text.trim()} aria-label="شروع گفت‌وگو">
+        <Button type="submit" size="lg" disabled={!text.trim()} aria-label="شروع گفت‌وگو" className="disabled:bg-secondary disabled:text-foreground/60 disabled:opacity-100">
           <SendHorizontalIcon className="rotate-180" />
           <span className="max-sm:hidden">بپرس</span>
         </Button>

@@ -61,7 +61,7 @@ export function Composer({ onSend, onImage, sendDisabled }: { onSend: (text: str
           aria-invalid={tooLong}
           className="max-h-[134px] min-h-11 flex-1 resize-none bg-transparent px-3 py-2.5 text-body-lg outline-none field-sizing-content aria-invalid:text-destructive"
         />
-        <Button size="icon" onClick={submit} disabled={!canSend} aria-label={T.send}>
+        <Button size="icon" onClick={submit} disabled={!canSend} aria-label={T.send} className="disabled:bg-secondary disabled:text-foreground/50 disabled:opacity-100">
           <SendIcon className="-scale-x-100" />
         </Button>
       </div>

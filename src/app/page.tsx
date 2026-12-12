@@ -60,7 +60,7 @@ export default async function Landing() {
           <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 pb-24 pt-14 lg:grid-cols-2 lg:pt-20">
             <div className="flex flex-col gap-7">
               <span className="inline-flex w-fit items-center gap-2 rounded-full bg-card px-4 py-1.5 text-label shadow-sm"><span className="live-dot" />دستیار هوشمند خرید و پشتیبانی لوازم خانگی</span>
-              <h1 className="font-display text-[42px] leading-[1.3] md:text-[60px]">وسیله درست برای خانه‌ات،<br />بدون گشتن بین ده‌ها سایت</h1>
+              <h1 className="font-display text-[34px] leading-[1.35] sm:text-[42px] md:text-[60px]">وسیله درست برای خانه‌ات،<br className="max-sm:hidden" /> بدون گشتن بین ده‌ها سایت</h1>
               <p className="max-w-xl text-body-lg text-muted-foreground">بگو چه لازم داری، چقدر جا داری و چقدر می‌خواهی خرج کنی. خانه‌آرا از میان فروشگاه‌های همکار سه گزینه سنجیده با قیمت به‌روز پیشنهاد می‌دهد و بعد از خرید هم کنارت است.</p>
               <StartBox />
               {partners.length > 0 && (
