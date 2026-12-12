@@ -125,6 +125,9 @@ report is in plain, short Persian.
   in `src/server/db` for row locks and the partial unique index.
 - **next.config is replaced on Liara.** Only `output: "standalone"` survives the deploy. Do not
   use `cacheComponents`, `instant`, turbopack rules or other config-dependent features.
+- **Liara free plan: a build must finish in 5 minutes.** `.npmrc` has `omit=dev`, so Liara installs only
+  `dependencies`; anything `next build` needs (TypeScript, types, Tailwind) lives there. Locally install with
+  `npm ci --include=dev` (or `npm install --include=dev`), or lint and tests have no tools.
 - **No Prisma Migrate.** Its engine binary cannot be downloaded in every
   environment we use. Migrations are plain SQL files in `prisma/sql/`, applied
   by `npm run db:migrate` locally and by `src/instrumentation.ts` when the server
