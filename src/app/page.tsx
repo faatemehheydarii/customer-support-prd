@@ -3,7 +3,7 @@ import { BadgeCheckIcon, CameraIcon, ClockIcon, ListChecksIcon, MessageCircleIco
 import { Button } from "@/components/ui/button";
 import { PartnerForm } from "@/components/landing/partner-form";
 import { StartBox } from "@/components/landing/start-box";
-import { landingCategories } from "@/server/shop/public";
+import { landingCategories, partnerStoreNames } from "@/server/shop/public";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +20,7 @@ const TRUST = [
 ];
 
 export default async function Landing() {
-  const categories = await landingCategories();
+  const [categories, partners] = await Promise.all([landingCategories(), partnerStoreNames()]);
   return (
     <div className="min-h-screen bg-background">
       {/* L0 */}
@@ -30,6 +30,7 @@ export default async function Landing() {
           <nav className="flex items-center gap-5 text-label max-md:hidden">
             <a href="#buyers" className="hover:text-primary">برای خریداران</a>
             <a href="#stores" className="hover:text-primary">برای فروشگاه‌ها</a>
+            <a href="#partner-form" className="hover:text-primary">درخواست همکاری</a>
           </nav>
           <Button asChild><Link href="/app">شروع گفت‌وگو</Link></Button>
         </div>
@@ -43,6 +44,13 @@ export default async function Landing() {
             دستیار خرید و پشتیبانی که نیاز شما را می‌فهمد، از میان چند فروشگاه سه گزینه مناسب را با قیمت و دلیل پیشنهاد می‌دهد و بعد از خرید هم در استفاده کنارتان است.
           </p>
           <StartBox />
+          {partners.length > 0 && (
+            <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-caption text-muted-foreground">
+              <StoreIcon className="size-4" aria-hidden />
+              پیشنهادها فقط از فروشگاه‌های همکار ما:
+              {partners.map((n) => <span key={n} className="rounded-full bg-muted px-2 py-0.5 text-foreground">{n}</span>)}
+            </p>
+          )}
         </section>
 
         {/* L2 */}
@@ -125,7 +133,7 @@ export default async function Landing() {
               </ul>
               <Button asChild variant="outline" className="w-fit"><Link href="/demo-store">دیدن ویجت روی یک فروشگاه نمونه</Link></Button>
             </div>
-            <div className="rounded-2xl border bg-card p-5">
+            <div id="partner-form" className="scroll-mt-20 rounded-2xl border bg-card p-5">
               <h3 className="mb-4 text-title font-bold">درخواست همکاری</h3>
               <PartnerForm />
             </div>
