@@ -114,7 +114,7 @@ for i, (cat, brand, model, name, tier, style, colors, dims, price, specvals) in 
         "specs": dict(zip(keys, specvals)),
         "widthCm": dims[0], "depthCm": dims[1], "heightCm": dims[2],
         "style": style, "colors": colors, "qualityTier": tier,
-        "imageUrl": f"/products/v3/{cat}.svg",
+        "imageUrl": f"/products/v3/{cat}.svg",  # replaced by real product photos in v3-data.json (2026-12-12); re-running this script drops them
         "guides": GUIDES.get(cat, []),
         "warranty": WARRANTY[tier],
         "basePrice": price,

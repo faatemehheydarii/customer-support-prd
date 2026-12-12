@@ -28,8 +28,9 @@ export async function register() {
     }
     const { bootstrapAccounts } = await import("./server/boot/accounts");
     await bootstrapAccounts(db, log);
-    const { attachStoreUsers } = await import("./server/boot/seed-v3");
+    const { attachStoreUsers, syncProductImages } = await import("./server/boot/seed-v3");
     await attachStoreUsers(db);
+    await syncProductImages(db);
     // Mock source: hourly sync (US-09-03). One client stays open for the timer.
     const { syncAll } = await import("./server/boot/mock-sync");
     // Sync once at boot too: after a deploy prices must not look stale for an hour (UX-01).

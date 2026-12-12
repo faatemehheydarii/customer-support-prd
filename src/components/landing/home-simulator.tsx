@@ -1,0 +1,119 @@
+"use client";
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import { ArrowLeftIcon, CheckIcon, SparklesIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+/** L8 «خانه‌ات را با بودجه‌ات تجهیز کن»: a deterministic budget split over real catalog prices. No model call. */
+export type SimProduct = { slug: string; name: string; brand: string; category: string; tier: number | null; imageUrl: string | null; price: number; store: string };
+
+const SCENARIOS = [
+  { key: "first", label: "آشپزخانه خانه اول", cats: ["fridge", "stove", "microwave", "kettle"] },
+  { key: "full", label: "تجهیز کامل خانه", cats: ["fridge", "washer", "dishwasher", "stove", "vacuum", "iron"] },
+  { key: "small", label: "وسایل کوچک آشپزخانه", cats: ["airfryer", "coffee", "kettle", "microwave"] },
+];
+const fa = (n: number) => new Intl.NumberFormat("fa-IR").format(n);
+const million = (n: number) => `${fa(Math.round(n / 100_000) / 10)} میلیون`;
+
+/** Cheapest per category first; then upgrade where one more toman buys the most quality, until the budget runs out. */
+function plan(items: SimProduct[], cats: string[], budget: number) {
+  const byCat = cats.map((c) => items.filter((p) => p.category === c).sort((a, b) => a.price - b.price)).filter((l) => l.length);
+  const pick = byCat.map((l) => l[0]);
+  let total = pick.reduce((s, p) => s + p.price, 0);
+  if (total > budget) return { pick, total, short: total - budget };
+  for (;;) {
+    let best: { i: number; p: SimProduct; gain: number } | null = null;
+    byCat.forEach((list, i) => {
+      for (const p of list) {
+        const extra = p.price - pick[i].price;
+        const q = (p.tier ?? 1) - (pick[i].tier ?? 1);
+        if (extra <= 0 || q <= 0 || total + extra > budget) continue;
+        const gain = q / extra;
+        if (!best || gain > best.gain) best = { i, p, gain };
+      }
+    });
+    if (!best) break;
+    const b: { i: number; p: SimProduct } = best;
+    total += b.p.price - pick[b.i].price;
+    pick[b.i] = b.p;
+  }
+  return { pick, total, short: 0 };
+}
+
+export function HomeSimulator({ items, labels }: { items: SimProduct[]; labels: Record<string, string> }) {
+  const [scenario, setScenario] = useState(SCENARIOS[0].key);
+  const [budget, setBudget] = useState(120_000_000);
+  const cats = SCENARIOS.find((s) => s.key === scenario)!.cats;
+  const result = useMemo(() => plan(items, cats, budget), [items, cats, budget]);
+  const ask = `می‌خواهم ${cats.map((c) => labels[c]).join("، ")} بخرم با بودجه کل ${million(budget)} تومان`;
+
+  return (
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="flex flex-col gap-6">
+        <fieldset className="flex flex-col gap-3">
+          <legend className="mb-3 text-label text-sidebar-muted-foreground">۱. چه چیزی می‌خواهید تجهیز کنید؟</legend>
+          <div className="flex flex-wrap gap-2">
+            {SCENARIOS.map((s) => (
+              <button
+                key={s.key}
+                type="button"
+                aria-pressed={scenario === s.key}
+                onClick={() => setScenario(s.key)}
+                className={cn(
+                  "rounded-full border px-4 py-2 text-label transition-colors",
+                  scenario === s.key ? "border-lime bg-lime text-foreground" : "border-sidebar-muted-foreground/40 text-sidebar-foreground hover:border-sidebar-foreground",
+                )}
+              >
+                {s.label}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+        <div className="flex flex-col gap-3">
+          <label htmlFor="sim-budget" className="text-label text-sidebar-muted-foreground">۲. بودجه کل شما</label>
+          <output htmlFor="sim-budget" className="font-display text-hero leading-none text-sidebar-foreground">{million(budget)}<span className="ms-2 font-sans text-body-lg text-sidebar-muted-foreground">تومان</span></output>
+          <input
+            id="sim-budget"
+            type="range"
+            min={40_000_000}
+            max={400_000_000}
+            step={5_000_000}
+            value={budget}
+            onChange={(e) => setBudget(Number(e.target.value))}
+            className="w-full accent-[var(--lime)]"
+          />
+          <div className="flex justify-between text-caption text-sidebar-muted-foreground"><span>۴۰ میلیون</span><span>۴۰۰ میلیون</span></div>
+        </div>
+        <div className="rounded-2xl bg-ink-soft p-4 text-body text-sidebar-foreground" role="status" aria-live="polite">
+          {result.short > 0 ? (
+            <>با این بودجه حتی ارزان‌ترین گزینه‌ها هم جا نمی‌شوند؛ <b>{million(result.short)}</b> کم است.</>
+          ) : (
+            <>جمع پیشنهاد <b className="text-lime">{million(result.total)}</b> · باقی‌مانده {million(budget - result.total)}</>
+          )}
+        </div>
+        <Link href={`/app?q=${encodeURIComponent(ask)}`} className="inline-flex w-fit items-center gap-2 rounded-full bg-lime px-6 py-3 text-label font-bold text-foreground hover:bg-lime/85">
+          <SparklesIcon className="size-4" aria-hidden />ادامه با دستیار
+          <ArrowLeftIcon className="size-4" aria-hidden />
+        </Link>
+      </div>
+
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {result.pick.map((p) => (
+          <li key={p.category} className="rise-in flex flex-col gap-2 rounded-2xl bg-card p-3 text-foreground">
+            <div className="flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-white p-3">
+              {/* eslint-disable-next-line @next/next/no-img-element -- remote product photo */}
+              {p.imageUrl ? <img src={p.imageUrl} alt="" className="max-h-full max-w-full object-contain mix-blend-multiply" loading="lazy" /> : null}
+            </div>
+            <span className="text-caption text-muted-foreground">{labels[p.category]}</span>
+            <span className="line-clamp-2 min-h-10 text-label">{p.name}</span>
+            <span className="mt-auto flex items-center justify-between text-label font-bold">
+              {million(p.price)}
+              {(p.tier ?? 1) >= 3 && <span className="inline-flex items-center gap-1 rounded-full bg-lime px-2 py-0.5 text-caption font-medium"><CheckIcon className="size-3" aria-hidden />رده بالا</span>}
+            </span>
+            <span className="text-caption text-muted-foreground">ارزان‌ترین در {p.store}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

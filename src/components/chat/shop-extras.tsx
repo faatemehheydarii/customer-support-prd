@@ -10,34 +10,44 @@ type Compare = Extract<ShopBlock, { kind: "compare" }>;
 type ImageBlock = Extract<ShopBlock, { kind: "image" }>;
 type StoreBlock = Extract<ShopBlock, { kind: "store" }>;
 
-/** C17 comparison table (US-08-05): differing rows bold; sideways scroll on narrow screens. */
+/** C17 comparison (US-08-05), direction A: a dark decision panel. Rows that differ are marked so the eye goes there first. */
 export function CompareTable({ block }: { block: Compare }) {
   return (
-    <div className="flex flex-col gap-2">
-      <div className="overflow-x-auto rounded-md border bg-background">
-        <table className="w-full min-w-[420px] border-collapse text-caption">
+    <div className="flex flex-col gap-4 rounded-[28px] bg-foreground p-4 text-sidebar-foreground sm:p-5">
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[420px] border-separate border-spacing-y-1.5 text-body">
           <thead>
-            <tr className="bg-muted">
-              <th className="p-2 text-start font-medium">ویژگی</th>
+            <tr>
+              <th scope="col" className="w-[30%] pb-2 text-start align-bottom text-caption font-normal text-sidebar-muted-foreground">ویژگی</th>
               {block.columns.map((c) => (
-                <th key={c.productId} className="p-2 text-start font-semibold">{c.name}</th>
+                <th key={c.productId} scope="col" className="pb-2 text-start align-bottom font-normal">
+                  <span className="flex flex-col gap-2">
+                    <span className="flex size-16 items-center justify-center rounded-2xl bg-white p-2">
+                      {/* eslint-disable-next-line @next/next/no-img-element -- remote product photo */}
+                      {c.imageUrl ? <img src={c.imageUrl} alt="" className="max-h-full max-w-full object-contain mix-blend-multiply" /> : null}
+                    </span>
+                    <span className="line-clamp-2 text-label">{c.name}</span>
+                  </span>
+                </th>
               ))}
             </tr>
           </thead>
           <tbody>
             {block.rows.map((r) => (
-              <tr key={r.label} className={cn("border-t", r.differs && "font-semibold")}>
-                <th className="p-2 text-start font-normal text-muted-foreground">{r.label}</th>
+              <tr key={r.label}>
+                <th scope="row" className={cn("rounded-s-2xl px-3 py-2.5 text-start font-normal", r.differs ? "bg-ink-soft" : "bg-ink-soft/50 text-sidebar-muted-foreground")}>
+                  <span className="flex items-center gap-2">{r.differs && <span className="size-1.5 rounded-full bg-lime" aria-label="متفاوت" />}{r.label}</span>
+                </th>
                 {r.values.map((v, i) => (
-                  <td key={i} className={cn("p-2", v === "اطلاعات ثبت نشده" && "text-muted-foreground")}>{v}</td>
+                  <td key={i} className={cn("px-3 py-2.5", r.differs ? "bg-ink-soft font-medium" : "bg-ink-soft/50", i === r.values.length - 1 && "rounded-e-2xl", v === "اطلاعات ثبت نشده" && "text-sidebar-muted-foreground")}>{v}</td>
                 ))}
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <ul className="flex flex-col gap-1 text-body">
-        {block.fits.map((f) => <li key={f}>{f}</li>)}
+      <ul className="flex flex-col gap-2 border-t border-sidebar-active pt-3 text-body">
+        {block.fits.map((f) => <li key={f} className="flex gap-2"><span className="mt-2 size-1.5 shrink-0 rounded-full bg-lime" aria-hidden />{f}</li>)}
       </ul>
     </div>
   );
@@ -108,9 +118,9 @@ export function NeedsSummary({ needs, disabled, onRemove, onBudget, onReset, com
     if (n > 0) { onBudget(Math.round(n * 1_000_000)); setBudget(""); }
   };
   return (
-    <section aria-label="نیازهای شما" className={cn("flex flex-col gap-3", compact ? "border-b bg-card px-4 py-2" : "p-4")}>
+    <section aria-label="نیازهای شما" className={cn("flex flex-col gap-3", compact ? "border-b border-foreground/10 bg-secondary/60 px-4 py-2" : "p-5")}>
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-label font-semibold">نیازهای شما</h2>
+        <h2 className={compact ? "text-label font-bold" : "font-display text-title-lg"}>نیازهای شما</h2>
         {compact && needs.length > 0 && (
           <Button size="sm" variant="ghost" onClick={() => setOpen((x) => !x)}>{open ? "بستن" : `نمایش (${needs.length.toLocaleString("fa-IR")})`}</Button>
         )}
@@ -121,9 +131,9 @@ export function NeedsSummary({ needs, disabled, onRemove, onBudget, onReset, com
         <>
           <ul className="flex flex-wrap gap-2">
             {needs.map((n) => (
-              <li key={n.key + n.value} className="flex items-center gap-1 rounded-full border bg-background py-1 ps-3 pe-1 text-caption">
-                <span className="text-muted-foreground">{n.label}:</span> {n.value}
-                <button className="rounded-full p-1 hover:bg-muted disabled:opacity-50" disabled={disabled} aria-label={`حذف ${n.label}`} onClick={() => onRemove(n.key)}>
+              <li key={n.key + n.value} className="rise-in flex items-center gap-1 rounded-full bg-lime py-1 ps-3 pe-1 text-caption font-medium">
+                <span className="opacity-70">{n.label}:</span> {n.value}
+                <button className="rounded-full p-1 hover:bg-foreground/10 disabled:opacity-50" disabled={disabled} aria-label={`حذف ${n.label}`} onClick={() => onRemove(n.key)}>
                   <XIcon className="size-3.5" />
                 </button>
               </li>
@@ -137,7 +147,7 @@ export function NeedsSummary({ needs, disabled, onRemove, onBudget, onReset, com
               inputMode="decimal"
               placeholder="بودجه تازه (میلیون تومان)"
               aria-label="بودجه تازه به میلیون تومان"
-              className="h-9 min-w-0 flex-1 rounded-md border border-input bg-background px-3 text-caption"
+              className="h-9 min-w-0 flex-1 rounded-full border border-input bg-card px-3 text-caption"
             />
             <Button size="sm" variant="outline" disabled={disabled || !budget} onClick={submitBudget}>اعمال</Button>
           </div>

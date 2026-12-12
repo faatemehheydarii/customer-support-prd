@@ -5,11 +5,12 @@ import { cn } from "@/lib/utils";
 import type { ChatMessage } from "@/contracts/chat";
 import { ProductCard } from "./product-card";
 import { T } from "./texts";
+import { Thinking } from "./thinking";
 
 function CustomerBubble({ m, onResend }: { m: ChatMessage; onResend: (m: ChatMessage) => void }) {
   return (
     <div className="flex flex-col items-start gap-1">
-      <div className={cn("max-w-[85%] whitespace-pre-wrap rounded-xl rounded-ss-sm bg-primary px-4 py-2 text-body-lg text-primary-foreground", m.delivery === "sending" && "opacity-70")}>
+      <div className={cn("max-w-[85%] whitespace-pre-wrap rounded-3xl rounded-ss-md bg-foreground px-5 py-3 text-body-lg text-background", m.delivery === "sending" && "opacity-70")}>
         {m.imageId ? (
           // eslint-disable-next-line @next/next/no-img-element -- private, short-lived customer image
           <img
@@ -40,8 +41,8 @@ function AgentBubble({ m, block }: { m: ChatMessage; block?: React.ReactNode }) 
   return (
     <div className="flex items-end justify-end gap-2">
       <div className={cn("flex flex-col items-end gap-1", block ? "w-full md:max-w-[92%]" : "max-w-[85%]")}>
-        <div className={cn("flex w-full flex-col gap-2 whitespace-pre-wrap rounded-xl rounded-ee-sm border px-4 py-2 text-body-lg", support ? "border-secondary bg-secondary text-secondary-foreground" : "bg-card")}>
-          <span>{m.body}</span>
+        <div className={cn("flex w-full flex-col gap-3 whitespace-pre-wrap rounded-3xl rounded-ee-md px-5 py-3.5 text-body-lg", support ? "bg-lime text-foreground" : "bg-card shadow-sm", block && "bg-transparent px-0 py-0 shadow-none")}>
+          <span className={cn(block && !support && "w-fit max-w-full rounded-3xl rounded-ee-md bg-card px-5 py-3.5 shadow-sm")}>{m.body}</span>
           {m.cards && m.cards.length > 0 && (
             <div className="flex flex-col gap-2">
               {m.cards.map((c) => (
@@ -54,7 +55,7 @@ function AgentBubble({ m, block }: { m: ChatMessage; block?: React.ReactNode }) 
         </div>
         <span className="text-caption text-muted-foreground">{support ? T.supportLabel(m.supportName ?? "") : "دستیار"}</span>
       </div>
-      <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-full", support ? "bg-secondary text-secondary-foreground" : "bg-sidebar text-sidebar-foreground")} aria-hidden>
+      <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-full", support ? "bg-lime text-foreground" : "bg-foreground text-lime")} aria-hidden>
         {support ? <UserRoundIcon className="size-4" /> : <ShoppingBagIcon className="size-4" />}
       </span>
     </div>
@@ -80,7 +81,7 @@ export function MessageList({ messages, typing, onResend, top, renderAfter, rend
     // The scrollbar sits on the right like the rest of the Persian page: the scroll box is LTR,
     // its content RTL (owner feedback, Dec 4).
     <div className="min-h-0 flex-1 overflow-y-auto [direction:ltr]">
-    <div className="flex flex-col gap-3 px-4 py-4 [direction:rtl]" aria-live="polite">
+    <div className="flex flex-col gap-5 px-4 py-5 sm:px-6 [direction:rtl]" aria-live="polite">
       {top}
       {messages.map((m, i) => (
         <Fragment key={m.id}>
@@ -94,11 +95,7 @@ export function MessageList({ messages, typing, onResend, top, renderAfter, rend
           {renderAfter?.(m, i)}
         </Fragment>
       ))}
-      {typing && (
-        <div className="flex justify-end">
-          <span className="animate-pulse rounded-xl border bg-card px-4 py-2 text-caption text-muted-foreground">{T.typing}</span>
-        </div>
-      )}
+      {typing && <Thinking />}
       <div ref={end} />
     </div>
     </div>
