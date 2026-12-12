@@ -10,43 +10,41 @@ type Compare = Extract<ShopBlock, { kind: "compare" }>;
 type ImageBlock = Extract<ShopBlock, { kind: "image" }>;
 type StoreBlock = Extract<ShopBlock, { kind: "store" }>;
 
-/** C17 comparison (US-08-05), direction A: a dark decision panel. Rows that differ are marked so the eye goes there first. */
+/** C17 comparison (US-08-05), direction A: a dark decision panel. Each row is a need/spec with its label on top and one
+ * value per product below, so it fits a phone without sideways scrolling (Ava, Dec 12). Differing rows get a lime dot. */
 export function CompareTable({ block }: { block: Compare }) {
+  const n = block.columns.length;
+  const cols = n === 3 ? "grid-cols-3" : "grid-cols-2";
   return (
-    <div className="flex flex-col gap-4 rounded-[28px] bg-foreground p-4 text-sidebar-foreground sm:p-5">
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[420px] border-separate border-spacing-y-1.5 text-body">
-          <thead>
-            <tr>
-              <th scope="col" className="w-[30%] pb-2 text-start align-bottom text-caption font-normal text-sidebar-muted-foreground">ویژگی</th>
-              {block.columns.map((c) => (
-                <th key={c.productId} scope="col" className="pb-2 text-start align-bottom font-normal">
-                  <span className="flex flex-col gap-2">
-                    <span className="flex size-16 items-center justify-center rounded-2xl bg-white p-2">
-                      {/* eslint-disable-next-line @next/next/no-img-element -- remote product photo */}
-                      {c.imageUrl ? <img src={c.imageUrl} alt="" className="max-h-full max-w-full object-contain mix-blend-multiply" /> : null}
-                    </span>
-                    <span className="line-clamp-2 text-label">{c.name}</span>
-                  </span>
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {block.rows.map((r) => (
-              <tr key={r.label}>
-                <th scope="row" className={cn("rounded-s-2xl px-3 py-2.5 text-start font-normal", r.differs ? "bg-ink-soft" : "bg-ink-soft/50 text-sidebar-muted-foreground")}>
-                  <span className="flex items-center gap-2">{r.differs && <span className="size-1.5 rounded-full bg-lime" aria-label="متفاوت" />}{r.label}</span>
-                </th>
-                {r.values.map((v, i) => (
-                  <td key={i} className={cn("px-3 py-2.5", r.differs ? "bg-ink-soft font-medium" : "bg-ink-soft/50", i === r.values.length - 1 && "rounded-e-2xl", v === "اطلاعات ثبت نشده" && "text-sidebar-muted-foreground")}>{v}</td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
+    <div className="flex flex-col gap-4 rounded-[28px] bg-foreground p-4 text-sidebar-foreground sm:p-6">
+      <div className={cn("grid gap-3", cols)}>
+        {block.columns.map((c) => (
+          <div key={c.productId} className="flex min-w-0 flex-col items-center gap-2 text-center">
+            <span className="flex size-16 items-center justify-center rounded-2xl bg-white p-2">
+              {/* eslint-disable-next-line @next/next/no-img-element -- remote product photo */}
+              {c.imageUrl ? <img src={c.imageUrl} alt="" className="max-h-full max-w-full object-contain mix-blend-multiply" /> : null}
+            </span>
+            <span className="line-clamp-2 text-caption font-bold">{c.name}</span>
+          </div>
+        ))}
       </div>
-      <ul className="flex flex-col gap-2 border-t border-sidebar-active pt-3 text-body">
+      <dl className="flex flex-col gap-2">
+        {block.rows.map((r) => (
+          <div key={r.label} className={cn("flex flex-col gap-2 rounded-2xl p-3", r.differs ? "bg-ink-soft" : "bg-ink-soft/50")}>
+            <dt className={cn("flex items-center gap-2 text-caption", r.differs ? "text-sidebar-foreground" : "text-sidebar-muted-foreground")}>
+              {r.differs && <span className="size-1.5 shrink-0 rounded-full bg-lime" />}
+              {r.label}
+              {r.differs && <span className="sr-only">(متفاوت)</span>}
+            </dt>
+            <div className={cn("grid gap-3", cols)}>
+              {r.values.map((v, i) => (
+                <dd key={i} className={cn("min-w-0 text-center text-body", r.differs && "font-medium", v === "اطلاعات ثبت نشده" && "text-sidebar-muted-foreground")}>{v}</dd>
+              ))}
+            </div>
+          </div>
+        ))}
+      </dl>
+      <ul className="flex flex-col gap-2 border-t border-sidebar-active pt-4 text-body">
         {block.fits.map((f) => <li key={f} className="flex gap-2"><span className="mt-2 size-1.5 shrink-0 rounded-full bg-lime" aria-hidden />{f}</li>)}
       </ul>
     </div>

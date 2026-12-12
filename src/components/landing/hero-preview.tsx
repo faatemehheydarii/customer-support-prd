@@ -6,7 +6,7 @@ const million = (n: number) => `${new Intl.NumberFormat("fa-IR").format(Math.rou
 
 export function HeroPreview({ product, ask }: { product: P | null; ask: string }) {
   return (
-    <div className="relative mx-auto w-full max-w-md" aria-hidden>
+    <div className="relative w-full max-w-[400px] justify-self-center lg:justify-self-end" aria-hidden>
       {/* the user's own words */}
       <div className="ms-auto mb-4 w-fit max-w-[85%] rounded-3xl rounded-ee-md bg-foreground px-5 py-3 text-body-lg text-background shadow-md">
         {ask}

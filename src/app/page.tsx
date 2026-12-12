@@ -22,6 +22,8 @@ const TRUST = [
   { icon: ShieldCheckIcon, title: "عکس شما نمی‌ماند", text: "عکسی که برای دستیار می‌فرستید پس از ۲۴ ساعت پاک می‌شود." },
 ];
 const million = (n: number) => `${new Intl.NumberFormat("fa-IR").format(Math.round(n / 100_000) / 10)} میلیون`;
+// One page gutter for every section (Ava, Dec 12): same container, same side margins top to bottom.
+const WRAP = "mx-auto w-full max-w-6xl px-6 sm:px-10";
 const H2 = "font-display text-display md:text-[44px] md:leading-[1.3]";
 
 export default async function Landing() {
@@ -42,7 +44,7 @@ export default async function Landing() {
     <div className="min-h-screen bg-background">
       {/* L0 */}
       <header className="sticky top-0 z-20 border-b border-border/60 bg-background/85 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5">
+        <div className={`${WRAP} flex h-16 items-center justify-between gap-4`}>
           <Link href="/" className="font-display text-display leading-none">خانه‌آرا</Link>
           <nav className="flex items-center gap-7 text-label max-md:hidden">
             <a href="#how" className="hover:underline">چطور کار می‌کند</a>
@@ -55,9 +57,8 @@ export default async function Landing() {
 
       <main>
         {/* L1 — hero */}
-        <section className="relative overflow-hidden">
-          <span aria-hidden className="pointer-events-none absolute -bottom-12 start-[-2%] select-none whitespace-nowrap font-display text-[230px] leading-none text-sand-deep/50 max-md:hidden">خانه‌آرا</span>
-          <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 pb-24 pt-14 lg:grid-cols-2 lg:pt-20">
+        <section>
+                    <div className={`${WRAP} grid items-center gap-12 pb-20 pt-12 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-16 lg:pt-20`}>
             <div className="flex flex-col gap-7">
               <span className="inline-flex w-fit items-center gap-2 rounded-full bg-card px-4 py-1.5 text-label shadow-sm"><span className="live-dot" />دستیار هوشمند خرید و پشتیبانی لوازم خانگی</span>
               <h1 className="font-display text-[34px] leading-[1.35] sm:text-[42px] md:text-[60px]">وسیله درست برای خانه‌ات،<br className="max-sm:hidden" /> بدون گشتن بین ده‌ها سایت</h1>
@@ -75,7 +76,7 @@ export default async function Landing() {
         </section>
 
         {/* L2 — how it works: a path, not a card grid */}
-        <section id="how" className="mx-auto max-w-7xl scroll-mt-20 px-5 py-20">
+        <section id="how" className={`${WRAP} scroll-mt-20 py-20`}>
           <h2 className={`${H2} mb-12`}>سه قدم تا انتخاب مطمئن</h2>
           <ol className="relative grid gap-10 md:grid-cols-3">
             <span aria-hidden className="absolute inset-x-8 top-8 hidden h-px bg-foreground/20 md:block" />
@@ -91,7 +92,7 @@ export default async function Landing() {
 
         {/* L3 — decision view */}
         {a && b && (
-          <section className="mx-auto grid max-w-7xl items-center gap-10 px-5 py-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+          <section className={`${WRAP} grid items-center gap-10 py-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16`}>
             <div className="flex flex-col gap-5">
               <h2 className={H2}>مقایسه بر اساس خواسته‌های خودتان</h2>
               <p className="text-body-lg text-muted-foreground">به‌جای جدول طولانی مشخصات، هر محصول را کنار نیاز شما می‌گذاریم: بودجه، جا، تعداد نفرات، مصرف. علامت سبز یعنی جور است.</p>
@@ -107,7 +108,7 @@ export default async function Landing() {
         {/* L8 — home equipping simulation */}
         {sim.length > 0 && (
           <section id="plan" className="scroll-mt-16 bg-foreground py-20 text-sidebar-foreground">
-            <div className="mx-auto max-w-7xl px-5">
+            <div className={WRAP}>
               <h2 className={`${H2} mb-3`}>خانه‌ات را با بودجه‌ات بچین</h2>
               <p className="mb-10 max-w-2xl text-body-lg text-sidebar-muted-foreground">یک سناریو انتخاب کن و بودجه را جابه‌جا کن؛ از قیمت‌های واقعی فروشگاه‌های همکار، بهترین ترکیب را می‌چینیم.</p>
               <HomeSimulator items={sim} labels={labels} />
@@ -117,7 +118,7 @@ export default async function Landing() {
 
         {/* L6 — categories with real photos */}
         {categories.length > 0 && (
-          <section className="mx-auto max-w-7xl px-5 py-20">
+          <section className={`${WRAP} py-20`}>
             <h2 className={`${H2} mb-8`}>از چه وسیله‌ای شروع کنیم؟</h2>
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
               {categories.map((c) => (
@@ -136,7 +137,7 @@ export default async function Landing() {
         )}
 
         {/* L4 — trust */}
-        <section className="mx-auto max-w-7xl px-5 pb-20">
+        <section className={`${WRAP} pb-20`}>
           <ul className="grid gap-8 border-y border-foreground/15 py-10 md:grid-cols-3">
             {TRUST.map((t) => (
               <li key={t.title} className="flex gap-4">
@@ -149,7 +150,7 @@ export default async function Landing() {
 
         {/* L5 — for stores */}
         <section id="stores" className="scroll-mt-16 bg-secondary">
-          <div className="mx-auto grid max-w-7xl gap-10 px-5 py-20 lg:grid-cols-2">
+          <div className={`${WRAP} grid gap-10 py-20 lg:grid-cols-2 lg:gap-16`}>
             <div className="flex flex-col gap-5">
               <h2 className={H2}>فروشگاه دارید؟<br />دستیار را روی سایت خودتان بگذارید</h2>
               <p className="text-body-lg text-muted-foreground">با یک خط کد، دستیار فقط با محصولات و قیمت‌های فروشگاه شما روی سایت‌تان کار می‌کند؛ به سؤال‌های تکراری مشتری پاسخ می‌دهد و نیاز مشتری‌ها را برایتان جمع می‌کند. همکاری در فاز اول رایگان است.</p>
@@ -165,7 +166,7 @@ export default async function Landing() {
 
       {/* L7 */}
       <footer className="bg-foreground text-sidebar-foreground">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-8">
+        <div className={`${WRAP} flex flex-wrap items-center justify-between gap-4 py-8`}>
           <span className="font-display text-title-lg">خانه‌آرا</span>
           <nav className="flex gap-6 text-caption text-sidebar-muted-foreground">
             <Link href="/store" className="hover:text-sidebar-foreground">پنل فروشگاه</Link>

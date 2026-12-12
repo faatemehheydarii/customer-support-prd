@@ -139,29 +139,29 @@ function FitCheck({ dims }: { dims: NonNullable<ShopCard["dims"]> }) {
   const ok = sw > 0 && fitsW && fitsH;
   const fa = (n: number) => Math.round(n).toLocaleString("fa-IR");
   return (
-    <div className="flex flex-col gap-3 rounded-2xl bg-muted p-3">
-      <div className="flex flex-wrap items-end gap-3">
-        <label className="flex flex-col gap-1 text-caption">عرض جای خالی (سانت)
-          <input inputMode="numeric" value={w} onChange={(e) => setW(e.target.value)} className="h-9 w-24 rounded-full border border-input bg-card px-3 text-body" />
+    <div className="flex flex-col gap-4 rounded-2xl bg-muted p-4">
+      <div className="grid grid-cols-2 gap-3">
+        <label className="flex min-w-0 flex-col gap-1.5 text-caption">عرض جای خالی (سانت)
+          <input inputMode="numeric" value={w} onChange={(e) => setW(e.target.value)} className="h-10 w-full rounded-full border border-input bg-card px-4 text-body" />
         </label>
         {!!ph && (
-          <label className="flex flex-col gap-1 text-caption">ارتفاع (سانت)
-            <input inputMode="numeric" value={h} onChange={(e) => setH(e.target.value)} className="h-9 w-24 rounded-full border border-input bg-card px-3 text-body" />
+          <label className="flex min-w-0 flex-col gap-1.5 text-caption">ارتفاع جای خالی (سانت)
+            <input inputMode="numeric" value={h} onChange={(e) => setH(e.target.value)} className="h-10 w-full rounded-full border border-input bg-card px-4 text-body" />
           </label>
         )}
       </div>
-      <div className="flex items-end gap-4">
-        <svg width="160" height="160" viewBox="0 0 160 160" role="img" aria-label={ok ? "جا می‌شود" : "جا نمی‌شود"} className="shrink-0">
+      <div className="flex items-center gap-4 rounded-xl bg-card p-3">
+        <svg width="96" height="96" viewBox="0 0 160 160" role="img" aria-label={ok ? "جا می‌شود" : "جا نمی‌شود"} className="shrink-0">
           {sw > 0 && <rect x={(160 - sw * scale) / 2} y={160 - (sh || ph) * scale} width={sw * scale} height={(sh || ph) * scale} fill="none" stroke="var(--foreground)" strokeDasharray="4 4" rx="4" />}
           <rect x={(160 - pw * scale) / 2} y={160 - ph * scale} width={pw * scale} height={ph * scale} rx="6" fill={ok ? "var(--lime)" : "var(--danger-subtle)"} stroke={ok ? "var(--lime-deep)" : "var(--destructive)"} />
         </svg>
-        <p className={cn("text-body", ok ? "text-foreground" : "text-destructive")} role="status">
+        <p className={cn("min-w-0 flex-1 text-body", ok ? "text-foreground" : "text-destructive")} role="status">
           {sw === 0 ? "اندازه جای خالی را بنویسید." : ok
             ? `جا می‌شود؛ ${fa(sw - pw)} سانت از عرض باقی می‌ماند.`
             : !fitsW ? `جا نمی‌شود؛ ${fa(pw - sw)} سانت عرض کم است.` : `جا نمی‌شود؛ ${fa(ph - sh)} سانت ارتفاع کم است.`}
-          <span className="mt-1 block text-caption text-muted-foreground">ابعاد دستگاه: {fa(pw)}×{fa(ph)}{dims.d ? `×${fa(dims.d)}` : ""} سانت. برای تهویه چند سانت فاصله بگذارید.</span>
         </p>
       </div>
+      <span className="text-caption text-muted-foreground">ابعاد دستگاه: {fa(pw)}×{fa(ph)}{dims.d ? `×${fa(dims.d)}` : ""} سانت. برای تهویه چند سانت فاصله بگذارید.</span>
     </div>
   );
 }
@@ -175,11 +175,14 @@ const FEEDBACK = [
 
 export function ShopActions({ more, active, onMore, onFeedback }: { more: boolean; active: boolean; onMore: () => void; onFeedback: (v: (typeof FEEDBACK)[number][0]) => void }) {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-col gap-2 rounded-3xl bg-card/60 p-4">
+      <span className="text-caption text-muted-foreground">این‌ها را نمی‌خواهید؟ بگویید چه چیزی عوض شود:</span>
+      <div className="flex flex-wrap gap-2">
       {more && <Button size="sm" disabled={!active} onClick={onMore}>پیشنهادهای بیشتر</Button>}
       {FEEDBACK.map(([k, label]) => (
-        <Button key={k} size="sm" variant="outline" className="h-9 border-foreground/25" disabled={!active} onClick={() => onFeedback(k)}>{label}</Button>
+        <Button key={k} size="sm" variant="outline" className="h-9 rounded-full border-foreground/20 bg-card" disabled={!active} onClick={() => onFeedback(k)}>{label}</Button>
       ))}
+      </div>
     </div>
   );
 }

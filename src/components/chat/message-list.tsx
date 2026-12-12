@@ -10,7 +10,7 @@ import { Thinking } from "./thinking";
 function CustomerBubble({ m, onResend }: { m: ChatMessage; onResend: (m: ChatMessage) => void }) {
   return (
     <div className="flex flex-col items-start gap-1">
-      <div className={cn("max-w-[85%] whitespace-pre-wrap rounded-3xl rounded-ss-md bg-foreground px-5 py-3 text-body-lg text-background", m.delivery === "sending" && "opacity-70")}>
+      <div className={cn("max-w-[85%] whitespace-pre-wrap rounded-3xl rounded-ss-md bg-foreground px-4 py-3 text-body-lg text-background", m.delivery === "sending" && "opacity-70")}>
         {m.imageId ? (
           // eslint-disable-next-line @next/next/no-img-element -- private, short-lived customer image
           <img
@@ -36,27 +36,30 @@ function CustomerBubble({ m, onResend }: { m: ChatMessage; onResend: (m: ChatMes
   );
 }
 
+// Messenger pattern (Telegram-like): the avatar sits beside the last line of the bubble, the sender's name is inside the bubble on top.
 function AgentBubble({ m, block }: { m: ChatMessage; block?: React.ReactNode }) {
   const support = m.sender === "support";
+  const name = support ? T.supportLabel(m.supportName ?? "") : "دستیار";
+  const label = <span className={cn("block text-caption font-bold", support ? "text-foreground/70" : "text-lime-deep")}>{name}</span>;
+  const bubble = cn("whitespace-pre-wrap rounded-3xl rounded-ee-md px-4 py-3 text-body-lg", support ? "bg-lime text-foreground" : "bg-card shadow-sm");
   return (
-    <div className="flex items-end justify-end gap-2">
-      <div className={cn("flex flex-col items-end gap-1", block ? "w-full md:max-w-[92%]" : "max-w-[85%]")}>
-        <div className={cn("flex w-full flex-col gap-3 whitespace-pre-wrap rounded-3xl rounded-ee-md px-5 py-3.5 text-body-lg", support ? "bg-lime text-foreground" : "bg-card shadow-sm", block && "bg-transparent px-0 py-0 shadow-none")}>
-          <span className={cn(block && !support && "w-fit max-w-full rounded-3xl rounded-ee-md bg-card px-5 py-3.5 shadow-sm")}>{m.body}</span>
-          {m.cards && m.cards.length > 0 && (
-            <div className="flex flex-col gap-2">
-              {m.cards.map((c) => (
-                <ProductCard key={c.productId + (c.variantLabel ?? "")} card={c} />
-              ))}
+    <div className="flex items-end justify-end gap-2.5">
+      <div className={cn("flex min-w-0 flex-col gap-3", block ? "w-full md:max-w-[92%]" : "max-w-[85%]")}>
+        <div className={cn(bubble, block && "w-fit max-w-full")}>
+          {label}
+          <span className="mt-1 block">{m.body}</span>
+          {!block && m.cards && m.cards.length > 0 && (
+            <div className="mt-3 flex flex-col gap-2">
+              {m.cards.map((c) => <ProductCard key={c.productId + (c.variantLabel ?? "")} card={c} />)}
             </div>
           )}
-          {block}
-          {m.afterCards && <span>{m.afterCards}</span>}
+          {!block && m.afterCards && <span className="mt-2 block">{m.afterCards}</span>}
         </div>
-        <span className="text-caption text-muted-foreground">{support ? T.supportLabel(m.supportName ?? "") : "دستیار"}</span>
+        {block}
+        {block && m.afterCards && <span className={cn(bubble, "w-fit")}>{m.afterCards}</span>}
       </div>
       <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-full", support ? "bg-lime text-foreground" : "bg-foreground text-lime")} aria-hidden>
-        {support ? <UserRoundIcon className="size-4" /> : <ShoppingBagIcon className="size-4" />}
+        {support ? <UserRoundIcon className="size-[18px]" /> : <ShoppingBagIcon className="size-[18px]" />}
       </span>
     </div>
   );
@@ -81,7 +84,7 @@ export function MessageList({ messages, typing, onResend, top, renderAfter, rend
     // The scrollbar sits on the right like the rest of the Persian page: the scroll box is LTR,
     // its content RTL (owner feedback, Dec 4).
     <div className="min-h-0 flex-1 overflow-y-auto [direction:ltr]">
-    <div className="flex flex-col gap-5 px-4 py-5 sm:px-6 [direction:rtl]" aria-live="polite">
+    <div className="flex flex-col gap-5 px-5 pb-6 pt-5 sm:px-8 [direction:rtl]" aria-live="polite">
       {top}
       {messages.map((m, i) => (
         <Fragment key={m.id}>
