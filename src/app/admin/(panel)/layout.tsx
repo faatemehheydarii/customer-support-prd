@@ -17,6 +17,7 @@ export default async function AdminPanelLayout({ children }: { children: React.R
       nav={[
         { href: "/admin", label: "صف اقدام" },
         { href: "/admin/bot-conversations", label: "گفت‌وگوهای دستیار" },
+        { href: "/admin/partners", label: "درخواست‌های همکاری" },
       ]}
     >
       <AdminPanelControls pause={pause} />

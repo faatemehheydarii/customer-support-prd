@@ -3,10 +3,11 @@ import { currentUser } from "@/server/auth/guards";
 
 // Store panel shell (PRD-05c R0-a, DEC-316): staff do not see «کاربران و مجوزها» and «گزارش».
 const NAV: (NavItem & { managerOnly?: boolean })[] = [
-  { href: "/store", label: "بررسی موجودی" },
-  { href: "/store/products", label: "محصولات و گونه‌ها" },
-  { href: "/store/attributes", label: "ویژگی‌های کاتالوگ" },
-  { href: "/store/knowledge", label: "دانشنامه فروشگاه" },
+  // v3 menu (PRD-05c §5c.v3)
+  { href: "/store", label: "وضعیت داده" },
+  { href: "/store/offers", label: "پیشنهادهای فروش" },
+  { href: "/store/branches", label: "شعبه‌ها و سیاست‌ها" },
+  { href: "/store/widget", label: "ویجت" },
   { href: "/store/settings", label: "تنظیمات" },
   { href: "/store/users", label: "کاربران و مجوزها", managerOnly: true },
   { href: "/store/report", label: "گزارش", managerOnly: true },
