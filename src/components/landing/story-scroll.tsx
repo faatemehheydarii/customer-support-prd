@@ -4,6 +4,10 @@ import Link from "next/link";
 import { ArrowDownIcon, ArrowLeftIcon, ArrowUpIcon, CheckIcon, HeadsetIcon, PackageIcon, RulerIcon, StoreIcon, UserRoundIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { LandingStory } from "@/server/shop/public";
+import { KHANEH_SCENARIOS } from "@/demo/khaneh/data";
+import { ScenarioStage } from "@/demo/stage";
+
+const STAGE: Record<string, string> = { bundle: "bundle", choose: "fit", support: "support" };
 
 // «سه کاری که خانه‌آرا برایتان می‌کند»: a scroll story. On desktop the picture stays pinned and changes with each step (Ava, Dec 14).
 const million = (n: number) => `${new Intl.NumberFormat("fa-IR").format(Math.round(n / 100_000) / 10)} میلیون`;
@@ -71,8 +75,11 @@ export function StoryScroll({ story }: { story: LandingStory }) {
         ))}
       </div>
       <div className="hidden lg:block">
-        <div className="sticky top-24 flex min-h-[560px] items-center">
-          <div key={active} className="w-full"><Visual k={STEPS[active].key} story={story} /></div>
+        {/* Desktop: a tablet plays the scenario of the story in view (prototype 2, Ava Dec 14). */}
+        <div className="sticky top-24 flex min-h-[560px] flex-col items-center justify-center gap-3">
+          <span className="rounded-full bg-card px-3 py-1 text-caption shadow-sm">{STEPS[active].eyebrow}</span>
+          <ScenarioStage device="tablet" scenarios={KHANEH_SCENARIOS} scenarioId={STAGE[STEPS[active].key]} app="/demo/khaneh-ara" title="خانه‌آرا روی تبلت" className="h-[460px] w-full" />
+          <span className="text-caption text-muted-foreground">نمونه‌ی تعاملی · داده‌ها نمونه‌اند</span>
         </div>
       </div>
     </div>

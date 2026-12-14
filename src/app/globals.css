@@ -183,3 +183,30 @@ textarea::-webkit-scrollbar-track { margin: 8px 0; }
 .appliance-shelf { border-bottom: 2px solid color-mix(in oklab, var(--foreground) 12%, transparent); padding-bottom: 4px; }
 .appliance-hop { display: inline-flex; animation: appliance-hop 1.4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .appliance-hop { animation: none; } }
+
+/* ---------- presentation demos (Ava, Dec 14) ---------- */
+@keyframes demo-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes demo-pop { 0% { opacity: 0; transform: scale(.85); } 70% { transform: scale(1.04); } 100% { opacity: 1; transform: none; } }
+@keyframes demo-sheet { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes demo-ping { 0% { transform: scale(.6); opacity: .5; } 100% { transform: scale(2.2); opacity: 0; } }
+@keyframes demo-draw { from { stroke-dashoffset: 1200; } to { stroke-dashoffset: 0; } }
+@keyframes demo-drop { 0% { transform: translateY(-30px); opacity: 0; } 60% { transform: translateY(2px); opacity: 1; } 100% { transform: none; } }
+@keyframes demo-caret { 50% { opacity: 0; } }
+@keyframes demo-tap { 0% { box-shadow: 0 0 0 0 rgb(200 245 96 / .9), 0 0 0 0 rgb(26 23 20 / .25); } 100% { box-shadow: 0 0 0 10px rgb(200 245 96 / 0), 0 0 0 18px rgb(26 23 20 / 0); } }
+.demo-rise { animation: demo-rise .45s cubic-bezier(.2,.8,.2,1) both; }
+.demo-pop { animation: demo-pop .4s cubic-bezier(.2,.8,.2,1) both; }
+.demo-sheet { animation: demo-sheet .5s cubic-bezier(.2,.8,.2,1) both; }
+.demo-ping { transform-box: fill-box; transform-origin: center; animation: demo-ping 1.8s ease-out infinite; }
+.demo-draw { stroke-dasharray: 1200; animation: demo-draw 1.6s ease-out both; }
+.demo-drop { animation: demo-drop .6s cubic-bezier(.2,.8,.2,1) both; }
+.demo-caret { display: inline-block; width: 2px; height: 1.1em; margin-inline-start: 1px; vertical-align: -.2em; background: currentColor; animation: demo-caret 1s steps(1) infinite; }
+.demo-tap { animation: demo-tap 1.4s ease-out infinite; border-radius: 999px; }
+@media (prefers-reduced-motion: reduce) {
+  .demo-rise, .demo-pop, .demo-sheet, .demo-drop, .demo-draw { animation: none; }
+  .demo-ping, .demo-tap { animation: none; }
+}
+@keyframes voice-bar { 0%, 100% { height: 6px; } 50% { height: 26px; } }
+.voice-bar { height: 6px; animation: voice-bar .9s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .voice-bar { animation: none; height: 14px; } }
+@keyframes progress-fill { from { width: 0; } to { width: 100%; } }
+.progress-fill { animation: progress-fill linear both; }
