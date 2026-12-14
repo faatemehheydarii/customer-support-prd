@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronLeftIcon, ChevronRightIcon, ExpandIcon, LaptopIcon, ListChecksIcon, PauseIcon, PlayIcon, RadioIcon, RotateCcwIcon, ShrinkIcon, SmartphoneIcon, TabletIcon, TimerIcon, XIcon } from "lucide-react";
+import { ChevronLeftIcon, ChevronRightIcon, ExpandIcon, KeyboardIcon, LaptopIcon, ListChecksIcon, PauseIcon, PlayIcon, RadioIcon, RotateCcwIcon, ShrinkIcon, SmartphoneIcon, TabletIcon, TimerIcon, XIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { DeviceFrame } from "./device-frame";
 import { JOOYA_SCENARIOS } from "./jooya/data";
@@ -121,6 +121,7 @@ export function Presenter() {
         <span className="ms-auto flex items-center gap-2">
           <span className="hidden rounded-full border border-white/15 px-3 py-1.5 text-[12px] text-[#b3a797] md:inline">{live ? "اتصال واقعی · ممکن است کند باشد" : "حالت دمو · داده‌ی نمونه"}</span>
           <Timer />
+          <Keys />
           <button type="button" onClick={() => setWrap(true)} className="flex items-center gap-1.5 rounded-full bg-white/[0.06] px-3 py-2 text-[12px] hover:bg-white/10"><ListChecksIcon className="size-4" />جمع‌بندی</button>
           <FullButton />
         </span>
@@ -152,10 +153,10 @@ export function Presenter() {
           </div>
           <div className="flex items-center gap-3">
             <span className="flex items-center gap-1">
-              <Ctl label="مرحله‌ی قبل" onClick={p.prev}><ChevronRightIcon className="size-5" /></Ctl>
-              <button type="button" onClick={() => (p.playing ? p.pause() : p.play())} aria-label={p.playing ? "توقف" : "پخش"} className="flex size-11 items-center justify-center rounded-full bg-lime text-[#1a1714]">{p.playing ? <PauseIcon className="size-5" /> : <PlayIcon className="size-5" />}</button>
-              <Ctl label="مرحله‌ی بعد" onClick={p.next}><ChevronLeftIcon className="size-5" /></Ctl>
-              <Ctl label="از ابتدا" onClick={restartAll}><RotateCcwIcon className="size-4" /></Ctl>
+              <Ctl label="مرحله‌ی قبل (→)" onClick={p.prev}><ChevronRightIcon className="size-5" /></Ctl>
+              <button type="button" onClick={() => (p.playing ? p.pause() : p.play())} aria-label={p.playing ? "توقف" : "پخش"} title="پخش / توقف (فاصله)" className="flex size-11 items-center justify-center rounded-full bg-lime text-[#1a1714]">{p.playing ? <PauseIcon className="size-5" /> : <PlayIcon className="size-5" />}</button>
+              <Ctl label="مرحله‌ی بعد (←)" onClick={p.next}><ChevronLeftIcon className="size-5" /></Ctl>
+              <Ctl label="از ابتدا (R)" onClick={restartAll}><RotateCcwIcon className="size-4" /></Ctl>
             </span>
             <ol className="flex min-w-0 flex-1 gap-1" aria-label="مراحل">
               {p.scenario.steps.map((s, i) => (
@@ -183,6 +184,23 @@ function Seg({ value, onChange, items, big }: { value: string; onChange: (v: str
           {Icon && <Icon className="size-4" />}<span className={cn(Icon && "max-sm:hidden")}>{label}</span>
         </button>
       ))}
+    </span>
+  );
+}
+
+/** The keyboard shortcuts, visible: a button in the top bar opens the list (Ava: «nobody sees these keys»). */
+const KEYS: [string, string][] = [["فاصله", "پخش / توقف"], ["←", "مرحله‌ی بعد"], ["→", "مرحله‌ی قبل"], ["R", "اجرا از اول"], ["F", "تمام‌صفحه"], ["۱ ۲ ۳", "موبایل · تبلت · دسکتاپ"]];
+function Keys() {
+  const [open, setOpen] = useState(false);
+  return (
+    <span className="relative">
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label="کلیدهای میانبر" title="کلیدهای میانبر" className="flex size-9 items-center justify-center rounded-full bg-white/[0.06] hover:bg-white/10"><KeyboardIcon className="size-4" /></button>
+      {open && (
+        <span className="demo-rise absolute end-0 top-full z-40 mt-2 flex w-64 flex-col gap-1.5 rounded-2xl bg-[#2a2420] p-3 text-[13px] shadow-xl ring-1 ring-white/10">
+          <b className="mb-1 text-[12px] text-[#b3a797]">کلیدهای میانبر</b>
+          {KEYS.map(([k, t]) => <span key={k} className="flex items-center justify-between gap-3"><span>{t}</span><kbd dir="ltr" className="rounded-md bg-white/10 px-2 py-0.5 font-sans text-[12px]">{k}</kbd></span>)}
+        </span>
+      )}
     </span>
   );
 }
