@@ -88,7 +88,8 @@ export default async function Landing() {
         {/* Three jobs as a scroll story */}
         <section id="how" className="scroll-mt-16 border-t border-foreground/10">
           <div className={`${WRAP} pt-20`}>
-            <h2 className={`${H2} max-w-2xl`}>سه کاری که خانه‌آرا برایتان می‌کند</h2>
+            <h2 className={`${H2} max-w-2xl`}>سه نمونه از کار خانه‌آرا</h2>
+            <p className="mt-3 max-w-2xl text-body-lg text-muted-foreground">سه موقعیت رایج در خرید و نگهداری لوازم خانگی، و اینکه خانه‌آرا در هر کدام چه کاری می‌کند.</p>
           </div>
           <div className={WRAP}><StoryScroll story={story} /></div>
         </section>
