@@ -126,3 +126,32 @@ describe("safety names the right product", () => {
     expect(d.replies[0].body).toContain("ثبت برای پشتیبانی");
   });
 });
+
+describe("package and width question (Ava, Saeed, Dec 14)", () => {
+  const fridge = (slug: string, price: number, tier: number, w = 70) => product(slug, "سامسونگ", price, { category: "fridge", qualityTier: tier, widthCm: w });
+  const mixed = [...products, fridge("f1", 40_000_000, 1), fridge("f2", 60_000_000, 2), fridge("f3", 90_000_000, 3), fridge("f4", 120_000_000, 3, 90)];
+  it("two appliances in one message is a package; it asks the total budget first", () => {
+    const u = understandShop("یه یخچال و یه سرخ‌کن می‌خوام", vocab);
+    expect(u).toMatchObject({ intent: "bundle", bundle: { cats: ["fridge", "airfryer"] } });
+    const d = decideShop(input("یه یخچال و یه سرخ‌کن می‌خوام", { products: mixed }));
+    expect(d.replies[0].action?.kind).toBe("starters");
+    expect(d.needs.bundle?.cats).toEqual(["fridge", "airfryer"]);
+  });
+  it("a budget answer fills the package within the budget", () => {
+    const d = decideShop(input("تا ۸۰ میلیون", { products: mixed, needs: { bundle: { cats: ["fridge", "airfryer"] } } }));
+    const shop = d.replies[0].shop;
+    expect(shop?.kind).toBe("bundle");
+    if (shop?.kind === "bundle") expect(shop.total).toBeLessThanOrEqual(80_000_000);
+  });
+  it("«کمکم کن انتخاب کنم» starts over even with old needs", () => {
+    const d = decideShop(input("کمکم کن انتخاب کنم", { products: mixed, needs: { category: "fridge", budgetMax: 100_000_000 } }));
+    expect(d.needs).toEqual({});
+    expect(d.replies[0].action?.kind).toBe("starters");
+  });
+  it("large appliance: asks the width once when it narrows the choice", () => {
+    const d = decideShop(input("یخچال تا ۱۵۰ میلیون", { products: mixed }));
+    expect(d.replies[0].body).toContain("عرض");
+    const d2 = decideShop(input("عرض مهم نیست", { products: mixed, needs: d.needs }));
+    expect(d2.replies[0].shop?.kind).toBe("products");
+  });
+});

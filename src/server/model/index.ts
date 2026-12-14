@@ -46,7 +46,7 @@ const shopSchema = z.object({
 
 /** Rules win for explicit cues and exact values; the model fills what the rules missed (v3). */
 function mergeShop(m: z.infer<typeof shopSchema>, r: ShopUnderstanding, v: ShopVocabulary): ShopUnderstanding {
-  const strict: ShopUnderstanding["intent"][] = ["human", "order", "more", "feedback", "compare", "store_info", "support"];
+  const strict: ShopUnderstanding["intent"][] = ["human", "order", "bundle", "more", "feedback", "compare", "store_info", "support"];
   const intent = strict.includes(r.intent) ? r.intent : m.intent !== "unknown" ? m.intent : r.intent;
   const inList = <T,>(x: T | null | undefined, list: T[]) => (x != null && list.includes(x) ? x : undefined);
   const model: Needs = {

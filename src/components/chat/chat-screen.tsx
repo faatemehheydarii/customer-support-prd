@@ -10,6 +10,7 @@ import { ActionArea } from "./action-area";
 import { Composer } from "./composer";
 import { QuickTopics } from "./quick-topics";
 import { ShopActions, ShopProductCard } from "./shop-cards";
+import { BundleCard } from "./bundle-card";
 import { CompareTable, ImageReading, NeedsSummary, StoreBranches } from "./shop-extras";
 import { lastActionIndex, useConversation } from "./use-conversation";
 import { T } from "./texts";
@@ -75,6 +76,7 @@ export function ChatScreen({ widget }: { widget?: string }) {
     if (b.kind === "compare") return <div className="whitespace-normal"><CompareTable block={b} /></div>;
     if (b.kind === "image") return <ImageReading block={b} active={active} onConfirm={(keep) => c.action({ kind: "image_confirm", imageId: b.imageId, keep })} />;
     if (b.kind === "store") return <StoreBranches block={b} />;
+    if (b.kind === "bundle") return <div className="whitespace-normal"><BundleCard block={b} active={active} onOp={(op, category) => c.action({ kind: "bundle", op, category })} onOpen={(id, store) => c.track(id, store)} /></div>;
     return null;
   };
 

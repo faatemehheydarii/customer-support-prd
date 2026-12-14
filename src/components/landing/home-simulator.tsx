@@ -3,15 +3,11 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowLeftIcon, CheckIcon, SparklesIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { SCENARIOS } from "@/domain/shop/bundle";
 
 /** L8 «خانه‌ات را با بودجه‌ات تجهیز کن»: a deterministic budget split over real catalog prices. No model call. */
 export type SimProduct = { slug: string; name: string; brand: string; category: string; tier: number | null; imageUrl: string | null; price: number; store: string };
 
-const SCENARIOS = [
-  { key: "first", label: "آشپزخانه خانه اول", cats: ["fridge", "stove", "microwave", "kettle"] },
-  { key: "full", label: "تجهیز کامل خانه", cats: ["fridge", "washer", "dishwasher", "stove", "vacuum", "iron"] },
-  { key: "small", label: "وسایل کوچک آشپزخانه", cats: ["airfryer", "coffee", "kettle", "microwave"] },
-];
 const fa = (n: number) => new Intl.NumberFormat("fa-IR").format(n);
 const million = (n: number) => `${fa(Math.round(n / 100_000) / 10)} میلیون`;
 
@@ -41,9 +37,9 @@ function plan(items: SimProduct[], cats: string[], budget: number) {
 }
 
 export function HomeSimulator({ items, labels }: { items: SimProduct[]; labels: Record<string, string> }) {
-  const [scenario, setScenario] = useState(SCENARIOS[0].key);
+  const [scenario, setScenario] = useState<string>(SCENARIOS[0].key);
   const [budget, setBudget] = useState(120_000_000);
-  const cats = SCENARIOS.find((s) => s.key === scenario)!.cats;
+  const cats = useMemo<string[]>(() => [...SCENARIOS.find((s) => s.key === scenario)!.cats], [scenario]);
   const result = useMemo(() => plan(items, cats, budget), [items, cats, budget]);
   const ask = `می‌خواهم ${cats.map((c) => labels[c]).join("، ")} بخرم با بودجه کل ${million(budget)} تومان`;
 
@@ -51,7 +47,7 @@ export function HomeSimulator({ items, labels }: { items: SimProduct[]; labels: 
     <div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
       <div className="flex flex-col gap-6">
         <fieldset className="flex flex-col gap-3">
-          <legend className="mb-3 text-label text-sidebar-muted-foreground">۱. چه چیزی می‌خواهید تجهیز کنید؟</legend>
+          <legend className="mb-3 text-label text-sidebar-muted-foreground">۱. پکیج چه وسایلی داشته باشد؟</legend>
           <div className="flex flex-wrap gap-2">
             {SCENARIOS.map((s) => (
               <button
@@ -92,7 +88,7 @@ export function HomeSimulator({ items, labels }: { items: SimProduct[]; labels: 
           )}
         </div>
         <Link href={`/app?q=${encodeURIComponent(ask)}`} className="inline-flex w-fit items-center gap-2 rounded-full bg-lime px-6 py-3 text-label font-bold text-foreground hover:bg-lime/85">
-          <SparklesIcon className="size-4" aria-hidden />ادامه با دستیار
+          <SparklesIcon className="size-4" aria-hidden />این پکیج را با دستیار کامل کنید
           <ArrowLeftIcon className="size-4" aria-hidden />
         </Link>
       </div>

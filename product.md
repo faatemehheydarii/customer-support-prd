@@ -73,3 +73,4 @@ Q-07 (names), Q-08 (product name), Q-47, Q-48, Q-49, D-03 (budget).
 | Admin panel (EP-03, EP-07, US-06-02) | queue, detail, actions, bot conversations, pause control on real data | add-admin-queue, add-admin-conversation, connect-admin-real-data, add-admin-bot-review |
 | Store panel (EP-05, settings, users, report) | server functions built; SCR-20/21 pages built; SCR-22..28 pages not built (Codex) | (store data), store-inventory |
 | Deploy on Liara | live: customersupport.liara.run | (setup) |
+| Package (bundle) in chat, landing v3 story, queue take button | built (Dec 14, Ava) | claude/landing-v3 |

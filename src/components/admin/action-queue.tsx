@@ -18,6 +18,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { EmptyState } from "@/components/shared/empty-state";
+import { takeOverAdminConversation } from "@/app/admin/conversation-actions";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatusBadge } from "@/components/shared/status-badge";
 
@@ -167,6 +168,11 @@ export function ActionQueue({ items, now, loadState = "ready" }: ActionQueueProp
       </div>
 
       {view !== "closed" && (
+        <p className="mb-3 rounded-md border border-foreground/10 bg-card px-3 py-2 text-body">
+          هر درخواست «نیازمند رسیدگی» را یکی از شما تحویل می‌گیرد: «تحویل می‌گیرم» را بزنید، به مشتری جواب بدهید و در آخر مکالمه را ببندید یا به دستیار برگردانید. تا وقتی کسی تحویل نگرفته، دستیار به مشتری گفته منتظر بماند.
+        </p>
+      )}
+      {view !== "closed" && (
         <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md bg-muted/70 px-3 py-2 text-caption text-muted-foreground">
           <span className="inline-flex items-center gap-1" title="از آخرین پیام بی‌پاسخ مشتری؛ اگر پیام بی‌پاسخی نیست، از ارجاع باز فعلی.">
             <Info className="size-4" aria-hidden="true" />
@@ -267,6 +273,8 @@ export function ActionQueue({ items, now, loadState = "ready" }: ActionQueueProp
                         </span>
                         {item.assignee.name}
                       </span>
+                    ) : item.state === "S3" ? (
+                      <TakeButton conversationId={item.conversationId} routeKey={item.routeKey} />
                     ) : (
                       <span aria-label="بدون مسئول">—</span>
                     )}
@@ -278,5 +286,29 @@ export function ActionQueue({ items, now, loadState = "ready" }: ActionQueueProp
         </Table>
       )}
     </section>
+  );
+}
+
+/** Take a waiting conversation straight from the queue, then open it (Saeed, Dec 14). */
+function TakeButton({ conversationId, routeKey }: { conversationId: string; routeKey: string }) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <span className="flex flex-col items-start gap-1">
+      <Button
+        type="button"
+        size="sm"
+        disabled={pending}
+        onClick={() => start(async () => {
+          const r = await takeOverAdminConversation(conversationId);
+          if (r.ok) router.push(`/admin/conversations/${encodeURIComponent(routeKey)}`);
+          else setError(r.error);
+        })}
+      >
+        تحویل می‌گیرم
+      </Button>
+      {error && <span className="text-caption text-destructive" role="alert">{error}</span>}
+    </span>
   );
 }
