@@ -46,11 +46,11 @@
   });
   tease.innerHTML = card + row + "</div>";
   var dismissed = false;
-  try { dismissed = sessionStorage.getItem("saTeaseClosed") === "1"; } catch (e) {}
+  try { dismissed = sessionStorage.getItem("saTeaseClosed") === "1"; } catch (_) { /* storage blocked */ }
   var teaseOn = false;
   function closeTease() {
     teaseOn = false; dismissed = true;
-    try { sessionStorage.setItem("saTeaseClosed", "1"); } catch (e) {}
+    try { sessionStorage.setItem("saTeaseClosed", "1"); } catch (_) { /* storage blocked */ }
     layout();
   }
   tease.addEventListener("click", function (e) {

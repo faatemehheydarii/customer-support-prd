@@ -62,6 +62,11 @@ export async function partnerStoreNames() {
   return stores.map((s) => s.name);
 }
 
+/** Partner stores for the landing's store strip: name, city and logo if the store has one. */
+export async function partnerStores() {
+  return db.store.findMany({ where: { active: true }, select: { name: true, city: true, logoUrl: true }, orderBy: { name: "asc" } });
+}
+
 /** The demo store, its widget key and its own products with its own price (SCR-31). */
 export async function demoStore() {
   const store = await db.store.findUnique({ where: { slug: DEMO_STORE_SLUG }, select: { id: true, name: true, city: true, widgetKey: true, widgetEnabled: true } });

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ClockIcon, HeadsetIcon, PackageIcon, ScaleIcon, ShieldCheckIcon, SparklesIcon, StoreIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PartnerStrip } from "@/components/landing/partner-strip";
 import { DecisionView, type DecisionRow } from "@/components/landing/decision-demo";
 import { HeroDemo } from "@/components/landing/hero-demo";
 import { HomeSimulator } from "@/components/landing/home-simulator";
@@ -9,7 +10,7 @@ import { Reveal } from "@/components/landing/reveal";
 import { StartBox } from "@/components/landing/start-box";
 import { StoryScroll } from "@/components/landing/story-scroll";
 import { WidgetShowcase } from "@/components/landing/widget-showcase";
-import { landingCategories, landingStory, partnerStoreNames, simulatorCatalog } from "@/server/shop/public";
+import { landingCategories, landingStory, partnerStores, simulatorCatalog } from "@/server/shop/public";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +32,7 @@ const WRAP = "mx-auto w-full max-w-6xl px-6 sm:px-10";
 const H2 = "font-display text-display md:text-[44px] md:leading-[1.3]";
 
 export default async function Landing() {
-  const [categories, partners, sim, story] = await Promise.all([landingCategories(), partnerStoreNames(), simulatorCatalog(), landingStory()]);
+  const [categories, partners, sim, story] = await Promise.all([landingCategories(), partnerStores(), simulatorCatalog(), landingStory()]);
   const labels = Object.fromEntries(categories.map((c) => [c.key, c.label]));
   const fridges = sim.filter((p) => p.category === "fridge" && p.imageUrl).sort((x, y) => x.price - y.price);
   const a = fridges.find((p) => p.price < 60_000_000 && (p.tier ?? 1) >= 2) ?? fridges[0] ?? null;
@@ -73,17 +74,11 @@ export default async function Landing() {
                 ))}
               </ul>
               <StartBox />
-              {partners.length > 0 && (
-                <p className="flex flex-wrap items-center gap-2 text-caption text-muted-foreground">
-                  <StoreIcon className="size-4" aria-hidden />محصولات و قیمت‌ها از فروشگاه‌های همکار:
-                  {partners.map((n) => <span key={n} className="rounded-full border border-border bg-card px-3 py-1 text-foreground">{n}</span>)}
-                  <span>خرید را در سایت خود فروشگاه انجام می‌دهید.</span>
-                </p>
-              )}
             </div>
             <HeroDemo story={story} />
           </div>
         </section>
+        <PartnerStrip stores={partners} />
 
         {/* Three jobs as a scroll story */}
         <section id="how" className="scroll-mt-16 border-t border-foreground/10">

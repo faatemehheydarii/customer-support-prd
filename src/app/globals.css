@@ -170,3 +170,10 @@ textarea::-webkit-scrollbar-track { margin: 8px 0; }
 @keyframes launcher-pulse { 0% { box-shadow: 0 0 0 0 rgb(200 245 96 / .75); } 100% { box-shadow: 0 0 0 12px rgb(200 245 96 / 0); } }
 .launcher-pulse { animation: launcher-pulse 1.4s ease-out 2; }
 @media (prefers-reduced-motion: reduce) { .launcher-pulse { animation: none; } }
+
+/* partner stores band: rows drift sideways (Ava, Dec 14) */
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(50%); } }
+.marquee-track { animation: marquee 40s linear infinite; }
+.marquee-reverse { animation-direction: reverse; animation-duration: 46s; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .marquee-track { animation: none; flex-wrap: wrap; width: auto; justify-content: center; } }
