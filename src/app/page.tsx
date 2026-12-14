@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import { SupportSection } from "@/components/landing/support-section";
 import { PartnerStrip } from "@/components/landing/partner-strip";
 import { DecisionView, type DecisionRow } from "@/components/landing/decision-demo";
-import { HeroDemo } from "@/components/landing/hero-demo";
+import { HeroPhone } from "@/components/landing/hero-phone";
+import { McpSection } from "@/components/landing/mcp-section";
 import { HomeSimulator } from "@/components/landing/home-simulator";
 import { PartnerForm } from "@/components/landing/partner-form";
 import { Reveal } from "@/components/landing/reveal";
@@ -59,6 +60,7 @@ export default async function Landing() {
             <a href="#plan" className="hover:underline">پکیج با بودجه</a>
             <a href="#support" className="hover:underline">پشتیبانی</a>
             <a href="#stores" className="hover:underline">برای فروشگاه‌ها</a>
+            <Link href="/jooya" className="hover:underline">جویا</Link>
           </nav>
           <Button asChild><Link href="/app">از دستیار بپرسید</Link></Button>
         </div>
@@ -67,7 +69,7 @@ export default async function Landing() {
       <main>
         {/* Hero: one promise, three jobs, three ways in */}
         <section>
-          <div className={`${WRAP} grid grid-cols-1 items-center gap-12 pb-20 pt-12 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-14 lg:pt-16`}>
+          <div className={`${WRAP} grid grid-cols-1 items-center gap-12 pb-20 pt-12 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-14 lg:pt-16`}>
             <div className="flex flex-col gap-6">
               <span className="inline-flex w-fit items-center gap-2 rounded-full bg-card px-4 py-1.5 text-label shadow-sm"><span className="live-dot" />دستیار خرید و پشتیبانی لوازم خانگی</span>
               <h1 className="font-display text-[34px] leading-[1.35] sm:text-[42px] md:text-[56px]">از انتخاب تا بعد از خرید،<br className="max-sm:hidden" /> یک دستیار برای لوازم خانگی</h1>
@@ -80,7 +82,7 @@ export default async function Landing() {
               </ul>
               <StartBox />
             </div>
-            <HeroDemo story={story} />
+            <HeroPhone />
           </div>
         </section>
         <PartnerStrip stores={partners} />
@@ -93,6 +95,8 @@ export default async function Landing() {
           </div>
           <div className={WRAP}><StoryScroll story={story} /></div>
         </section>
+
+        <McpSection />
 
         {/* One choice, explained: the result first, then the table */}
         {a && b && (
