@@ -1,30 +1,37 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowDownIcon, ArrowLeftIcon, ArrowUpIcon, CheckIcon, HeadsetIcon, PackageIcon, RulerIcon, SparklesIcon, StoreIcon, UserRoundIcon } from "lucide-react";
+import { ArrowDownIcon, ArrowLeftIcon, ArrowUpIcon, CheckIcon, HeadsetIcon, PackageIcon, RulerIcon, StoreIcon, UserRoundIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { LandingStory } from "@/server/shop/public";
 
 // «سه کاری که خانه‌آرا برایتان می‌کند»: a scroll story. On desktop the picture stays pinned and changes with each step (Ava, Dec 14).
 const million = (n: number) => `${new Intl.NumberFormat("fa-IR").format(Math.round(n / 100_000) / 10)} میلیون`;
 
+// Feature stories (Ava, Dec 14, after mori.ir): each feature told as one person's situation. These are example scenarios, not reviews.
 const STEPS = [
   {
-    key: "choose", icon: SparklesIcon, eyebrow: "انتخاب و مقایسه", title: "سه گزینه که با نیازتان جور است",
-    text: "دستیار بودجه، اندازه جا و اولویت‌تان را می‌پرسد و هر بار حداکثر سه محصول با دلیل انتخاب نشان می‌دهد.",
-    bullets: ["نپسندیدید؟ «سه پیشنهاد دیگر»، «ارزان‌تر» یا «برند دیگر» را بزنید.", "با «جا می‌شود؟» ابعاد وسیله را با جای خودتان می‌سنجید.", "قیمت هر فروشگاه را با زمان به‌روزرسانی‌اش می‌بینید."],
-    cta: { label: "یک وسیله انتخاب کنید", q: "یه یخچال برای ۴ نفر تا ۶۰ میلیون می‌خوام" },
-  },
-  {
-    key: "bundle", icon: PackageIcon, eyebrow: "پکیج با بودجه", title: "چند وسیله، یک بودجه",
-    text: "برای جهیزیه یا آشپزخانه خانه اول، بگویید چه وسایلی لازم دارید و کل بودجه‌تان چقدر است. خانه‌آرا از فروشگاه‌های مختلف ترکیبی می‌چیند که در بودجه‌تان جا شود.",
-    bullets: ["هر وسیله را جدا ارزان‌تر یا بهتر کنید، یا از پکیج بردارید.", "جمع پکیج و باقی‌مانده بودجه همیشه جلوی چشمتان است.", "هر وسیله را از سایت همان فروشگاه می‌خرید."],
+    key: "bundle", icon: PackageIcon, eyebrow: "نمونه ۱ · پکیج با بودجه", title: "سارا جهیزیه می‌خرد",
+    before: "سارا برای خانه اولش جهیزیه می‌خرد. کل بودجه‌اش ۱۵۰ میلیون است و نمی‌داند پول را چطور بین وسایل تقسیم کند.",
+    ask: "یخچال، اجاق گاز، مایکروویو و کتری می‌خوام؛ کلاً تا ۱۵۰ میلیون",
+    after: "خانه‌آرا از چند فروشگاه پکیجی می‌چیند که در بودجه‌اش جا می‌شود. سارا یخچال را یک پله بهتر می‌کند و هم‌زمان می‌بیند چقدر از بودجه مانده.",
+    bullets: ["چند وسیله با یک بودجه، از فروشگاه‌های مختلف", "هر وسیله را ارزان‌تر یا بهتر کنید، یا از پکیج بردارید", "هر وسیله را از سایت همان فروشگاه می‌خرید"],
     cta: { label: "پکیج خودتان را بچینید", q: "یخچال، اجاق گاز، مایکروویو و کتری برای خانه اول تا ۱۵۰ میلیون" },
   },
   {
-    key: "support", icon: HeadsetIcon, eyebrow: "پشتیبانی", title: "بعد از خرید هم جواب می‌گیرید",
-    text: "درباره وسیله‌ای که دارید بپرسید: راهنمای استفاده، مشکل‌های رایج، گارانتی و شرایط فروشگاه. جواب از راهنمای همان دستگاه می‌آید، نه از حدس.",
-    bullets: ["اگر دستیار جواب مطمئن نداشت، همین را می‌گوید.", "گفت‌وگو با همه سابقه‌اش به کارشناس پشتیبانی می‌رسد.", "لازم نیست مشکل را از اول توضیح بدهید."],
+    key: "choose", icon: RulerIcon, eyebrow: "نمونه ۲ · انتخاب و جا می‌شود؟", title: "رضا یخچالش را عوض می‌کند",
+    before: "رضا می‌خواهد یخچال قدیمی را عوض کند، ولی جای یخچال در آشپزخانه فقط ۷۰ سانت عرض دارد.",
+    ask: "یه یخچال تا ۶۰ میلیون می‌خوام، جاش ۷۰ سانته",
+    after: "فقط یخچال‌هایی می‌آیند که در جا و بودجه‌اش جا می‌شوند، هر بار حداکثر سه تا با دلیل انتخاب. رضا دو تا را کنار هم مقایسه می‌کند و با «جا می‌شود؟» فاصله باقی‌مانده را می‌بیند.",
+    bullets: ["دستیار بودجه و اندازه جا را می‌پرسد", "نپسندید؟ «سه پیشنهاد دیگر»، «ارزان‌تر» یا «برند دیگر»", "قیمت هر فروشگاه با زمان به‌روزرسانی‌اش"],
+    cta: { label: "وسیله خودتان را پیدا کنید", q: "یه یخچال تا ۶۰ میلیون می‌خوام، جاش ۷۰ سانته" },
+  },
+  {
+    key: "support", icon: HeadsetIcon, eyebrow: "نمونه ۳ · پشتیبانی", title: "لباسشویی مریم آب را تخلیه نمی‌کند",
+    before: "لباسشویی مریم بعد از شست‌وشو آب را تخلیه نمی‌کند. نمی‌داند خودش می‌تواند درستش کند یا باید تعمیرکار بیاورد.",
+    ask: "لباسشویی‌ام آب را تخلیه نمی‌کند، مشکل چیه؟",
+    after: "جواب از راهنمای همان دستگاه می‌آید، نه از حدس. اگر حل نشد، با یک دکمه گفت‌وگو با همه سابقه‌اش به کارشناس پشتیبانی می‌رسد و لازم نیست از اول توضیح بدهد.",
+    bullets: ["راهنمای استفاده و مشکل‌های رایج", "گارانتی و شرایط هر فروشگاه", "اگر دستیار مطمئن نباشد، همین را می‌گوید"],
     cta: { label: "سؤالتان را بپرسید", q: "" },
   },
 ] as const;
@@ -48,8 +55,10 @@ export function StoryScroll({ story }: { story: LandingStory }) {
             <span className={cn("inline-flex w-fit items-center gap-2 rounded-full px-3.5 py-1.5 text-label transition-colors", active === i ? "bg-lime" : "bg-card")}>
               <s.icon className="size-4" aria-hidden />{s.eyebrow}
             </span>
-            <h3 className="font-display text-display md:text-[38px] md:leading-[1.35]">{s.title}</h3>
-            <p className="text-body-lg text-muted-foreground">{s.text}</p>
+            <h3 className="font-display text-display md:text-[36px] md:leading-[1.35]">{s.title}</h3>
+            <p className="text-body-lg text-muted-foreground">{s.before}</p>
+            <p className="w-fit max-w-[90%] rounded-3xl rounded-es-md bg-foreground px-4 py-2.5 text-body text-background">{s.ask}</p>
+            <p className="text-body-lg">{s.after}</p>
             <ul className="flex flex-col gap-2.5">
               {s.bullets.map((b) => <li key={b} className="flex gap-2.5 text-body"><CheckIcon className="mt-1 size-4 shrink-0 text-lime-deep" aria-hidden />{b}</li>)}
             </ul>
@@ -82,7 +91,7 @@ function Visual({ k, story }: { k: (typeof STEPS)[number]["key"]; story: Landing
           <span className="flex min-w-0 flex-1 flex-col gap-1.5">
             <span className="truncate text-label font-bold">{p.name}</span>
             <span className="flex flex-wrap gap-1 text-caption">
-              {["یخچال", "تا ۶۰ میلیون"].map((f) => <span key={f} className="inline-flex items-center gap-1 rounded-full bg-lime/70 px-2 py-0.5"><CheckIcon className="size-3" aria-hidden />{f}</span>)}
+              {["تا ۶۰ میلیون", "عرض تا ۷۰"].map((f) => <span key={f} className="inline-flex items-center gap-1 rounded-full bg-lime/70 px-2 py-0.5"><CheckIcon className="size-3" aria-hidden />{f}</span>)}
             </span>
             <span className="flex items-center gap-1 text-caption text-muted-foreground"><StoreIcon className="size-3.5 shrink-0" aria-hidden />{p.store} · ارزان‌ترین از {new Intl.NumberFormat("fa-IR").format(p.stores)} فروشگاه</span>
             <span className="font-display text-title sm:hidden">{p.price ? million(p.price) : ""}</span>
