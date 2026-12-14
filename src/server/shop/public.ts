@@ -22,7 +22,7 @@ export async function simulatorCatalog() {
   return shop.products
     .map((p) => {
       const best = bestOffer(p, now);
-      return best?.price ? { slug: p.slug, name: p.name, brand: p.brand, category: p.category, tier: p.qualityTier, imageUrl: p.imageUrl, price: best.price, store: best.storeName } : null;
+      return best?.price ? { slug: p.slug, name: p.name, brand: p.brand, category: p.category, tier: p.qualityTier, imageUrl: p.imageUrl, price: best.price, store: best.storeName, widthCm: p.widthCm ?? null, energy: p.specs["رده انرژی"] ?? null } : null;
     })
     .filter((x): x is NonNullable<typeof x> => !!x);
 }
@@ -60,6 +60,11 @@ export type LandingStory = Awaited<ReturnType<typeof landingStory>>;
 export async function partnerStoreNames() {
   const stores = await db.store.findMany({ where: { active: true }, select: { name: true }, orderBy: { name: "asc" } });
   return stores.map((s) => s.name);
+}
+
+/** Partner stores for the landing's store strip: name, city and logo if the store has one. */
+export async function partnerStores() {
+  return db.store.findMany({ where: { active: true }, select: { name: true, city: true, logoUrl: true }, orderBy: { name: "asc" } });
 }
 
 /** The demo store, its widget key and its own products with its own price (SCR-31). */

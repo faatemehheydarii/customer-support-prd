@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ClockIcon, HeadsetIcon, PackageIcon, ScaleIcon, ShieldCheckIcon, SparklesIcon, StoreIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { SupportSection } from "@/components/landing/support-section";
+import { PartnerStrip } from "@/components/landing/partner-strip";
 import { DecisionView, type DecisionRow } from "@/components/landing/decision-demo";
 import { HeroDemo } from "@/components/landing/hero-demo";
 import { HomeSimulator } from "@/components/landing/home-simulator";
@@ -9,7 +11,7 @@ import { Reveal } from "@/components/landing/reveal";
 import { StartBox } from "@/components/landing/start-box";
 import { StoryScroll } from "@/components/landing/story-scroll";
 import { WidgetShowcase } from "@/components/landing/widget-showcase";
-import { landingCategories, landingStory, partnerStoreNames, simulatorCatalog } from "@/server/shop/public";
+import { landingCategories, landingStory, partnerStores, simulatorCatalog } from "@/server/shop/public";
 
 export const dynamic = "force-dynamic";
 
@@ -21,9 +23,9 @@ const JOBS = [
   { icon: HeadsetIcon, text: "جواب سؤال‌ها و مشکل‌ها، حتی بعد از خرید" },
 ];
 const TRUST = [
-  { icon: ClockIcon, text: "قیمت هر فروشگاه با زمان به‌روزرسانی‌اش" },
-  { icon: ScaleIcon, text: "ترتیب پیشنهادها فقط بر اساس نیاز شما" },
-  { icon: ShieldCheckIcon, text: "عکسی که می‌فرستید پس از ۲۴ ساعت پاک می‌شود" },
+  { icon: ClockIcon, title: "قیمت با زمانش", text: "کنار هر قیمت نوشته شده آخرین بار کی به‌روز شده. اگر قدیمی باشد، همین را می‌گوییم." },
+  { icon: ScaleIcon, title: "پیشنهاد، نه تبلیغ", text: "ترتیب گزینه‌ها فقط بر اساس خواسته‌های شماست، نه اینکه از کدام فروشگاه باشد." },
+  { icon: ShieldCheckIcon, title: "عکس شما نمی‌ماند", text: "عکسی که از جای خالی یا وسیله‌تان می‌فرستید، بعد از ۲۴ ساعت پاک می‌شود." },
 ];
 const million = (n: number) => `${new Intl.NumberFormat("fa-IR").format(Math.round(n / 100_000) / 10)} میلیون`;
 // One page gutter for every section (Ava, Dec 12): same container, same side margins top to bottom.
@@ -31,17 +33,21 @@ const WRAP = "mx-auto w-full max-w-6xl px-6 sm:px-10";
 const H2 = "font-display text-display md:text-[44px] md:leading-[1.3]";
 
 export default async function Landing() {
-  const [categories, partners, sim, story] = await Promise.all([landingCategories(), partnerStoreNames(), simulatorCatalog(), landingStory()]);
+  const [categories, partners, sim, story] = await Promise.all([landingCategories(), partnerStores(), simulatorCatalog(), landingStory()]);
   const labels = Object.fromEntries(categories.map((c) => [c.key, c.label]));
   const fridges = sim.filter((p) => p.category === "fridge" && p.imageUrl).sort((x, y) => x.price - y.price);
   const a = fridges.find((p) => p.price < 60_000_000 && (p.tier ?? 1) >= 2) ?? fridges[0] ?? null;
   const b = fridges.find((p) => p.slug !== a?.slug) ?? null;
+  // Every cell comes from catalog data (review, Dec 14: no hand-written A+/«حجم کافی»).
+  const E = ["A+++", "A++", "A+", "A", "B", "C"];
+  const eRank = (v: string | null) => (v ? E.indexOf(v) : -1);
   const rows: DecisionRow[] = a && b ? [
     { need: "بودجه تا ۶۰ میلیون", cells: [a, b].map((p) => ({ value: million(p.price), fit: p.price <= 60_000_000 ? "yes" : "no" })) },
-    { need: "برای خانواده ۴ نفره", cells: [{ value: "حجم کافی", fit: "yes" }, { value: "کمی کوچک", fit: "near" }] },
-    { need: "جا: عرض تا ۷۰ سانت", cells: [{ value: "جا می‌شود", fit: "yes" }, { value: "جا می‌شود", fit: "yes" }] },
-    { need: "کم‌مصرف", cells: [{ value: "A+", fit: "yes" }, { value: "A", fit: "near" }] },
+    ...(a.widthCm && b.widthCm ? [{ need: "جا: عرض تا ۷۰ سانت", cells: [a, b].map((p) => ({ value: `عرض ${p.widthCm} سانت`, fit: (p.widthCm! <= 70 ? "yes" : "no") as "yes" | "no" })) }] : []),
+    ...(a.energy && b.energy ? [{ need: "مصرف برق کم", cells: [a, b].map((p) => ({ value: `رده ${p.energy}`, fit: (eRank(p.energy) >= 0 && eRank(p.energy) <= 2 ? "yes" : "near") as "yes" | "near" })) }] : []),
   ] : [];
+  const aAll = rows.length > 0 && rows.every((r) => r.cells[0].fit === "yes");
+  const bMiss = rows.filter((r) => r.cells[1].fit !== "yes").map((r) => r.need.replace(/^جا: /, ""));
 
   return (
     <div className="min-h-screen bg-background">
@@ -51,7 +57,7 @@ export default async function Landing() {
           <nav className="hidden items-center gap-7 text-label md:flex">
             <a href="#how" className="hover:underline">چطور کار می‌کند</a>
             <a href="#plan" className="hover:underline">پکیج با بودجه</a>
-            <a href="#how" className="hover:underline">پشتیبانی</a>
+            <a href="#support" className="hover:underline">پشتیبانی</a>
             <a href="#stores" className="hover:underline">برای فروشگاه‌ها</a>
           </nav>
           <Button asChild><Link href="/app">از دستیار بپرسید</Link></Button>
@@ -73,17 +79,11 @@ export default async function Landing() {
                 ))}
               </ul>
               <StartBox />
-              {partners.length > 0 && (
-                <p className="flex flex-wrap items-center gap-2 text-caption text-muted-foreground">
-                  <StoreIcon className="size-4" aria-hidden />محصولات و قیمت‌ها از فروشگاه‌های همکار:
-                  {partners.map((n) => <span key={n} className="rounded-full border border-border bg-card px-3 py-1 text-foreground">{n}</span>)}
-                  <span>خرید را در سایت خود فروشگاه انجام می‌دهید.</span>
-                </p>
-              )}
             </div>
             <HeroDemo story={story} />
           </div>
         </section>
+        <PartnerStrip stores={partners} />
 
         {/* Three jobs as a scroll story */}
         <section id="how" className="scroll-mt-16 border-t border-foreground/10">
@@ -98,12 +98,12 @@ export default async function Landing() {
         {a && b && (
           <section className={`${WRAP} grid grid-cols-1 items-center gap-10 py-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16`}>
             <Reveal className="flex flex-col gap-5">
-              <h2 className={H2}>هر گزینه کنار خواسته‌های خودتان</h2>
-              <p className="text-body-lg text-muted-foreground" style={{ ["--d" as string]: 1 }}>به‌جای جدول طولانی مشخصات، اول می‌بینید کدام گزینه با همه خواسته‌هایتان جور است و چرا. بعد جزئیات: بودجه، جا، تعداد نفرات، مصرف برق.</p>
-              <Button asChild size="lg" className="w-fit" style={{ ["--d" as string]: 2 }}><Link href={`/app?q=${encodeURIComponent("یه یخچال برای ۴ نفر تا ۶۰ میلیون، عرض جام ۷۰ سانته")}`}>نیاز خودتان را بگویید</Link></Button>
+              <h2 className={H2}>هر گزینه کنار چیزی که خواستید</h2>
+              <p className="text-body-lg text-muted-foreground" style={{ ["--d" as string]: 1 }}>اول نتیجه را می‌بینید: کدام گزینه با خواسته‌هایتان جور است و چرا. بعد هر خواسته را کنار مشخصات واقعی هر محصول: بودجه، اندازه‌ی جا، مصرف برق.</p>
+              <Button asChild size="lg" className="w-fit" style={{ ["--d" as string]: 2 }}><Link href={`/app?q=${encodeURIComponent("یه یخچال تا ۶۰ میلیون می‌خوام، جاش ۷۰ سانته")}`}>نیاز خودتان را بگویید</Link></Button>
             </Reveal>
             <Reveal className="flex flex-col gap-3">
-              <p className="rounded-3xl bg-lime px-5 py-4 text-body-lg font-medium">{a.name} با هر چهار خواسته شما جور است. گزینه دوم برای ۴ نفر کمی کوچک است.</p>
+              <p className="rounded-3xl bg-lime px-5 py-4 text-body-lg font-medium">{aAll ? `${a.name} با همه‌ی خواسته‌های شما جور است.` : `${a.name} به خواسته‌های شما نزدیک‌تر است.`}{bMiss.length > 0 ? ` گزینه‌ی دوم در «${bMiss.join("» و «")}» کم می‌آورد.` : ""}</p>
               <div style={{ ["--d" as string]: 1 }}><DecisionView products={[a, b]} rows={rows} verdict="" /></div>
             </Reveal>
           </section>
@@ -122,10 +122,19 @@ export default async function Landing() {
           </section>
         )}
 
-        {/* Trust: one quiet line */}
-        <section className={`${WRAP} py-10`}>
-          <ul className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-body text-muted-foreground">
-            {TRUST.map((t) => <li key={t.text} className="flex items-center gap-2"><t.icon className="size-4 text-foreground" aria-hidden />{t.text}</li>)}
+        {/* After the purchase: support as its own pillar (review, Dec 14) */}
+        <SupportSection storeAnswer={story.widget ? { q: story.widget.question, a: story.widget.answer, store: story.widget.store } : null} />
+
+        {/* Transparency and privacy: small, below the features (review, Dec 14) */}
+        <section aria-labelledby="trust-h" className={`${WRAP} py-16`}>
+          <h2 id="trust-h" className="mb-6 text-title-lg font-bold">شفافیت و حریم خصوصی</h2>
+          <ul className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            {TRUST.map((t) => (
+              <li key={t.title} className="flex gap-3 rounded-3xl bg-card p-5">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-secondary"><t.icon className="size-4" aria-hidden /></span>
+                <span className="flex flex-col gap-1"><b className="text-label">{t.title}</b><span className="text-body text-muted-foreground">{t.text}</span></span>
+              </li>
+            ))}
           </ul>
         </section>
 

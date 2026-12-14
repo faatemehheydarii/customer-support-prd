@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { MapPinIcon, XIcon } from "lucide-react";
+import { ChevronDownIcon, MapPinIcon, RotateCcwIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
@@ -120,7 +120,10 @@ export function NeedsSummary({ needs, disabled, onRemove, onBudget, onReset, com
       <div className="flex items-center justify-between gap-2">
         <h2 className={compact ? "text-label font-bold" : "font-display text-title-lg"}>نیازهای شما</h2>
         {compact && needs.length > 0 && (
-          <Button size="sm" variant="ghost" onClick={() => setOpen((x) => !x)}>{open ? "بستن" : `نمایش (${needs.length.toLocaleString("fa-IR")})`}</Button>
+          <Button size="sm" variant="ghost" aria-expanded={open} onClick={() => setOpen((x) => !x)}>
+            {open ? "بستن" : `${needs.length.toLocaleString("fa-IR")} مورد`}
+            <ChevronDownIcon className={cn("transition-transform", open && "rotate-180")} aria-hidden />
+          </Button>
         )}
       </div>
       {needs.length === 0 ? (
@@ -143,13 +146,13 @@ export function NeedsSummary({ needs, disabled, onRemove, onBudget, onReset, com
               onChange={(e) => setBudget(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && submitBudget()}
               inputMode="decimal"
-              placeholder="بودجه تازه (میلیون تومان)"
-              aria-label="بودجه تازه به میلیون تومان"
-              className="h-9 min-w-0 flex-1 rounded-full border border-input bg-card px-3 text-caption"
+              placeholder="بودجه جدید (میلیون تومان)"
+              aria-label="بودجه جدید به میلیون تومان"
+              className="h-9 min-w-0 flex-1 rounded-full border border-input bg-card px-4 py-0 text-caption leading-9"
             />
             <Button size="sm" variant="outline" disabled={disabled || !budget} onClick={submitBudget}>اعمال</Button>
           </div>
-          <Button size="sm" variant="ghost" className="w-fit" disabled={disabled} onClick={onReset}>شروع دوباره</Button>
+          <Button size="sm" variant="outline" className="w-fit" disabled={disabled} onClick={onReset}><RotateCcwIcon aria-hidden />شروع دوباره</Button>
         </>
       )}
     </section>

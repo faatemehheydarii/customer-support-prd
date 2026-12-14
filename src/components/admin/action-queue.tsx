@@ -96,13 +96,13 @@ export function ActionQueue({ items, now, loadState = "ready" }: ActionQueueProp
       <PageHeader
         title="صف اقدام"
         actions={
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex w-full flex-wrap items-center justify-between gap-3 sm:w-auto sm:justify-start">
             <span className="text-caption text-muted-foreground" aria-live="polite">
               آخرین به‌روزرسانی: همین حالا
             </span>
             <Button type="button" variant="outline" onClick={refreshQueue} disabled={isRefreshing}>
               <RefreshCw className={isRefreshing ? "animate-spin" : ""} aria-hidden="true" />
-              تازه‌سازی
+              به‌روزرسانی
             </Button>
           </div>
         }
@@ -117,7 +117,7 @@ export function ActionQueue({ items, now, loadState = "ready" }: ActionQueueProp
               if (nextView) setView(nextView.value);
             }}
           >
-            <TabsList aria-label="فیلتر وضعیت" className="min-w-max">
+            <TabsList aria-label="فیلتر وضعیت" className="w-full min-w-max justify-between sm:w-auto sm:justify-start">
               {QUEUE_VIEWS.map((option) => (
                 <TabsTrigger key={option.value} value={option.value}>
                   {option.label}
@@ -253,7 +253,7 @@ export function ActionQueue({ items, now, loadState = "ready" }: ActionQueueProp
                           {item.latestCustomerMessage}
                         </Link>
                       </div>
-                      <span className="text-caption text-muted-foreground">{item.conversationId}</span>
+                      <span className="text-caption text-muted-foreground" title={item.conversationId} dir="ltr">#{item.conversationId.slice(-6)}</span>
                     </div>
                   </TableCell>
                   <TableCell>

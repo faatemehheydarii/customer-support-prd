@@ -23,8 +23,8 @@ export function ChatHeader({ storeName, state, onHuman, widget = false }: { stor
       )}
       <div className="flex min-w-0 flex-1 flex-col">
         {widget ? <span className="truncate text-label font-semibold">{storeName}</span> : <Link href="/" className="truncate text-label font-semibold hover:font-extrabold">{storeName}</Link>}
-        <span className="flex items-center gap-2 overflow-hidden whitespace-nowrap text-caption text-sidebar-muted-foreground">
-          {T.headerLabel}
+        <span className="flex min-w-0 items-center gap-2 text-caption text-sidebar-muted-foreground">
+          <span className="truncate">{T.headerLabel}</span>
           <Badge className="bg-sidebar-active text-sidebar-foreground max-sm:hidden">{T.demoLabel}</Badge>
         </span>
       </div>
@@ -32,6 +32,7 @@ export function ChatHeader({ storeName, state, onHuman, widget = false }: { stor
         <Button
           size="sm"
           variant="ghost"
+          aria-label={T.humanButton}
           onClick={onHuman}
           disabled={disabled}
           className={cn(
@@ -40,7 +41,9 @@ export function ChatHeader({ storeName, state, onHuman, widget = false }: { stor
           )}
         >
           <HeadsetIcon />
-          {T.humanButton}
+          {/* Short label on narrow screens and in the widget so the subtitle is not covered (Ava, Figma Dec 14). */}
+          <span className="max-[480px]:hidden">{T.humanButton}</span>
+          <span className="hidden max-[480px]:inline">پشتیبان</span>
         </Button>
       )}
       {/* In the widget the panel closes from its own header, so the floating button never covers «ارسال» (UX-13). */}

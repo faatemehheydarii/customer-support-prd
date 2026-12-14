@@ -120,7 +120,7 @@ export function BotConversations({ items, now, loadState = "ready" }: BotConvers
             </span>
             <Button type="button" variant="outline" onClick={refreshList} disabled={isRefreshing}>
               <RefreshCw className={isRefreshing ? "animate-spin" : ""} aria-hidden="true" />
-              تازه‌سازی
+              به‌روزرسانی
             </Button>
           </div>
         }
@@ -135,7 +135,7 @@ export function BotConversations({ items, now, loadState = "ready" }: BotConvers
               if (status) updateFilters({ status });
             }}
           >
-            <TabsList aria-label="فیلتر وضعیت" className="min-w-max">
+            <TabsList aria-label="فیلتر وضعیت" className="w-full min-w-max justify-between sm:w-auto sm:justify-start">
               {STATUS_OPTIONS.map((option) => (
                 <TabsTrigger key={option.value} value={option.value}>
                   {option.label}
@@ -252,7 +252,7 @@ export function BotConversations({ items, now, loadState = "ready" }: BotConvers
                       >
                         {item.latestMessage.body}
                       </Link>
-                      <span className="text-caption text-muted-foreground">{item.queueItem.conversationId}</span>
+                      <span className="text-caption text-muted-foreground" title={item.queueItem.conversationId} dir="ltr">#{item.queueItem.conversationId.slice(-6)}</span>
                     </TableCell>
                     <TableCell className="whitespace-nowrap">
                       {faMinutesAgo(item.latestMessageAt, new Date(now))}
