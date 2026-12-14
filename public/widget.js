@@ -22,9 +22,54 @@
   frame.src = origin + "/widget?key=" + encodeURIComponent(key);
   var desk = "position:fixed;bottom:24px;left:24px;right:auto;top:auto;z-index:2147483001;width:400px;height:660px;max-width:calc(100vw - 48px);max-height:calc(100vh - 48px);border:0;border-radius:28px;overflow:hidden;box-shadow:0 24px 60px rgba(26,23,20,.28);background:#f3ede3;";
   var full = "position:fixed;inset:0;z-index:2147483001;width:100vw;height:100dvh;border:0;border-radius:0;background:#f3ede3;";
+  // Teaser (Ava, Dec 14, after muchat): a small bubble beside the launcher a few seconds after the page opens.
+  // One plain line plus ready questions; the store sets the context with data-teaser="product" and data-product="name".
+  var product = s.getAttribute("data-product") || "";
+  var onProduct = s.getAttribute("data-teaser") === "product" && product;
+  var chips = onProduct
+    ? [["جا می‌شه؟", "«" + product + "» توی جای من جا می‌شه؟"], ["گارانتی", "گارانتی «" + product + "» چطوره؟"], ["ارسال", "ارسال به شهر من دارید؟ چقدر طول می‌کشه؟"]]
+    : [["یه وسیله برام پیدا کن", "کمکم کن انتخاب کنم"], ["پکیج با بودجه", "می‌خوام یه پکیج لوازم خانگی با بودجه‌ام بچینم"], ["سؤال دارم", ""]];
+  var font = "Estedad,Vazirmatn,Tahoma,sans-serif";
+  var style = document.createElement("style");
+  style.textContent = "@keyframes saPulse{0%{box-shadow:0 0 0 0 rgba(200,245,96,.75)}100%{box-shadow:0 0 0 14px rgba(200,245,96,0)}}@keyframes saIn{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.sa-anim{animation:none!important}}";
+  var tease = document.createElement("div");
+  tease.setAttribute("role", "dialog");
+  tease.setAttribute("aria-label", "پیشنهاد دستیار فروشگاه");
+  tease.className = "sa-anim";
+  tease.style.cssText = "position:fixed;bottom:84px;left:24px;z-index:2147483001;width:288px;max-width:calc(100vw - 48px);direction:rtl;font:400 14px/1.8 " + font + ";color:#1a1714;display:none;animation:saIn .35s ease-out both";
+  var card = '<div style="position:relative;background:#fff;border-radius:20px 20px 20px 6px;padding:14px 16px 14px 40px;box-shadow:0 12px 32px rgba(26,23,20,.18);font-weight:600;font-size:15px">' +
+    (onProduct ? "سؤالی درباره‌ی این محصول دارید؟" : "چطور می‌تونم کمکتون کنم؟") +
+    '<button type="button" data-x aria-label="بستن" style="position:absolute;top:10px;left:10px;width:24px;height:24px;border:0;border-radius:999px;background:#f3ede3;color:#1a1714;cursor:pointer;font:600 14px/24px ' + font + '">×</button></div>';
+  var row = '<div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;margin-top:8px">';
+  chips.forEach(function (c, i) {
+    row += '<button type="button" data-i="' + i + '" style="border:1px solid rgba(26,23,20,.12);background:#fff;color:#1a1714;border-radius:999px;padding:6px 12px;cursor:pointer;font:500 13px ' + font + ';box-shadow:0 4px 12px rgba(26,23,20,.08)">' + c[0] + "</button>";
+  });
+  tease.innerHTML = card + row + "</div>";
+  var dismissed = false;
+  try { dismissed = sessionStorage.getItem("saTeaseClosed") === "1"; } catch (e) {}
+  var teaseOn = false;
+  function closeTease() {
+    teaseOn = false; dismissed = true;
+    try { sessionStorage.setItem("saTeaseClosed", "1"); } catch (e) {}
+    layout();
+  }
+  tease.addEventListener("click", function (e) {
+    var t = e.target.closest ? e.target.closest("button") : null;
+    if (!t) return;
+    if (t.hasAttribute("data-x")) { closeTease(); return; }
+    var c = chips[Number(t.getAttribute("data-i"))];
+    closeTease();
+    window.storeAssistant.open(c[1]);
+  });
+  setTimeout(function () {
+    if (dismissed || open) return;
+    teaseOn = true; layout();
+    btn.firstChild.style.animation = "saPulse 1.4s ease-out 2";
+  }, 3000);
   function layout() {
     frame.style.cssText = (phone() ? full : desk) + "display:" + (open ? "block" : "none");
     btn.style.display = open ? "none" : "inline-flex";
+    tease.style.display = teaseOn && !open ? "block" : "none";
     veil.style.display = !open && phone() ? "block" : "none";
   }
   function show(v) { open = v; layout(); if (!open) btn.focus(); }
@@ -32,7 +77,7 @@
   window.addEventListener("message", function (e) {
     if (e.origin === origin && e.data && e.data.type === "storeAssistant:close") show(false);
   });
-  btn.onclick = function () { show(true); };
+  btn.onclick = function () { if (teaseOn) closeTease(); show(true); };
   // A store page can open the widget with a first question (PRD-05e §5e.1: «درباره همین محصول بپرسید»).
   window.storeAssistant = {
     open: function (q) {
@@ -43,5 +88,7 @@
   document.body.appendChild(veil);
   document.body.appendChild(frame);
   document.body.appendChild(btn);
+  document.head.appendChild(style);
+  document.body.appendChild(tease);
   layout();
 })();

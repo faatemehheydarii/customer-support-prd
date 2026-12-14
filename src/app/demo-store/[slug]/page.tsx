@@ -15,7 +15,7 @@ export default async function DemoProduct({ params }: { params: Promise<{ slug: 
   const { store, product: p } = found;
   const specs = Object.entries(p.specs ?? {});
   return (
-    <DemoStoreShell name={store.name} city={store.city} widgetKey={store.widgetKey}>
+    <DemoStoreShell name={store.name} city={store.city} widgetKey={store.widgetKey} product={p.name}>
       <nav className="mb-6 text-caption text-muted-foreground">
         <Link href="/demo-store" className="hover:text-foreground">محصولات</Link> / {p.category}
       </nav>

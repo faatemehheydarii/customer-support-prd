@@ -165,3 +165,8 @@ textarea::-webkit-scrollbar-track { margin: 8px 0; }
 @media (prefers-reduced-motion: reduce) { .reveal > * { opacity: 1; transform: none; transition: none; } .typing-dot, .bar-fill { animation: none; } }
 .stagger > * { animation: rise-in .45s ease-out both; animation-delay: calc(var(--d, 0) * 140ms); }
 @media (prefers-reduced-motion: reduce) { .stagger > * { animation: none; } }
+
+/* widget teaser: the launcher icon pulses twice (Ava, Dec 14) */
+@keyframes launcher-pulse { 0% { box-shadow: 0 0 0 0 rgb(200 245 96 / .75); } 100% { box-shadow: 0 0 0 12px rgb(200 245 96 / 0); } }
+.launcher-pulse { animation: launcher-pulse 1.4s ease-out 2; }
+@media (prefers-reduced-motion: reduce) { .launcher-pulse { animation: none; } }
