@@ -52,7 +52,7 @@ export function DecisionView({ products, rows, verdict }: { products: { name: st
           ))}
         </tbody>
       </table>
-      <p className="mt-4 border-t border-sidebar-active pt-4 text-body-lg">{verdict}</p>
+      {verdict && <p className="mt-4 border-t border-sidebar-active pt-4 text-body-lg">{verdict}</p>}
     </div>
   );
 }

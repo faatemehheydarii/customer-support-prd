@@ -15,7 +15,7 @@ type SeedStore = {
 type SeedProduct = {
   slug: string; name: string; brand: string; model: string; category: string; specs: Record<string, string>;
   widthCm: number; depthCm: number; heightCm: number; style: string; colors: string[]; qualityTier: number;
-  imageUrl: string; guides: { title: string; body: string }[]; warranty: string;
+  imageUrl: string | null; guides: { title: string; body: string }[]; warranty: string;
 };
 type SeedOffer = {
   store: string; product: string; price: number; availability: "in_stock" | "out_of_stock"; url: string;
@@ -113,6 +113,8 @@ export async function attachStoreUsers(db: PrismaClient) {
 /** Product photos follow the seed file (2026-12-12: remote product photos). Runs every boot; changes nothing when equal. */
 export async function syncProductImages(db: PrismaClient) {
   for (const p of v3Data.products) {
+    // A wrong photo is removed by setting it to null in the seed file (Saeed, Dec 14: KGN-39 showed a tea maker).
     if (p.imageUrl) await db.catalogProduct.updateMany({ where: { slug: p.slug, NOT: { imageUrl: p.imageUrl } }, data: { imageUrl: p.imageUrl } });
+    else await db.catalogProduct.updateMany({ where: { slug: p.slug, NOT: { imageUrl: null } }, data: { imageUrl: null } });
   }
 }

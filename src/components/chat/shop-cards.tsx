@@ -68,7 +68,7 @@ export function ShopProductCard({ card, selected, onSelect, onOpen }: CardProps)
     <article className={cn("rise-in flex flex-col overflow-hidden rounded-3xl bg-card text-body shadow-sm ring-1 ring-foreground/5 transition-shadow", selected && "ring-2 ring-foreground")}>
       <div className="relative flex aspect-[4/3] items-center justify-center bg-white p-5">
         {/* eslint-disable-next-line @next/next/no-img-element -- remote product photo */}
-        {card.imageUrl ? <img src={card.imageUrl} alt="" className="max-h-full max-w-full object-contain mix-blend-multiply" loading="lazy" /> : null}
+        {card.imageUrl ? <img src={card.imageUrl} alt="" className="max-h-full max-w-full object-contain mix-blend-multiply" loading="lazy" /> : <span className="text-caption text-muted-foreground">عکس این محصول ثبت نشده</span>}
         {card.seenBefore && <span className="absolute start-3 top-3 rounded-full bg-muted px-2.5 py-0.5 text-caption text-muted-foreground">قبلاً دیده‌اید</span>}
         <label className="absolute end-3 top-3 flex cursor-pointer items-center gap-1.5 rounded-full bg-card/90 px-2.5 py-1 text-caption shadow-sm">
           <Checkbox checked={selected} onCheckedChange={(v) => onSelect(v === true)} aria-label={`مقایسه ${card.name}`} />

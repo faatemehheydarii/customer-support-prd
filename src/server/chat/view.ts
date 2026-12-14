@@ -9,6 +9,10 @@ import { T } from "@/components/chat/texts";
 /** Needs summary labels (PRD-05a §5a.v3 RN). Keys match the needs-edit action. */
 function needLabels(n: Needs): ChatView["needs"] {
   const out: ChatView["needs"] = [];
+  if (n.bundle) {
+    out.push({ key: "bundle", label: "پکیج", value: n.bundle.cats.map(categoryLabel).join("، ") });
+    if (n.bundle.budget) out.push({ key: "bundle", label: "بودجه کل", value: faPrice(n.bundle.budget) });
+  }
   if (n.category) out.push({ key: "category", label: "وسیله", value: categoryLabel(n.category) });
   if (n.budgetMax) out.push({ key: "budgetMax", label: "حداکثر بودجه", value: faPrice(n.budgetMax) });
   if (n.budgetMin) out.push({ key: "budgetMin", label: "حداقل بودجه", value: faPrice(n.budgetMin) });

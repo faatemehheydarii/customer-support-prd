@@ -54,6 +54,9 @@ export type ShopStore = {
   branches: { name: string; city: string; address: string; hours: string; mapUrl: string }[];
 };
 
+/** A package: several categories, one total budget; picks are the customer's own swaps (category → product slug). */
+export type Bundle = { cats: string[]; budget?: number; budgetSkipped?: boolean; picks?: Record<string, string> };
+
 /** DS-24: only what the customer said or confirmed (DEC-323). */
 export type Needs = {
   category?: string;
@@ -71,9 +74,13 @@ export type Needs = {
   qualityFirst?: boolean;
   /** The customer said the budget does not matter (no second budget question). */
   budgetSkipped?: boolean;
+  /** The customer said the width of the space does not matter. */
+  widthSkipped?: boolean;
+  /** An active package (several appliances, one budget). */
+  bundle?: Bundle;
 };
 
-export type ShopIntent = "shop" | "more" | "feedback" | "compare" | "support" | "store_info" | "order" | "human" | "knowledge" | "unknown";
+export type ShopIntent = "shop" | "more" | "feedback" | "compare" | "support" | "store_info" | "order" | "human" | "knowledge" | "bundle" | "unknown";
 
 export type ShopUnderstanding = {
   intent: ShopIntent;
@@ -89,6 +96,10 @@ export type ShopUnderstanding = {
   branch?: boolean;
   /** Safety words (smell of burning, sparks, gas, leak). */
   safety?: boolean;
+  /** Several appliances in one message, or a package word (جهیزیه، پکیج، تجهیز…). */
+  bundle?: { cats: string[] };
+  /** «کمکم کن انتخاب کنم»: start the choice from the beginning. */
+  restart?: boolean;
 };
 
 export type ShopVocabulary = {

@@ -1,7 +1,8 @@
 import "server-only";
 import { db } from "@/server/db/client";
 import { getModel } from "@/server/model";
-import { decideShop, compare, type ShopDecision, type ShopInput, type ShopReply } from "@/domain/shop/decide";
+import { removeFromBundle, swapInBundle } from "@/domain/shop/bundle";
+import { decideShop, compare, bundleReply, type ShopDecision, type ShopInput, type ShopReply } from "@/domain/shop/decide";
 import { verifyComposed } from "@/domain/assistant/verify";
 import type { Needs } from "@/domain/shop/types";
 import type { ShopAction } from "@/contracts/chat";
@@ -202,6 +203,13 @@ export async function runShopAction(browserTokenId: string, a: ShopAction, chann
       const picked = a.productIds.map((id) => base.products.find((p) => p.id === id)).filter((p) => !!p);
       if (picked.length < 2) return conv.id;
       d = compare({ ...base, u: { intent: "compare", needs: {} } }, picked, events);
+      break;
+    }
+    case "bundle": {
+      const b = base.needs.bundle;
+      if (!b) return conv.id;
+      const next = a.op === "remove" ? removeFromBundle(b, a.category) : swapInBundle(base.products, b, a.category, a.op, base.now);
+      d = bundleReply({ ...base, u: { intent: "bundle", needs: {} } }, next, events);
       break;
     }
     case "needs": {

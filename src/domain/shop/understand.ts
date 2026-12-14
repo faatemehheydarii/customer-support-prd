@@ -1,4 +1,5 @@
 // Deterministic understanding for the v3 assistant (fake model, and the rules that win for exact values).
+import { SCENARIOS } from "./bundle";
 import type { Feedback, Needs, ShopUnderstanding, ShopVocabulary } from "./types";
 
 export const fa = (s: string) =>
@@ -65,12 +66,28 @@ export function detectFeedback(t: string): Feedback | undefined {
   return undefined;
 }
 
+const PACKAGE_WORDS = /جهیزیه|جهازیه|پکیج|بسته کامل|کل خونه|کل خانه|همه وسایل|تجهیز|خونه اول|خانه اول|سرویس کامل/;
+
+/** A package: two or more appliance types, a package word, or a simulator scenario name. */
+function packageCats(t: string, v: ShopVocabulary): string[] | undefined {
+  const known = new Set(v.categories.map((c) => c.key));
+  const named = [...new Set(CATEGORY_WORDS.filter(([re]) => re.test(t)).map(([, k]) => k))].filter((k) => known.has(k));
+  if (named.length >= 2) return named;
+  const scenario = SCENARIOS.find((s) => t.includes(fa(s.label)));
+  if (scenario) return scenario.cats.filter((k) => known.has(k));
+  if (!PACKAGE_WORDS.test(t)) return undefined;
+  if (named.length === 1 && !/جهیزیه|جهازیه|پکیج|کل خونه|کل خانه/.test(t)) return undefined; // «تجهیز یخچال» is one appliance
+  const key = /آشپزخ/.test(t) ? (/کوچک|وسایل برقی کوچک/.test(t) ? "small" : "first") : "full";
+  return SCENARIOS.find((s) => s.key === key)!.cats.filter((k) => known.has(k));
+}
+
 export function understandShop(raw: string, v: ShopVocabulary): ShopUnderstanding {
   const t = fa(raw);
   const needs: Needs = {};
   const category = CATEGORY_WORDS.find(([re]) => re.test(t))?.[1];
   if (category && v.categories.some((c) => c.key === category)) needs.category = category;
-  if (/فرقی نمی ?کن|مهم نیست|هر قیمتی/.test(t)) needs.budgetSkipped = true;
+  if (/(عرض|جا|اندازه) مهم نیست/.test(t)) needs.widthSkipped = true;
+  else if (/فرقی نمی ?کن|مهم نیست|هر قیمتی/.test(t)) needs.budgetSkipped = true;
   Object.assign(needs, Object.fromEntries(Object.entries(budget(t)).filter(([, x]) => x !== undefined)));
 
   const brandOut = v.brands.filter((b) => new RegExp(`(نه|بدون|غیر از|به جز|بجز|نمی ?خوام)\\s+(برند\\s+)?${fa(b)}|${fa(b)}\\s+(نه|نباشه|نمی ?خوام)`).test(t));
@@ -109,6 +126,9 @@ export function understandShop(raw: string, v: ShopVocabulary): ShopUnderstandin
 
   if (/پشتیبان|اپراتور|انسان|آدم واقعی|کارشناس/.test(t) && !/پشتیبانی (محصول|گارانتی)/.test(t)) return { intent: "human", ...base };
   if (/پیگیری|رهگیری|وضعیت سفارش|سفارشم|سفارش من|کد سفارش/.test(t)) return { intent: "order", ...base };
+  if (/^کمکم کن انتخاب کنم$/.test(t)) return { intent: "shop", ...base, needs: {}, restart: true };
+  const cats = packageCats(t, v);
+  if (cats?.length && !safety && !/چطور|خراب|مشکل|گارانتی|مقایسه/.test(t)) return { intent: "bundle", ...base, needs: { ...needs, category: undefined }, bundle: { cats } };
   if (/پیشنهاد(های)? (بیشتر|دیگه|دیگر)|گزینه (های )?(دیگه|دیگر|بیشتر)|چیز دیگه ?ای|بیشتر نشون|موارد دیگه/.test(t)) return { intent: "more", ...base };
   const fb = detectFeedback(t);
   if (fb && !needs.category) return { intent: "feedback", feedback: fb, ...base };

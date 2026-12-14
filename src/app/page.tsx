@@ -1,25 +1,29 @@
 import Link from "next/link";
-import { ArrowLeftIcon, CameraIcon, ClockIcon, MessageCircleIcon, ScaleIcon, ShieldCheckIcon, StoreIcon, WrenchIcon } from "lucide-react";
+import { ClockIcon, HeadsetIcon, PackageIcon, ScaleIcon, ShieldCheckIcon, SparklesIcon, StoreIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DecisionView, type DecisionRow } from "@/components/landing/decision-demo";
-import { HeroPreview } from "@/components/landing/hero-preview";
+import { HeroDemo } from "@/components/landing/hero-demo";
 import { HomeSimulator } from "@/components/landing/home-simulator";
 import { PartnerForm } from "@/components/landing/partner-form";
+import { Reveal } from "@/components/landing/reveal";
 import { StartBox } from "@/components/landing/start-box";
-import { landingCategories, partnerStoreNames, simulatorCatalog } from "@/server/shop/public";
+import { StoryScroll } from "@/components/landing/story-scroll";
+import { WidgetShowcase } from "@/components/landing/widget-showcase";
+import { landingCategories, landingStory, partnerStoreNames, simulatorCatalog } from "@/server/shop/public";
 
 export const dynamic = "force-dynamic";
 
-// SCR-30 landing, direction A (2026-12-12). Sections L0–L8; copy is (پیشنهاد). Product photos are remote (Ava, route 2).
-const STEPS = [
-  { n: "۱", icon: MessageCircleIcon, title: "نیازتان را بگویید", text: "با زبان خودتان؛ یا از وسیله و آشپزخانه‌تان عکس بفرستید." },
-  { n: "۲", icon: ScaleIcon, title: "سه گزینه سنجیده بگیرید", text: "با دلیل انتخاب، قیمت چند فروشگاه و زمان به‌روزرسانی هر قیمت." },
-  { n: "۳", icon: StoreIcon, title: "مقایسه کنید و بخرید", text: "بر اساس خواسته‌های خودتان، از فروشگاهی که می‌خواهید." },
+// SCR-30 landing v3 (Ava, 2026-12-14): one promise, three jobs (choose · package · support), a scroll story, a live-looking widget.
+// Copy follows REV-01 §6; tone: conversational and professional, «شما» everywhere.
+const JOBS = [
+  { icon: SparklesIcon, text: "وسیله‌ای که با نیاز، بودجه و جای خانه‌تان جور است" },
+  { icon: PackageIcon, text: "پکیج چند وسیله با یک بودجه، از چند فروشگاه" },
+  { icon: HeadsetIcon, text: "جواب سؤال‌ها و مشکل‌ها، حتی بعد از خرید" },
 ];
 const TRUST = [
-  { icon: ClockIcon, title: "قیمت با تاریخ", text: "کنار هر قیمت نوشته‌ایم کی به‌روز شده؛ قیمت قدیمی را قدیمی می‌گوییم." },
-  { icon: ScaleIcon, title: "پیشنهاد، نه تبلیغ", text: "رتبه‌بندی فقط بر اساس نیاز شماست. پیشنهاد اسپانسری برچسب دارد." },
-  { icon: ShieldCheckIcon, title: "عکس شما نمی‌ماند", text: "عکسی که برای دستیار می‌فرستید پس از ۲۴ ساعت پاک می‌شود." },
+  { icon: ClockIcon, text: "قیمت هر فروشگاه با زمان به‌روزرسانی‌اش" },
+  { icon: ScaleIcon, text: "ترتیب پیشنهادها فقط بر اساس نیاز شما" },
+  { icon: ShieldCheckIcon, text: "عکسی که می‌فرستید پس از ۲۴ ساعت پاک می‌شود" },
 ];
 const million = (n: number) => `${new Intl.NumberFormat("fa-IR").format(Math.round(n / 100_000) / 10)} میلیون`;
 // One page gutter for every section (Ava, Dec 12): same container, same side margins top to bottom.
@@ -27,9 +31,9 @@ const WRAP = "mx-auto w-full max-w-6xl px-6 sm:px-10";
 const H2 = "font-display text-display md:text-[44px] md:leading-[1.3]";
 
 export default async function Landing() {
-  const [categories, partners, sim] = await Promise.all([landingCategories(), partnerStoreNames(), simulatorCatalog()]);
+  const [categories, partners, sim, story] = await Promise.all([landingCategories(), partnerStoreNames(), simulatorCatalog(), landingStory()]);
   const labels = Object.fromEntries(categories.map((c) => [c.key, c.label]));
-  const fridges = sim.filter((p) => p.category === "fridge").sort((x, y) => x.price - y.price);
+  const fridges = sim.filter((p) => p.category === "fridge" && p.imageUrl).sort((x, y) => x.price - y.price);
   const a = fridges.find((p) => p.price < 60_000_000 && (p.tier ?? 1) >= 2) ?? fridges[0] ?? null;
   const b = fridges.find((p) => p.slug !== a?.slug) ?? null;
   const rows: DecisionRow[] = a && b ? [
@@ -38,125 +42,114 @@ export default async function Landing() {
     { need: "جا: عرض تا ۷۰ سانت", cells: [{ value: "جا می‌شود", fit: "yes" }, { value: "جا می‌شود", fit: "yes" }] },
     { need: "کم‌مصرف", cells: [{ value: "A+", fit: "yes" }, { value: "A", fit: "near" }] },
   ] : [];
-  const catImages = Object.fromEntries(categories.map((c) => [c.key, sim.find((p) => p.category === c.key && p.imageUrl)?.imageUrl ?? null]));
 
   return (
     <div className="min-h-screen bg-background">
-      {/* L0 */}
       <header className="sticky top-0 z-20 border-b border-border/60 bg-background/85 backdrop-blur">
         <div className={`${WRAP} flex h-16 items-center justify-between gap-4`}>
           <Link href="/" className="font-display text-display leading-none">خانه‌آرا</Link>
-          <nav className="flex items-center gap-7 text-label max-md:hidden">
+          <nav className="hidden items-center gap-7 text-label md:flex">
             <a href="#how" className="hover:underline">چطور کار می‌کند</a>
-            <a href="#plan" className="hover:underline">تجهیز با بودجه</a>
+            <a href="#plan" className="hover:underline">پکیج با بودجه</a>
+            <a href="#how" className="hover:underline">پشتیبانی</a>
             <a href="#stores" className="hover:underline">برای فروشگاه‌ها</a>
           </nav>
-          <Button asChild><Link href="/app">شروع گفت‌وگو</Link></Button>
+          <Button asChild><Link href="/app">از دستیار بپرسید</Link></Button>
         </div>
       </header>
 
       <main>
-        {/* L1 — hero */}
+        {/* Hero: one promise, three jobs, three ways in */}
         <section>
-                    <div className={`${WRAP} grid items-center gap-12 pb-20 pt-12 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-16 lg:pt-20`}>
-            <div className="flex flex-col gap-7">
-              <span className="inline-flex w-fit items-center gap-2 rounded-full bg-card px-4 py-1.5 text-label shadow-sm"><span className="live-dot" />دستیار هوشمند خرید و پشتیبانی لوازم خانگی</span>
-              <h1 className="font-display text-[34px] leading-[1.35] sm:text-[42px] md:text-[60px]">وسیله درست برای خانه‌ات،<br className="max-sm:hidden" /> بدون گشتن بین ده‌ها سایت</h1>
-              <p className="max-w-xl text-body-lg text-muted-foreground">بگو چه لازم داری، چقدر جا داری و چقدر می‌خواهی خرج کنی. خانه‌آرا از میان فروشگاه‌های همکار سه گزینه سنجیده با قیمت به‌روز پیشنهاد می‌دهد و بعد از خرید هم کنارت است.</p>
+          <div className={`${WRAP} grid grid-cols-1 items-center gap-12 pb-20 pt-12 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-14 lg:pt-16`}>
+            <div className="flex flex-col gap-6">
+              <span className="inline-flex w-fit items-center gap-2 rounded-full bg-card px-4 py-1.5 text-label shadow-sm"><span className="live-dot" />دستیار خرید و پشتیبانی لوازم خانگی</span>
+              <h1 className="font-display text-[34px] leading-[1.35] sm:text-[42px] md:text-[56px]">از انتخاب تا بعد از خرید،<br className="max-sm:hidden" /> یک دستیار برای لوازم خانگی</h1>
+              <ul className="flex flex-col gap-2.5">
+                {JOBS.map((j) => (
+                  <li key={j.text} className="flex items-center gap-3 text-body-lg">
+                    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-lime"><j.icon className="size-4" aria-hidden /></span>{j.text}
+                  </li>
+                ))}
+              </ul>
               <StartBox />
               {partners.length > 0 && (
-                <div className="flex flex-wrap items-center gap-2 text-caption text-muted-foreground">
-                  <StoreIcon className="size-4" aria-hidden />فقط از فروشگاه‌های همکار:
+                <p className="flex flex-wrap items-center gap-2 text-caption text-muted-foreground">
+                  <StoreIcon className="size-4" aria-hidden />محصولات و قیمت‌ها از فروشگاه‌های همکار:
                   {partners.map((n) => <span key={n} className="rounded-full border border-border bg-card px-3 py-1 text-foreground">{n}</span>)}
-                </div>
+                  <span>خرید را در سایت خود فروشگاه انجام می‌دهید.</span>
+                </p>
               )}
             </div>
-            <HeroPreview product={a} ask="یه یخچال برای خانواده ۴ نفره تا ۶۰ میلیون، عرض جام ۷۰ سانته" />
+            <HeroDemo story={story} />
           </div>
         </section>
 
-        {/* L2 — how it works: a path, not a card grid */}
-        <section id="how" className={`${WRAP} scroll-mt-20 py-20`}>
-          <h2 className={`${H2} mb-12`}>سه قدم تا انتخاب مطمئن</h2>
-          <ol className="relative grid gap-10 md:grid-cols-3">
-            <span aria-hidden className="absolute inset-x-8 top-8 hidden h-px bg-foreground/20 md:block" />
-            {STEPS.map((s) => (
-              <li key={s.n} className="relative flex flex-col gap-4">
-                <span className="flex size-16 items-center justify-center rounded-full bg-foreground font-display text-display text-background">{s.n}</span>
-                <h3 className="flex items-center gap-2 text-title font-bold"><s.icon className="size-5" aria-hidden />{s.title}</h3>
-                <p className="max-w-xs text-body-lg text-muted-foreground">{s.text}</p>
-              </li>
-            ))}
-          </ol>
+        {/* Three jobs as a scroll story */}
+        <section id="how" className="scroll-mt-16 border-t border-foreground/10">
+          <div className={`${WRAP} pt-20`}>
+            <h2 className={`${H2} max-w-2xl`}>سه کاری که خانه‌آرا برایتان می‌کند</h2>
+          </div>
+          <div className={WRAP}><StoryScroll story={story} /></div>
         </section>
 
-        {/* L3 — decision view */}
+        {/* One choice, explained: the result first, then the table */}
         {a && b && (
-          <section className={`${WRAP} grid items-center gap-10 py-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16`}>
-            <div className="flex flex-col gap-5">
-              <h2 className={H2}>مقایسه بر اساس خواسته‌های خودتان</h2>
-              <p className="text-body-lg text-muted-foreground">به‌جای جدول طولانی مشخصات، هر محصول را کنار نیاز شما می‌گذاریم: بودجه، جا، تعداد نفرات، مصرف. علامت سبز یعنی جور است.</p>
-              <ul className="flex flex-col gap-3 text-body-lg">
-                <li className="flex items-center gap-3"><WrenchIcon className="size-5" aria-hidden />بعد از خرید: راهنمای استفاده، گارانتی و رفع مشکل</li>
-                <li className="flex items-center gap-3"><CameraIcon className="size-5" aria-hidden />عکس آشپزخانه یا وسیله‌تان را بفرستید</li>
-              </ul>
-            </div>
-            <DecisionView products={[a, b]} rows={rows} verdict={`${a.name} با همه خواسته‌های شما جور است؛ گزینه دوم برای ۴ نفر کمی کوچک است.`} />
+          <section className={`${WRAP} grid grid-cols-1 items-center gap-10 py-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16`}>
+            <Reveal className="flex flex-col gap-5">
+              <h2 className={H2}>هر گزینه کنار خواسته‌های خودتان</h2>
+              <p className="text-body-lg text-muted-foreground" style={{ ["--d" as string]: 1 }}>به‌جای جدول طولانی مشخصات، اول می‌بینید کدام گزینه با همه خواسته‌هایتان جور است و چرا. بعد جزئیات: بودجه، جا، تعداد نفرات، مصرف برق.</p>
+              <Button asChild size="lg" className="w-fit" style={{ ["--d" as string]: 2 }}><Link href={`/app?q=${encodeURIComponent("یه یخچال برای ۴ نفر تا ۶۰ میلیون، عرض جام ۷۰ سانته")}`}>نیاز خودتان را بگویید</Link></Button>
+            </Reveal>
+            <Reveal className="flex flex-col gap-3">
+              <p className="rounded-3xl bg-lime px-5 py-4 text-body-lg font-medium">{a.name} با هر چهار خواسته شما جور است. گزینه دوم برای ۴ نفر کمی کوچک است.</p>
+              <div style={{ ["--d" as string]: 1 }}><DecisionView products={[a, b]} rows={rows} verdict="" /></div>
+            </Reveal>
           </section>
         )}
 
-        {/* L8 — home equipping simulation */}
+        {/* Package with a budget */}
         {sim.length > 0 && (
           <section id="plan" className="scroll-mt-16 bg-foreground py-20 text-sidebar-foreground">
             <div className={WRAP}>
-              <h2 className={`${H2} mb-3`}>خانه‌ات را با بودجه‌ات بچین</h2>
-              <p className="mb-10 max-w-2xl text-body-lg text-sidebar-muted-foreground">یک سناریو انتخاب کن و بودجه را جابه‌جا کن؛ از قیمت‌های واقعی فروشگاه‌های همکار، بهترین ترکیب را می‌چینیم.</p>
+              <Reveal className="mb-10 flex max-w-2xl flex-col gap-3">
+                <h2 className={H2}>پکیج لوازم خانگی با بودجه شما</h2>
+                <p className="text-body-lg text-sidebar-muted-foreground" style={{ ["--d" as string]: 1 }}>یک سناریو انتخاب کنید و بودجه را جابه‌جا کنید. از قیمت‌های فروشگاه‌های همکار، ترکیبی می‌چینیم که در بودجه‌تان جا شود. بعد در گفت‌وگو هر وسیله را عوض کنید.</p>
+              </Reveal>
               <HomeSimulator items={sim} labels={labels} />
             </div>
           </section>
         )}
 
-        {/* L6 — categories with real photos */}
-        {categories.length > 0 && (
-          <section className={`${WRAP} py-20`}>
-            <h2 className={`${H2} mb-8`}>از چه وسیله‌ای شروع کنیم؟</h2>
-            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-              {categories.map((c) => (
-                <li key={c.key}>
-                  <Link href={`/app?q=${encodeURIComponent(c.label)}`} className="group flex flex-col gap-3 rounded-3xl bg-card p-3 transition-transform hover:-translate-y-0.5">
-                    <span className="flex aspect-square items-center justify-center rounded-2xl bg-white p-5">
-                      {/* eslint-disable-next-line @next/next/no-img-element -- remote product photo */}
-                      {catImages[c.key] ? <img src={catImages[c.key]!} alt="" className="max-h-full max-w-full object-contain mix-blend-multiply transition-transform group-hover:scale-105" loading="lazy" /> : null}
-                    </span>
-                    <span className="flex items-center justify-between px-1 text-label font-bold">{c.label}<ArrowLeftIcon className="size-4 opacity-0 transition-opacity group-hover:opacity-100" aria-hidden /></span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        {/* L4 — trust */}
-        <section className={`${WRAP} pb-20`}>
-          <ul className="grid gap-8 border-y border-foreground/15 py-10 md:grid-cols-3">
-            {TRUST.map((t) => (
-              <li key={t.title} className="flex gap-4">
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-lime"><t.icon className="size-5" aria-hidden /></span>
-                <span className="flex flex-col gap-1"><b className="text-title">{t.title}</b><span className="text-body text-muted-foreground">{t.text}</span></span>
-              </li>
-            ))}
+        {/* Trust: one quiet line */}
+        <section className={`${WRAP} py-10`}>
+          <ul className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-body text-muted-foreground">
+            {TRUST.map((t) => <li key={t.text} className="flex items-center gap-2"><t.icon className="size-4 text-foreground" aria-hidden />{t.text}</li>)}
           </ul>
         </section>
 
-        {/* L5 — for stores */}
+        {/* For stores: the widget, shown working */}
         <section id="stores" className="scroll-mt-16 bg-secondary">
-          <div className={`${WRAP} grid gap-10 py-20 lg:grid-cols-2 lg:gap-16`}>
-            <div className="flex flex-col gap-5">
-              <h2 className={H2}>فروشگاه دارید؟<br />دستیار را روی سایت خودتان بگذارید</h2>
-              <p className="text-body-lg text-muted-foreground">با یک خط کد، دستیار فقط با محصولات و قیمت‌های فروشگاه شما روی سایت‌تان کار می‌کند؛ به سؤال‌های تکراری مشتری پاسخ می‌دهد و نیاز مشتری‌ها را برایتان جمع می‌کند. همکاری در فاز اول رایگان است.</p>
-              <Button asChild variant="outline" size="lg" className="w-fit"><Link href="/demo-store">دیدن ویجت روی فروشگاه نمونه</Link></Button>
-            </div>
-            <div id="partner-form" className="scroll-mt-20 rounded-[28px] bg-card p-6 shadow-md">
+          <div className={`${WRAP} grid grid-cols-1 items-center gap-10 py-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14`}>
+            <Reveal className="flex flex-col gap-5">
+              <span className="inline-flex w-fit items-center gap-2 rounded-full bg-card px-3.5 py-1.5 text-label"><StoreIcon className="size-4" aria-hidden />برای فروشگاه‌ها</span>
+              <h2 className={H2} style={{ ["--d" as string]: 1 }}>دستیار خانه‌آرا روی سایت فروشگاه شما</h2>
+              <p className="text-body-lg text-muted-foreground" style={{ ["--d" as string]: 2 }}>با یک خط کد، دستیار روی سایت شما فقط با محصولات و قیمت‌های خودتان کار می‌کند.</p>
+              <ul className="flex flex-col gap-2.5 text-body" style={{ ["--d" as string]: 3 }}>
+                <li>· به سؤال‌های تکراری مشتری درباره محصول، ارسال و گارانتی جواب می‌دهد.</li>
+                <li>· سؤال‌هایی را که جوابشان را ندارد، با سابقه گفت‌وگو به کارشناس پشتیبانی می‌سپارد.</li>
+                <li>· موضوع‌های پرتکرار سؤال مشتری‌ها را در پنل گزارش می‌کند.</li>
+              </ul>
+              <p className="text-body text-muted-foreground" style={{ ["--d" as string]: 4 }}>همکاری در فاز اول رایگان است.</p>
+              <div className="flex flex-wrap gap-3" style={{ ["--d" as string]: 5 }}>
+                <Button asChild size="lg"><a href="#partner-form">درخواست همکاری</a></Button>
+                <Button asChild variant="outline" size="lg"><Link href="/demo-store">ویجت را روی فروشگاه نمونه امتحان کنید</Link></Button>
+              </div>
+            </Reveal>
+            {story.widget && <WidgetShowcase w={story.widget} />}
+          </div>
+          <div className={`${WRAP} pb-20`}>
+            <div id="partner-form" className="scroll-mt-20 mx-auto max-w-2xl rounded-[28px] bg-card p-6 shadow-md">
               <h3 className="mb-5 text-title font-bold">درخواست همکاری</h3>
               <PartnerForm />
             </div>
@@ -164,11 +157,14 @@ export default async function Landing() {
         </section>
       </main>
 
-      {/* L7 */}
       <footer className="bg-foreground text-sidebar-foreground">
         <div className={`${WRAP} flex flex-wrap items-center justify-between gap-4 py-8`}>
-          <span className="font-display text-title-lg">خانه‌آرا</span>
-          <nav className="flex gap-6 text-caption text-sidebar-muted-foreground">
+          <span className="flex flex-col gap-1">
+            <span className="font-display text-title-lg">خانه‌آرا</span>
+            <span className="text-caption text-sidebar-muted-foreground">دستیار خرید و پشتیبانی لوازم خانگی</span>
+          </span>
+          <nav className="flex items-center gap-4 text-caption text-sidebar-muted-foreground">
+            <span>ورود همکاران:</span>
             <Link href="/store" className="hover:text-sidebar-foreground">پنل فروشگاه</Link>
             <Link href="/admin" className="hover:text-sidebar-foreground">پنل پشتیبانی</Link>
           </nav>

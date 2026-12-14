@@ -67,6 +67,12 @@ export const shopBlockSchema = z.discriminatedUnion("kind", [
     status: z.enum(["pending", "confirmed", "none"]),
   }),
   z.object({
+    kind: z.literal("bundle"),
+    budget: z.number().nullable(),
+    total: z.number(),
+    items: z.array(z.object({ category: z.string(), label: z.string(), canCheaper: z.boolean(), canBetter: z.boolean(), card: shopCardSchema })),
+  }),
+  z.object({
     kind: z.literal("store"),
     slug: z.string(),
     name: z.string(),
@@ -131,6 +137,7 @@ export const shopActionSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("compare"), productIds: z.array(z.string().max(64)).min(2).max(3), widget: z.string().max(64).optional() }),
   z.object({ kind: z.literal("needs"), remove: z.string().max(32).optional(), budgetMax: z.number().int().positive().max(10_000_000_000).optional(), reset: z.boolean().optional(), widget: z.string().max(64).optional() }),
   z.object({ kind: z.literal("image_confirm"), imageId: z.string().max(64), keep: z.array(z.string().max(32)).max(10), widget: z.string().max(64).optional() }),
+  z.object({ kind: z.literal("bundle"), op: z.enum(["cheaper", "better", "remove"]), category: z.string().max(32), widget: z.string().max(64).optional() }),
   z.object({ kind: z.literal("click"), productId: z.string().max(64), store: z.string().max(64), widget: z.string().max(64).optional() }),
 ]);
 export type ShopAction = z.infer<typeof shopActionSchema>;

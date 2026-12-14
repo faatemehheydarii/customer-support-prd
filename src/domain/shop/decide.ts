@@ -2,6 +2,7 @@
 // Deterministic. The model may only reword knowledge/guide answers (checked by verify.ts).
 import { applyFeedback, bestOffer, compareTable, fitLine, keySpecs, rank, reasonLine, usableOffers, type Ranked } from "./rank";
 import { mergeNeeds } from "./understand";
+import { budgetOptions, planBundle } from "./bundle";
 import type { CategoryInfo, Needs, ShopProduct, ShopStore, ShopUnderstanding } from "./types";
 import type { MessageAction, ShopBlock, ShopCard } from "@/contracts/chat";
 
@@ -102,6 +103,13 @@ function recommend(i: ShopInput, needs: Needs, opts: { exclude?: Set<string>; le
       };
     }
   }
+  // Ask the width of the space for large appliances, once, when it would narrow the choice (SRC-07 §4.1; Saeed, Dec 14).
+  if (!opts.exclude && !opts.lead && cat?.size === "large" && !needs.maxWidth && !needs.widthSkipped && ranked.length > PAGE && ranked.some((r) => r.product.widthCm)) {
+    return {
+      replies: [{ body: `جایی که برای ${cat.label} در نظر دارید چقدر عرض دارد؟`, answerType: "partial", action: { kind: "starters", options: ["تا ۶۰ سانت", "تا ۷۰ سانت", "تا ۹۰ سانت", "عرض مهم نیست"] } }],
+      needs, confirm: false, events: opts.events,
+    };
+  }
   const page = pool.slice(0, PAGE);
   const seen = new Set(i.shown);
   const cards = page.map((r) => card(r, needs, i, seen));
@@ -192,7 +200,14 @@ export function decideShop(i: ShopInput): ShopDecision {
       if (!k) break;
       return { replies: [{ body: k.body, answerType: "knowledge", composeFrom: k.body }], needs: keep, confirm: true, events };
     }
+    case "bundle":
+      return bundleReply(i, { cats: u.bundle!.cats, budget: u.needs.budgetMax ?? keep.bundle?.budget, budgetSkipped: u.needs.budgetSkipped }, events);
     case "shop": {
+      if (u.restart) return { ...askCategory(i, {}, events), replies: [{ body: "باشه، از اول شروع کنیم. چه وسیله‌ای لازم دارید؟", answerType: "partial", action: { kind: "starters", options: i.categories.filter((c) => i.products.some((p) => p.category === c.key)).map((c) => c.label) } }] };
+      // An answer to the package's budget question, or a new budget for the package.
+      if (keep.bundle && !u.needs.category && (u.needs.budgetMax || u.needs.budgetSkipped)) {
+        return bundleReply(i, { ...keep.bundle, budget: u.needs.budgetMax, budgetSkipped: u.needs.budgetSkipped }, events);
+      }
       const needs = mergeNeeds(keep, u.needs);
       if (!needs.category) return askCategory(i, needs, events);
       return recommend(i, needs, { events });
@@ -205,6 +220,35 @@ export function decideShop(i: ShopInput): ShopDecision {
     return { replies: [{ body, answerType: "partial" }], needs: keep, confirm: false, events };
   }
   return { replies: [{ body: NO_ANSWER, answerType: "no_answer", action: HANDOFF }], needs: keep, confirm: false, events: [{ type: "EV-04", payload: { type: "no_answer" } }] };
+}
+
+/** Package: ask the total budget once, then show the plan (Ava, Dec 14). */
+export function bundleReply(i: ShopInput, b: NonNullable<Needs["bundle"]>, events: ShopDecision["events"]): ShopDecision {
+  const label = (k: string) => i.categories.find((c) => c.key === k)?.label ?? k;
+  const needs: Needs = { bundle: b };
+  if (!b.cats.length) return { replies: [{ body: "پکیج خالی شد. بگویید چه وسایلی لازم دارید تا دوباره بچینم.", answerType: "partial" }], needs: {}, confirm: false, events };
+  if (!b.budget && !b.budgetSkipped) {
+    const mil = (x: number) => `تا ${i.fmt.num(Math.round(x / 1_000_000))} میلیون`;
+    return {
+      replies: [{ body: `برای پکیج «${b.cats.map(label).join("، ")}» بودجه کل‌تان چقدر است؟`, answerType: "partial", action: { kind: "starters", options: [...budgetOptions(i.products, b.cats, i.now).map(mil), "بودجه مهم نیست"] } }],
+      needs, confirm: false, events,
+    };
+  }
+  const plan = planBundle(i.products, b, i.now);
+  events.push({ type: "EV-29", payload: { category: "bundle", criteria: b.cats, results: plan.items.length } });
+  const seen = new Set(i.shown);
+  const items = plan.items.map((x) => ({
+    category: x.category, label: label(x.category), canCheaper: x.canCheaper, canBetter: x.canBetter,
+    card: card({ product: x.product, best: x.offer, score: 0, matched: [] }, {}, i, seen),
+  }));
+  const body = plan.short
+    ? `ارزان‌ترین ترکیب ${i.fmt.price(plan.total)} می‌شود؛ یعنی ${i.fmt.price(plan.short)} بیشتر از بودجه شما. می‌توانید یکی از وسایل را حذف کنید یا بودجه را بیشتر کنید.`
+    : "این پکیج را از فروشگاه‌های همکار چیدم. هر وسیله را می‌توانید ارزان‌تر یا بهتر کنید، یا از پکیج بردارید.";
+  const missing = plan.missing.length ? `برای ${plan.missing.map(label).join("، ")} الان قیمت به‌روزی ندارم و در پکیج نیامد.` : undefined;
+  return {
+    replies: [{ body, answerType: "catalog", shop: { kind: "bundle", budget: b.budget ?? null, total: plan.total, items }, afterCards: missing }],
+    needs, round: plan.items.map((x) => x.product.id), confirm: false, events,
+  };
 }
 
 function askCategory(i: ShopInput, needs: Needs, events: ShopDecision["events"]): ShopDecision {

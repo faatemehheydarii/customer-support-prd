@@ -2,7 +2,8 @@ import "server-only";
 import { z } from "zod";
 import { db } from "@/server/db/client";
 import { DEMO_STORE_SLUG } from "@/server/boot/seed-v3";
-import { bestOffer } from "@/domain/shop/rank";
+import { bestOffer, rank } from "@/domain/shop/rank";
+import { planBundle, SCENARIOS } from "@/domain/shop/bundle";
 import { CATEGORIES, loadShop } from "./data";
 
 // Public read models for the landing page (PRD-05d) and the demo store site (PRD-05e). Owner: Claude.
@@ -26,6 +27,34 @@ export async function simulatorCatalog() {
     .filter((x): x is NonNullable<typeof x> => !!x);
 }
 export type SimItem = Awaited<ReturnType<typeof simulatorCatalog>>[number];
+
+/** Real catalog examples for the landing story (Ava, Dec 14): three fridges, a package, a support answer. */
+export async function landingStory() {
+  const shop = await loadShop({ kind: "app", store: null });
+  const now = new Date();
+  const label = (k: string) => CATEGORIES.find((c) => c.key === k)?.label ?? k;
+  const pick = (p: (typeof shop.products)[number]) => {
+    const o = bestOffer(p, now);
+    return { name: p.name, imageUrl: p.imageUrl, price: o?.price ?? null, store: o?.storeName ?? null, stores: p.offers.filter((x) => !x.urlBroken).length };
+  };
+  const withPhoto = shop.products.filter((p) => p.imageUrl);
+  const fridges = rank(withPhoto, { category: "fridge", budgetMax: 60_000_000 }, now).filter((r) => r.product.imageUrl).slice(0, 3).map((r) => pick(r.product));
+  const budget = 150_000_000;
+  const plan = planBundle(withPhoto, { cats: [...SCENARIOS[0].cats], budget }, now);
+  const bundle = { budget, total: plan.total, items: plan.items.map((x) => ({ label: label(x.category), name: x.product.name, imageUrl: x.product.imageUrl, price: x.offer.price!, store: x.offer.storeName })) };
+  const washer = shop.products.find((p) => p.slug === "washer-ww-90" && p.imageUrl) ?? shop.products.find((p) => p.category === "washer" && p.guides.length);
+  const guide = washer?.guides.find((g) => g.title.includes("تخلیه")) ?? washer?.guides[0];
+  const support = washer && guide ? { product: washer.name, model: washer.model, imageUrl: washer.imageUrl, question: `لباسشویی ${washer.brand} ${washer.model} آب را تخلیه نمی‌کند، مشکل چیه؟`, answer: guide.body, title: guide.title } : null;
+  const host = shop.stores.find((x) => x.slug === DEMO_STORE_SLUG);
+  const hostProduct = host && shop.products.find((p) => p.imageUrl && p.category === "fridge" && p.offers.some((o) => o.storeSlug === host.slug && o.price));
+  const widget = host && hostProduct ? {
+    store: host.name, product: hostProduct.name, imageUrl: hostProduct.imageUrl,
+    price: hostProduct.offers.find((o) => o.storeSlug === host.slug)!.price!,
+    question: "ارسال به شهرستان دارید؟", answer: host.policies.shipping ?? "", hours: host.supportHours,
+  } : null;
+  return { fridges, bundle, support, widget };
+}
+export type LandingStory = Awaited<ReturnType<typeof landingStory>>;
 
 /** Active partner stores, by name (L1: «فقط فروشگاه‌های همکار»). */
 export async function partnerStoreNames() {
