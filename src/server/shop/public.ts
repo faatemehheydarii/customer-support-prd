@@ -38,7 +38,7 @@ export async function landingStory() {
     return { name: p.name, imageUrl: p.imageUrl, price: o?.price ?? null, store: o?.storeName ?? null, stores: p.offers.filter((x) => !x.urlBroken).length };
   };
   const withPhoto = shop.products.filter((p) => p.imageUrl);
-  const fridges = rank(withPhoto, { category: "fridge", budgetMax: 60_000_000 }, now).filter((r) => r.product.imageUrl).slice(0, 3).map((r) => pick(r.product));
+  const fridges = rank(withPhoto, { category: "fridge", budgetMax: 60_000_000, maxWidth: 70 }, now).filter((r) => r.product.imageUrl).slice(0, 3).map((r) => pick(r.product));
   const budget = 150_000_000;
   const plan = planBundle(withPhoto, { cats: [...SCENARIOS[0].cats], budget }, now);
   const bundle = { budget, total: plan.total, items: plan.items.map((x) => ({ label: label(x.category), name: x.product.name, imageUrl: x.product.imageUrl, price: x.offer.price!, store: x.offer.storeName })) };
