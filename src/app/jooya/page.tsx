@@ -30,14 +30,17 @@ export default function JooyaLanding() {
         </nav>
       </header>
 
-      <section className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-6 pb-16 pt-12 sm:px-10 lg:grid-cols-[1fr_1.05fr] lg:pt-16">
+      <section className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-6 pb-16 pt-12 sm:px-10 lg:grid-cols-[1fr_420px] lg:pt-16">
         <div className="flex min-w-0 flex-col gap-6">
           <span className="w-fit rounded-full bg-lime px-3.5 py-1.5 text-[13px] font-bold">جستجوی مکالمه‌ای فارسی</span>
           <h1 className="font-display text-[42px] leading-[1.25] sm:text-[56px]">یک جمله بگو؛<br />جویا از سرویس‌های ایرانی پیدایش می‌کند.</h1>
           <p className="max-w-xl text-[17px] leading-8 text-[#665c52]">به‌جای گشتن بین ده‌ها سایت و اپ، نیازت را همان‌طور که به یک دوست می‌گویی بنویس یا بگو. جویا غذا، سفر، خرید، مسیر و هر نیاز روزمره را از دیجی‌کالا، ترب، اسنپ‌فود، جاباما، نشان و بقیه کنار هم می‌آورد؛ با منبع و زمان هر اطلاعات.</p>
           <JooyaSearch />
         </div>
-        <DeviceShowcase device="desktop" src="/jooya/app?s=food" title="جویا — نمونه‌ی جستجوی غذا" url="khaneh-ara.ir/jooya" className="h-[300px] sm:h-[420px]" />
+        <div className="flex flex-col items-center gap-3">
+          <DeviceShowcase device="mobile" src="/jooya/app?s=food" title="جویا — نمونه‌ی جستجوی غذا" className="h-[580px] sm:h-[640px]" />
+          <span className="text-center text-[12px] text-[#665c52]">نمونه‌ی تعاملی · داده‌ها نمونه‌اند</span>
+        </div>
       </section>
 
       <section id="what" className="scroll-mt-16 border-t border-[#1a1714]/10 py-16">
