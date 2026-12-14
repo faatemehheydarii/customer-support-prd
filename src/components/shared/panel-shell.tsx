@@ -30,7 +30,7 @@ export function PanelShell({ title, nav, userName, roleLabel, passwordHref, chil
     // Desktop: dark rail on the start side. Phone: the rail becomes a top bar with a sideways-scrolling tab row (Ava, Dec 12).
     <div className="flex min-h-screen flex-col md:flex-row">
       <aside className="flex shrink-0 flex-col bg-sidebar text-sidebar-foreground md:sticky md:top-0 md:h-screen md:w-64">
-        <div className="flex items-center justify-between gap-3 px-6 pb-3 pt-5 md:pb-5">
+        <div className="flex items-center justify-between gap-3 px-5 pb-3 pt-4 md:px-6 md:pb-5 md:pt-5">
           <span className="text-title font-semibold">{title}</span>
           {panel === "store" && (
             <span className="flex items-center gap-4 text-caption md:hidden">
@@ -39,7 +39,7 @@ export function PanelShell({ title, nav, userName, roleLabel, passwordHref, chil
             </span>
           )}
         </div>
-        <nav className="flex gap-1 overflow-x-auto px-4 pb-3 [scrollbar-width:none] md:flex-1 md:flex-col md:overflow-visible md:pb-0 [&::-webkit-scrollbar]:hidden">
+        <nav className="flex items-center gap-1 overflow-x-auto px-5 pb-3 [scrollbar-width:none] max-md:[mask-image:linear-gradient(to_left,transparent,black_32px)] md:flex-1 md:flex-col md:overflow-visible md:pb-0 [&::-webkit-scrollbar]:hidden">
           {items.map((item) => (
             <Link
               key={item.href}

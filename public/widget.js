@@ -12,7 +12,7 @@
   btn.type = "button";
   btn.setAttribute("aria-label", "گفت‌وگو با دستیار فروشگاه");
   btn.innerHTML = '<span aria-hidden="true" style="display:inline-flex;width:32px;height:32px;border-radius:999px;background:#c8f560;color:#1a1714;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.8 7L4 20.5l1.5-5A8 8 0 1 1 21 12Z"/><path d="M9 11h.01M12 11h.01M15 11h.01"/></svg></span><span>از دستیار بپرسید</span>';
-  btn.style.cssText = "position:fixed;bottom:24px;left:24px;z-index:2147483001;display:inline-flex;align-items:center;gap:10px;border:0;border-radius:999px;padding:8px 20px 8px 8px;font:600 15px Estedad,Vazirmatn,Tahoma,sans-serif;color:#f7f2ea;background:#1a1714;box-shadow:0 12px 32px rgba(26,23,20,.30),0 0 0 4px rgba(247,242,234,.6);cursor:pointer;direction:rtl";
+  btn.style.cssText = "position:fixed;bottom:24px;left:24px;z-index:2147483001;display:inline-flex;align-items:center;gap:10px;border:0;border-radius:999px;padding:8px 8px 8px 20px;font:600 15px Estedad,Vazirmatn,Tahoma,sans-serif;color:#f7f2ea;background:#1a1714;box-shadow:0 12px 32px rgba(26,23,20,.30),0 0 0 4px rgba(247,242,234,.6);cursor:pointer;direction:rtl";
   // On a phone, a soft blurred band behind the launcher so page content does not show sharply under it.
   var veil = document.createElement("div");
   veil.setAttribute("aria-hidden", "true");
@@ -46,11 +46,11 @@
   });
   tease.innerHTML = card + row + "</div>";
   var dismissed = false;
-  try { dismissed = sessionStorage.getItem("saTeaseClosed") === "1"; } catch (_) { /* storage blocked */ }
+  try { dismissed = sessionStorage.getItem("saTeaseClosed") === "1"; } catch { /* storage blocked */ }
   var teaseOn = false;
   function closeTease() {
     teaseOn = false; dismissed = true;
-    try { sessionStorage.setItem("saTeaseClosed", "1"); } catch (_) { /* storage blocked */ }
+    try { sessionStorage.setItem("saTeaseClosed", "1"); } catch { /* storage blocked */ }
     layout();
   }
   tease.addEventListener("click", function (e) {

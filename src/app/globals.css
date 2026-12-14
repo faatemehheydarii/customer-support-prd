@@ -177,3 +177,9 @@ textarea::-webkit-scrollbar-track { margin: 8px 0; }
 .marquee-reverse { animation-direction: reverse; animation-duration: 46s; }
 .marquee:hover .marquee-track { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .marquee-track { animation: none; flex-wrap: wrap; width: auto; justify-content: center; } }
+
+/* waiting state: appliances take turns hopping on a shelf (Ava, Dec 14) */
+@keyframes appliance-hop { 0%, 60%, 100% { transform: translateY(0); color: var(--muted-foreground); } 20% { transform: translateY(-6px); color: var(--foreground); } }
+.appliance-shelf { border-bottom: 2px solid color-mix(in oklab, var(--foreground) 12%, transparent); padding-bottom: 4px; }
+.appliance-hop { display: inline-flex; animation: appliance-hop 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .appliance-hop { animation: none; } }

@@ -22,7 +22,7 @@ export async function simulatorCatalog() {
   return shop.products
     .map((p) => {
       const best = bestOffer(p, now);
-      return best?.price ? { slug: p.slug, name: p.name, brand: p.brand, category: p.category, tier: p.qualityTier, imageUrl: p.imageUrl, price: best.price, store: best.storeName } : null;
+      return best?.price ? { slug: p.slug, name: p.name, brand: p.brand, category: p.category, tier: p.qualityTier, imageUrl: p.imageUrl, price: best.price, store: best.storeName, widthCm: p.widthCm ?? null, energy: p.specs["رده انرژی"] ?? null } : null;
     })
     .filter((x): x is NonNullable<typeof x> => !!x);
 }

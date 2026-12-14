@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowLeftIcon, CheckIcon, SparklesIcon } from "lucide-react";
+import { ArrowDownIcon, ArrowLeftIcon, ArrowUpIcon, CheckIcon, RotateCcwIcon, SparklesIcon, XIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SCENARIOS } from "@/domain/shop/bundle";
 
@@ -36,11 +36,33 @@ function plan(items: SimProduct[], cats: string[], budget: number) {
   return { pick, total, short: 0 };
 }
 
+/** The customer's own changes stay put; the rest is planned with what is left of the budget (Ava + review, Dec 14). */
+function planWith(items: SimProduct[], cats: string[], budget: number, fixed: Record<string, string>) {
+  const kept = cats.filter((c) => fixed[c]).map((c) => items.find((p) => p.slug === fixed[c])!).filter(Boolean);
+  const keptSum = kept.reduce((s, p) => s + p.price, 0);
+  const rest = plan(items, cats.filter((c) => !fixed[c]), Math.max(0, budget - keptSum));
+  const pick = cats.map((c) => kept.find((p) => p.category === c) ?? rest.pick.find((p) => p.category === c)).filter((p): p is SimProduct => !!p);
+  const total = pick.reduce((s, p) => s + p.price, 0);
+  return { pick, total, short: Math.max(0, total - budget) };
+}
+
 export function HomeSimulator({ items, labels }: { items: SimProduct[]; labels: Record<string, string> }) {
   const [scenario, setScenario] = useState<string>(SCENARIOS[0].key);
   const [budget, setBudget] = useState(120_000_000);
-  const cats = useMemo<string[]>(() => [...SCENARIOS.find((s) => s.key === scenario)!.cats], [scenario]);
-  const result = useMemo(() => plan(items, cats, budget), [items, cats, budget]);
+  const [fixed, setFixed] = useState<Record<string, string>>({});
+  const [removed, setRemoved] = useState<string[]>([]);
+  const allCats = useMemo<string[]>(() => [...SCENARIOS.find((s) => s.key === scenario)!.cats], [scenario]);
+  const cats = useMemo(() => allCats.filter((c) => !removed.includes(c)), [allCats, removed]);
+  const result = useMemo(() => planWith(items, cats, budget, fixed), [items, cats, budget, fixed]);
+  const pickScenario = (k: string) => { setScenario(k); setFixed({}); setRemoved([]); };
+  const swap = (p: SimProduct, dir: "cheaper" | "better") => {
+    const list = items.filter((x) => x.category === p.category).sort((a, b) => a.price - b.price);
+    const next = dir === "cheaper" ? [...list].reverse().find((x) => x.price < p.price) : list.find((x) => x.price > p.price && (x.tier ?? 1) >= (p.tier ?? 1));
+    if (next) setFixed((f) => ({ ...f, [p.category]: next.slug }));
+  };
+  const canSwap = (p: SimProduct, dir: "cheaper" | "better") =>
+    items.some((x) => x.category === p.category && (dir === "cheaper" ? x.price < p.price : x.price > p.price && (x.tier ?? 1) >= (p.tier ?? 1)));
+  const changed = Object.keys(fixed).length > 0 || removed.length > 0;
   const ask = `می‌خواهم ${cats.map((c) => labels[c]).join("، ")} بخرم با بودجه کل ${million(budget)} تومان`;
 
   return (
@@ -54,7 +76,7 @@ export function HomeSimulator({ items, labels }: { items: SimProduct[]; labels: 
                 key={s.key}
                 type="button"
                 aria-pressed={scenario === s.key}
-                onClick={() => setScenario(s.key)}
+                onClick={() => pickScenario(s.key)}
                 className={cn(
                   "rounded-full border px-4 py-2 text-label transition-colors",
                   scenario === s.key ? "border-lime bg-lime text-foreground" : "border-sidebar-muted-foreground/40 text-sidebar-foreground hover:border-sidebar-foreground",
@@ -84,7 +106,15 @@ export function HomeSimulator({ items, labels }: { items: SimProduct[]; labels: 
           {result.short > 0 ? (
             <>با این بودجه حتی ارزان‌ترین گزینه‌ها هم جا نمی‌شوند؛ <b>{million(result.short)}</b> کم است.</>
           ) : (
-            <>جمع پیشنهاد <b className="text-lime">{million(result.total)}</b> · باقی‌مانده {million(budget - result.total)}</>
+            <>جمع پکیج <b className="text-lime">{million(result.total)}</b> · باقی‌مانده {million(budget - result.total)}</>
+          )}
+          <p className="mt-2 text-caption text-sidebar-muted-foreground">
+            چطور چیده شد: اول ارزان‌ترین گزینه‌ی هر وسیله، بعد با باقی‌مانده‌ی بودجه، وسیله‌ای که با کمترین پول بیشترین ارتقای کیفیت را می‌گیرد یک پله بهتر می‌شود. هر وسیله را خودتان هم می‌توانید عوض یا حذف کنید.
+          </p>
+          {changed && (
+            <button type="button" onClick={() => { setFixed({}); setRemoved([]); }} className="mt-2 inline-flex items-center gap-1.5 text-caption text-lime underline-offset-4 hover:underline">
+              <RotateCcwIcon className="size-3.5" aria-hidden />برگشت به پکیج پیشنهادی
+            </button>
           )}
         </div>
         <Link href={`/app?q=${encodeURIComponent(ask)}`} className="inline-flex w-fit items-center gap-2 rounded-full bg-lime px-6 py-3 text-label font-bold text-foreground hover:bg-lime/85">
@@ -107,6 +137,11 @@ export function HomeSimulator({ items, labels }: { items: SimProduct[]; labels: 
               {(p.tier ?? 1) >= 3 && <span className="inline-flex items-center gap-1 rounded-full bg-lime px-2 py-0.5 text-caption font-medium"><CheckIcon className="size-3" aria-hidden />رده بالا</span>}
             </span>
             <span className="text-caption text-muted-foreground">ارزان‌ترین در {p.store}</span>
+            <span className="mt-1 flex flex-wrap gap-1">
+              <button type="button" disabled={!canSwap(p, "cheaper")} onClick={() => swap(p, "cheaper")} className="inline-flex items-center gap-1 rounded-full border border-foreground/15 px-2 py-1 text-caption hover:bg-muted disabled:opacity-40" aria-label={`${labels[p.category]} ارزان‌تر`}><ArrowDownIcon className="size-3" aria-hidden />ارزان‌تر</button>
+              <button type="button" disabled={!canSwap(p, "better")} onClick={() => swap(p, "better")} className="inline-flex items-center gap-1 rounded-full border border-foreground/15 px-2 py-1 text-caption hover:bg-muted disabled:opacity-40" aria-label={`${labels[p.category]} بهتر`}><ArrowUpIcon className="size-3" aria-hidden />بهتر</button>
+              {cats.length > 1 && <button type="button" onClick={() => { setRemoved((r) => [...r, p.category]); setFixed((f) => { const n = { ...f }; delete n[p.category]; return n; }); }} className="inline-flex items-center rounded-full border border-foreground/15 p-1 text-caption hover:bg-muted" aria-label={`حذف ${labels[p.category]} از پکیج`}><XIcon className="size-3.5" aria-hidden /></button>}
+            </span>
           </li>
         ))}
       </ul>

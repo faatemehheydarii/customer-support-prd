@@ -19,13 +19,13 @@ export function AssistantPauseControl({ paused, since, by }: { paused: boolean; 
       router.refresh();
     });
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex w-full flex-col gap-2 sm:w-auto">
       {paused && (
         <div role="status" className="rounded-md border border-warning bg-warning-subtle px-4 py-2 text-body text-warning">
           پاسخ خودکار متوقف است{since ? ` — از ${faDateTime(since)}` : ""}{by ? ` توسط ${by}` : ""}.
         </div>
       )}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center justify-between gap-3 sm:justify-start">
         <span className="text-label">پاسخ خودکار: {paused ? "متوقف" : "فعال"}</span>
         <AlertDialog>
           <AlertDialogTrigger asChild>

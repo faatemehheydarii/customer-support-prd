@@ -25,10 +25,10 @@ export function HeroDemo({ story }: { story: LandingStory }) {
   const scene = scenes[i]?.key;
   if (!scene) return null;
 
-  const ask = scene === "choose" ? "یه یخچال برای ۴ نفر تا ۶۰ میلیون می‌خوام"
+  const ask = scene === "choose" ? "یه یخچال تا ۶۰ میلیون می‌خوام، جاش ۷۰ سانته"
     : scene === "bundle" ? `برای آشپزخانه خانه اولم یخچال، اجاق، مایکروویو و کتری می‌خوام؛ کل بودجه‌ام ${million(story.bundle.budget)}`
     : story.support!.question;
-  const thinking = scene === "choose" ? ["یخچال و فریزر", "تا ۶۰ میلیون"]
+  const thinking = scene === "choose" ? ["یخچال", "تا ۶۰ میلیون", "عرض تا ۷۰"]
     : scene === "bundle" ? ["۴ وسیله", `بودجه کل ${million(story.bundle.budget)}`, "از چند فروشگاه"]
     : [story.support!.model, "راهنمای همین دستگاه"];
 

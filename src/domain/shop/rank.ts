@@ -81,7 +81,7 @@ export function reasonLine(r: Ranked, n: Needs, cat: CategoryInfo | undefined, f
   if (n.maxWidth && p.widthCm) parts.push(`عرض ${p.widthCm} سانت`);
   parts.push(...r.matched);
   if (n.priority === "quality" || n.qualityFirst) parts.push(p.qualityTier === 3 ? "رده کیفیت بالا" : "رده کیفیت متوسط");
-  if (n.budgetMax && r.best?.price) parts.push(`زیر بودجه ${fmtPrice(n.budgetMax)}`);
+  if (n.budgetMax && r.best?.price) parts.push(n.budgetMax % 1_000_000 === 0 ? `زیر بودجه‌ی ${(n.budgetMax / 1_000_000).toLocaleString("fa-IR")} میلیونی شما` : `زیر بودجه‌ی ${fmtPrice(n.budgetMax)}`);
   return [...new Set(parts)].slice(0, 4).join(" · ");
 }
 

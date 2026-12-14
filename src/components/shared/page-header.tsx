@@ -7,7 +7,7 @@ export function PageHeader({ title, description, actions, className }: { title: 
         <h1 className="text-display font-bold">{title}</h1>
         {description && <p className="text-body text-muted-foreground">{description}</p>}
       </div>
-      {actions && <div className="flex items-center gap-2">{actions}</div>}
+      {actions && <div className="flex w-full items-center gap-2 sm:w-auto">{actions}</div>}
     </div>
   );
 }

@@ -91,7 +91,7 @@ export function ShopProductCard({ card, selected, onSelect, onOpen }: CardProps)
           {card.specs.map(([k, v]) => <li key={k}>{k.replace(/\s*\(.+\)/, "")}: <span className="text-foreground">{v}</span></li>)}
         </ul>
         {best ? (
-          <div className="flex items-end justify-between gap-3 border-t border-foreground/10 pt-3">
+          <div className="flex flex-col gap-1.5 border-t border-foreground/10 pt-3">
             <div className="flex flex-col gap-1">
               <span className="font-display text-display leading-none">{faPrice(best.price!).replace(" تومان", "")}<span className="ms-1 font-sans text-caption text-muted-foreground">تومان</span></span>
               <span className="text-caption text-muted-foreground">{best.storeName}{others > 0 ? ` · ارزان‌ترین از ${(others + 1).toLocaleString("fa-IR")} فروشگاه` : ""}</span>
@@ -112,7 +112,7 @@ export function ShopProductCard({ card, selected, onSelect, onOpen }: CardProps)
           </Button>
           {card.dims?.w && (
             <Button size="sm" variant="outline" className="h-9" onClick={() => toggle("fit")} aria-expanded={open === "fit"}>
-              <RulerIcon />جا می‌شود؟
+              <RulerIcon />جا می‌شه؟
             </Button>
           )}
         </div>
@@ -141,12 +141,12 @@ function FitCheck({ dims }: { dims: NonNullable<ShopCard["dims"]> }) {
   return (
     <div className="flex flex-col gap-4 rounded-2xl bg-muted p-4">
       <div className="grid grid-cols-2 gap-3">
-        <label className="flex min-w-0 flex-col gap-1.5 text-caption">عرض جای خالی (سانت)
-          <input inputMode="numeric" value={w} onChange={(e) => setW(e.target.value)} className="h-10 w-full rounded-full border border-input bg-card px-4 text-body" />
+        <label className="flex min-w-0 flex-col gap-1.5 text-caption whitespace-nowrap">عرض جا (سانت)
+          <input inputMode="numeric" value={w} onChange={(e) => setW(e.target.value)} className="h-10 w-full rounded-full border border-input bg-card px-4 py-0 text-body leading-10" />
         </label>
         {!!ph && (
-          <label className="flex min-w-0 flex-col gap-1.5 text-caption">ارتفاع جای خالی (سانت)
-            <input inputMode="numeric" value={h} onChange={(e) => setH(e.target.value)} className="h-10 w-full rounded-full border border-input bg-card px-4 text-body" />
+          <label className="flex min-w-0 flex-col gap-1.5 text-caption whitespace-nowrap">ارتفاع جا (سانت)
+            <input inputMode="numeric" value={h} onChange={(e) => setH(e.target.value)} className="h-10 w-full rounded-full border border-input bg-card px-4 py-0 text-body leading-10" />
           </label>
         )}
       </div>
@@ -156,12 +156,12 @@ function FitCheck({ dims }: { dims: NonNullable<ShopCard["dims"]> }) {
           <rect x={(160 - pw * scale) / 2} y={160 - ph * scale} width={pw * scale} height={ph * scale} rx="6" fill={ok ? "var(--lime)" : "var(--danger-subtle)"} stroke={ok ? "var(--lime-deep)" : "var(--destructive)"} />
         </svg>
         <p className={cn("min-w-0 flex-1 text-body", ok ? "text-foreground" : "text-destructive")} role="status">
-          {sw === 0 ? "اندازه جای خالی را بنویسید." : ok
-            ? `جا می‌شود؛ ${fa(sw - pw)} سانت از عرض باقی می‌ماند.`
-            : !fitsW ? `جا نمی‌شود؛ ${fa(pw - sw)} سانت عرض کم است.` : `جا نمی‌شود؛ ${fa(ph - sh)} سانت ارتفاع کم است.`}
+          {sw === 0 ? "اندازه‌ی جای خالی رو بنویسید." : ok
+            ? `جا می‌شه؛ ${fa(sw - pw)} سانت از عرض اضافه می‌مونه.`
+            : !fitsW ? `جا نمی‌شه؛ ${fa(pw - sw)} سانت عرض کمه.` : `جا نمی‌شه؛ ${fa(ph - sh)} سانت ارتفاع کمه.`}
         </p>
       </div>
-      <span className="text-caption text-muted-foreground">ابعاد دستگاه: {fa(pw)}×{fa(ph)}{dims.d ? `×${fa(dims.d)}` : ""} سانت. برای تهویه چند سانت فاصله بگذارید.</span>
+      <span className="text-caption text-muted-foreground">ابعاد دستگاه: {fa(pw)}×{fa(ph)}{dims.d ? `×${fa(dims.d)}` : ""} سانت. برای تهویه چند سانت فاصله بذارید.</span>
     </div>
   );
 }
@@ -176,7 +176,7 @@ const FEEDBACK = [
 export function ShopActions({ more, active, onMore, onFeedback }: { more: boolean; active: boolean; onMore: () => void; onFeedback: (v: (typeof FEEDBACK)[number][0]) => void }) {
   return (
     <div className="flex flex-col gap-2 rounded-3xl bg-card/60 p-4">
-      <span className="text-caption text-muted-foreground">این‌ها را نمی‌خواهید؟ بگویید چه چیزی عوض شود:</span>
+      <span className="text-caption text-muted-foreground">دنبال چیز دیگه‌ای هستید؟ بگید چی عوض بشه:</span>
       <div className="flex flex-wrap gap-2">
       {more && <Button size="sm" disabled={!active} onClick={onMore}>پیشنهادهای بیشتر</Button>}
       {FEEDBACK.map(([k, label]) => (

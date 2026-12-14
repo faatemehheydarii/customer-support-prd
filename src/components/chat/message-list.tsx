@@ -40,7 +40,7 @@ function CustomerBubble({ m, onResend }: { m: ChatMessage; onResend: (m: ChatMes
 function AgentBubble({ m, block }: { m: ChatMessage; block?: React.ReactNode }) {
   const support = m.sender === "support";
   const name = support ? T.supportLabel(m.supportName ?? "") : "دستیار";
-  const label = <span className={cn("block text-caption font-bold", support ? "text-foreground/70" : "text-lime-deep")}>{name}</span>;
+  const label = <span className={cn("block text-[12px] font-semibold leading-5", support ? "text-foreground/70" : "text-lime-deep")}>{name}</span>;
   const bubble = cn("whitespace-pre-wrap rounded-3xl rounded-ee-md px-4 py-3 text-body-lg", support ? "bg-lime text-foreground" : "bg-card shadow-sm");
   return (
     <div className="flex items-end justify-end gap-2.5">
