@@ -1,21 +1,23 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpLeftIcon, BedDoubleIcon, BookOpenIcon, MapPinIcon, ShoppingBagIcon, StarIcon, TagIcon, TicketIcon, UtensilsIcon } from "lucide-react";
+import { ShoppingCartIcon, ArrowUpLeftIcon, BedDoubleIcon, BookOpenIcon, MapPinIcon, ShoppingBagIcon, StarIcon, TagIcon, TicketIcon, UtensilsIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Answer, FormField } from "@/server/jooya/agent";
 import { fa } from "../ui/bits";
 import { BotBubble, FollowScroll, UserBubble } from "../ui/chat";
 import { JooyaComposer, type Outgoing } from "./composer";
 import { PinMap } from "./pin-map";
+import { BuyFlow } from "./buy";
+import type { Item } from "@/server/jooya/services";
 
 export type AreaInfo = { name: string; lat: number; lng: number };
-type Turn = { user: Outgoing; answer?: Answer | "error" };
+type Turn = { user: Outgoing; answer?: Answer | "error"; buy?: { item: Item; pool: Item[]; size?: string } };
 const million = (n: number) => (n >= 1_000_000 ? `${(Math.round(n / 100_000) / 10).toLocaleString("fa-IR")} میلیون` : `${Math.round(n / 1000).toLocaleString("fa-IR")} هزار`);
 
 /** The words an answer leaves in the conversation, for the agent to read the next turn in context. */
 function asText(a?: Answer | "error") {
   if (!a || a === "error") return "";
-  if (a.kind === "form") return `[form:sell] ${a.title} ${a.fields.map((f) => f.label).join("، ")}`;
+  if (a.kind === "form") return `[form:${a.topic}] ${a.title} ${a.fields.map((f) => f.label).join("، ")}`;
   if (a.kind === "results") return `[results] ${a.title}: ${a.items.slice(0, 5).map((i) => i.title).join("، ")}`;
   if (a.kind === "poem") return `[poem] ${a.title}`;
   return a.text;
@@ -28,16 +30,16 @@ function asText(a?: Answer | "error") {
  */
 export function LiveThread({ first, area }: { first: Outgoing; area: AreaInfo }) {
   const [turns, setTurns] = useState<Turn[]>([{ user: first }]);
-  const busy = turns.some((t) => t.answer === undefined);
+  const busy = turns.some((t) => t.answer === undefined && !t.buy);
   const asked = useRef(new Set<number>());
 
   useEffect(() => {
-    const i = turns.findIndex((t) => t.answer === undefined);
+    const i = turns.findIndex((t) => t.answer === undefined && !t.buy);
     if (i < 0 || asked.current.has(i)) return;
     asked.current.add(i);
     const messages = turns.slice(0, i + 1).flatMap((t, k) => [
       { role: "user" as const, text: t.user.text || "این را پیدا کن", ...(k === i && t.user.image ? { image: t.user.image } : {}) },
-      ...(k < i ? [{ role: "assistant" as const, text: asText(t.answer) || "…" }] : []),
+      ...(k < i ? [{ role: "assistant" as const, text: t.buy ? `[buy] پیشنهاد خرید ${t.buy.item.title}` : asText(t.answer) || "…" }] : []),
     ]);
     fetch("/api/jooya/live", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages, area }), signal: AbortSignal.timeout(30000) })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
@@ -46,11 +48,14 @@ export function LiveThread({ first, area }: { first: Outgoing; area: AreaInfo })
   }, [turns, area]);
 
   const say = (m: Outgoing) => { if (!busy) setTurns((t) => [...t, { user: m }]); };
+  const pick = (item: Item, pool: Item[], size?: string) => { if (!busy) setTurns((t) => [...t, { user: { text: `این را می‌خواهم: ${item.title}` }, buy: { item, pool, size } }]); };
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <FollowScroll dep={turns.map((t) => (t.answer ? 1 : 0)).join("")} className="px-4 md:px-8">
         <div className="mx-auto flex max-w-[1000px] flex-col gap-4 pb-6 pt-2">
-          {turns.map((t, i) => <TurnView key={i} turn={t} latest={i === turns.length - 1} onSay={say} />)}
+          {turns.map((t, i) => (t.buy
+            ? <div key={i} className="flex flex-col gap-4"><UserBubble>{t.user.text}</UserBubble><BuyFlow first={t.buy.item} pool={t.buy.pool} size={t.buy.size} area={area} /></div>
+            : <TurnView key={i} turn={t} latest={i === turns.length - 1} onSay={say} onPick={pick} />))}
         </div>
       </FollowScroll>
       <div className="mx-auto w-full max-w-[820px] shrink-0 px-3 pb-4 md:px-8"><JooyaComposer onSend={say} busy={busy} placeholder="سؤال بعدی، یا هر چیز دیگری…" /></div>
@@ -58,7 +63,7 @@ export function LiveThread({ first, area }: { first: Outgoing; area: AreaInfo })
   );
 }
 
-function TurnView({ turn, latest, onSay }: { turn: Turn; latest: boolean; onSay: (m: Outgoing) => void }) {
+function TurnView({ turn, latest, onSay, onPick }: { turn: Turn; latest: boolean; onSay: (m: Outgoing) => void; onPick: (item: Item, pool: Item[], size?: string) => void }) {
   const a = turn.answer && turn.answer !== "error" ? turn.answer : null;
   return (
     <>
@@ -79,7 +84,7 @@ function TurnView({ turn, latest, onSay }: { turn: Turn; latest: boolean; onSay:
           <a href={a.url} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-[13px] underline-offset-4 hover:underline">خواندن کامل و معنی<ArrowUpLeftIcon className="size-4" /></a>
         </BotBubble>
       )}
-      {a?.kind === "results" && <Results a={a} />}
+      {a?.kind === "results" && <Results a={a} onPick={(it) => onPick(it, a.items, a.chips.find((c) => c.startsWith("سایز")))} />}
       {a && "next" in a && a.next.length > 0 && latest && (
         <span className="flex flex-wrap gap-1.5">{a.next.map((n) => <button key={n} type="button" onClick={() => onSay({ text: n })} className="rounded-full border border-[#1a1714]/15 bg-[#fbf8f3] px-3 py-1.5 text-[13px] hover:bg-white">{n}</button>)}</span>
       )}
@@ -87,7 +92,8 @@ function TurnView({ turn, latest, onSay }: { turn: Turn; latest: boolean; onSay:
   );
 }
 
-function Results({ a }: { a: Extract<Answer, { kind: "results" }> }) {
+const SHOPS = /دیجی‌کالا|دیجیکالا|ترب/;
+function Results({ a, onPick }: { a: Extract<Answer, { kind: "results" }>; onPick: (it: Item) => void }) {
   const [active, setActive] = useState<number | undefined>();
   const mapped = a.items.map((x, i) => ({ x, i })).filter(({ x }) => x.lat && x.lng);
   return (
@@ -110,7 +116,7 @@ function Results({ a }: { a: Extract<Answer, { kind: "results" }> }) {
         <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {a.items.map((it, i) => (
             <li key={`${it.url}-${i}`} className="demo-rise" style={{ animationDelay: `${i * 50}ms` }} onMouseEnter={() => setActive(i)}>
-              <a href={it.url} target="_blank" rel="noreferrer" className={cn("group relative flex h-full gap-3 rounded-[22px] bg-[#fbf8f3] p-3 shadow-sm hover:ring-1 hover:ring-[#1a1714]/20", active === i && "ring-2 ring-[#1a1714]")}>
+              <Card buy={!!it.price && SHOPS.test(it.source)} href={it.url} onBuy={() => onPick(it)} className={cn("group relative flex h-full w-full gap-3 rounded-[22px] bg-[#fbf8f3] p-3 text-start shadow-sm hover:ring-1 hover:ring-[#1a1714]/20", active === i && "ring-2 ring-[#1a1714]")}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- image from the service */}
                 {it.image ? <img src={it.image} alt="" className="size-20 shrink-0 rounded-2xl bg-white object-contain" /> : null}
                 <span className="flex min-w-0 flex-1 flex-col gap-1 pe-10">
@@ -120,15 +126,19 @@ function Results({ a }: { a: Extract<Answer, { kind: "results" }> }) {
                   {it.price ? <b className="mt-auto pt-1 text-[15px]">{fa(it.price)} تومان {it.priceNote && <span className="text-[11px] font-normal text-[#665c52]">{it.priceNote}</span>}</b> : null}
                   <span className="text-[11px] text-[#8a7d6d]">{it.source}</span>
                 </span>
-                <span aria-hidden className="absolute end-3 top-3 flex size-9 items-center justify-center rounded-full bg-[#1a1714]/[0.06] transition group-hover:bg-lime"><ArrowUpLeftIcon className="size-[18px]" /></span>
-                <span className="sr-only">باز کردن در {it.source}</span>
-              </a>
+                <span aria-hidden className="absolute end-3 top-3 flex size-9 items-center justify-center rounded-full bg-[#1a1714]/[0.06] transition group-hover:bg-lime">{it.price && SHOPS.test(it.source) ? <ShoppingCartIcon className="size-[18px]" /> : <ArrowUpLeftIcon className="size-[18px]" />}</span>
+                <span className="sr-only">{it.price && SHOPS.test(it.source) ? "خرید با جویا" : `باز کردن در ${it.source}`}</span>
+              </Card>
             </li>
           ))}
         </ul>
       )}
     </div>
   );
+}
+
+function Card({ buy, href, onBuy, className, children }: { buy: boolean; href?: string; onBuy: () => void; className: string; children: React.ReactNode }) {
+  return buy ? <button type="button" onClick={onBuy} className={className}>{children}</button> : <a href={href} target="_blank" rel="noreferrer" className={className}>{children}</a>;
 }
 
 /** A follow-up the person fills in: brands grouped (with «other» → type it), a number with its unit, optional text. */
@@ -138,7 +148,8 @@ function FormCard({ a, active, onSubmit }: { a: Extract<Answer, { kind: "form" }
   const [done, setDone] = useState(false);
   const ready = a.fields.every((f) => (f.type === "text" && f.optional) || (v[f.key] ?? "").trim());
   const submit = () => {
-    const parts = a.fields.map((f) => (v[f.key]?.trim() ? (f.key === "brand" ? `برند: ${v.brand}` : f.key === "age" ? `${v.age} سال کار کرده` : `${v[f.key]}`) : "")).filter(Boolean);
+    const say: Record<string, (x: string) => string> = { brand: (x) => `برند: ${x}`, age: (x) => `${x} سال کار کرده`, size: (x) => `سایز ${x}`, budget: (x) => `بودجه ${x}` };
+    const parts = a.fields.map((f) => (v[f.key]?.trim() ? (say[f.key] ?? ((x: string) => x))(v[f.key].trim()) : "")).filter(Boolean);
     setDone(true); onSubmit(parts.join(" · "));
   };
   const lock = done || !active;
@@ -153,15 +164,15 @@ function FormCard({ a, active, onSubmit }: { a: Extract<Answer, { kind: "form" }
               <>
                 {f.groups.map((g) => (
                   <div key={g.title} className="flex flex-wrap items-center gap-1.5">
-                    <span className="w-12 text-[12px] text-[#665c52]">{g.title}</span>
+                    {g.title ? <span className="w-12 text-[12px] text-[#665c52]">{g.title}</span> : null}
                     {g.options.map((o) => <button key={o} type="button" onClick={() => { setOther(false); setV((x) => ({ ...x, [f.key]: o })); }} className={cn("rounded-full px-3 py-1.5 text-[13px]", v[f.key] === o && !other ? "bg-[#1a1714] text-[#f7f2ea]" : "bg-[#1a1714]/[0.06] hover:bg-[#1a1714]/10")}>{o}</button>)}
                   </div>
                 ))}
                 {f.other && (
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="w-12" />
-                    <button type="button" onClick={() => { setOther(true); setV((x) => ({ ...x, [f.key]: "" })); }} className={cn("rounded-full px-3 py-1.5 text-[13px]", other ? "bg-[#1a1714] text-[#f7f2ea]" : "border border-dashed border-[#1a1714]/30")}>برند دیگر</button>
-                    {other && <input autoFocus value={v[f.key] ?? ""} onChange={(e) => setV((x) => ({ ...x, [f.key]: e.target.value }))} placeholder="اسم برند" className="rounded-full bg-white px-3 py-1.5 text-[13px] outline-none ring-1 ring-[#1a1714]/20" />}
+                    <button type="button" onClick={() => { setOther(true); setV((x) => ({ ...x, [f.key]: "" })); }} className={cn("rounded-full px-3 py-1.5 text-[13px]", other ? "bg-[#1a1714] text-[#f7f2ea]" : "border border-dashed border-[#1a1714]/30")}>{f.key === "brand" ? "برند دیگر" : "چیز دیگر"}</button>
+                    {other && <input autoFocus value={v[f.key] ?? ""} onChange={(e) => setV((x) => ({ ...x, [f.key]: e.target.value }))} placeholder={f.key === "brand" ? "اسم برند" : "بنویسید"} className="rounded-full bg-white px-3 py-1.5 text-[13px] outline-none ring-1 ring-[#1a1714]/20" />}
                   </div>
                 )}
               </>
@@ -178,7 +189,7 @@ function FormCard({ a, active, onSubmit }: { a: Extract<Answer, { kind: "form" }
           </fieldset>
         ))}
       </div>
-      {!lock && <button type="button" disabled={!ready} onClick={submit} className="mt-4 rounded-full bg-[#1a1714] px-5 py-2.5 text-[14px] font-bold text-[#f7f2ea] disabled:opacity-40">قیمت‌گذاری کن</button>}
+      {!lock && <button type="button" disabled={!ready} onClick={submit} className="mt-4 rounded-full bg-[#1a1714] px-5 py-2.5 text-[14px] font-bold text-[#f7f2ea] disabled:opacity-40">{a.cta}</button>}
       <span className="mt-2 block text-[12px] text-[#8a7d6d]">یا جواب را در کادر پایین بنویسید یا بگویید.</span>
     </BotBubble>
   );

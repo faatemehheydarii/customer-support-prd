@@ -14,7 +14,7 @@ export type FormField =
   | { key: string; type: "number"; label: string; unit: string; min: number; max: number }
   | { key: string; type: "text"; label: string; optional: boolean };
 export type Answer =
-  | { kind: "form"; chips: string[]; title: string; fields: FormField[] }
+  | { kind: "form"; topic: "sell" | "product"; cta: string; chips: string[]; title: string; fields: FormField[] }
   | { kind: "results"; chips: string[]; title: string; items: Item[]; map?: { points: { lat: number; lng: number; label: string }[]; me?: { lat: number; lng: number }; line?: { lat: number; lng: number }[] }; range?: { low: number; mid: number; high: number; n: number }; next: string[] }
   | { kind: "poem"; chips: string[]; title: string; couplets: string[]; url: string; next: string[] }
   | { kind: "message"; chips: string[]; text: string; next: string[] };
@@ -72,6 +72,12 @@ const PLACE_KINDS = ["سینما", "داروخانه", "بیمارستان", "ک
 export function rulePlan(msgs: Msg[]): Plan {
   const last = msgs[msgs.length - 1]?.text ?? "";
   const prevSell = msgs.slice(0, -1).some((m) => m.role === "assistant" && m.text.startsWith("[form:sell]"));
+  const prevAsk = msgs[msgs.length - 2];
+  if (prevAsk?.role === "assistant" && prevAsk.text.startsWith("[form:product]")) {
+    const thread = msgs.filter((m) => m.role === "user").map((m) => m.text).join(" ");
+    const noun = nounOf(thread);
+    return { domain: "product", query: noun ?? clean(thread), category: noun, budgetMax: budget(thread), chips: [] };
+  }
   const route = last.match(/از\s+(.+?)\s+(?:برم|بریم|برگردم|برسم|تا|به)\s+(.+?)(?:\s+(?:و|،)|$)/);
   const kind = PLACE_KINDS.find((k) => last.includes(k)) ?? (/کفش/.test(last) && /فروشی|مغازه|حضوری/.test(last) ? "کفش فروشی" : null);
   if (/فال|حافظ/.test(last)) return { domain: "poem", query: "", chips: ["فال حافظ"] };
@@ -112,7 +118,9 @@ export async function agent(msgs: Msg[], area: Area): Promise<Answer> {
   if (last?.image && !process.env.MODEL_API_KEY) {
     return { kind: "message", chips: ["عکس"], text: "عکس را گرفتم، ولی الان نمی‌توانم عکس را بخوانم. اسم یا مدل کالا را بنویسید تا قیمتش را پیدا کنم.", next: [] };
   }
-  const plan = (await llmPlan(msgs, area)) ?? rulePlan(msgs);
+  const asked = msgs[msgs.length - 2];
+  const afterProductForm = asked?.role === "assistant" && asked.text.startsWith("[form:product]");
+  const plan = afterProductForm ? rulePlan(msgs) : (await llmPlan(msgs, area)) ?? rulePlan(msgs);
   const chips = plan.chips.slice(0, 5);
   const me = { lat: area.lat, lng: area.lng };
 
@@ -126,7 +134,7 @@ export async function agent(msgs: Msg[], area: Area): Promise<Answer> {
       if (!plan.brand || !plan.ageYears) {
         {
           return {
-            kind: "form", chips: [plan.category ?? "فروش", "فروش در دیوار"], title: `برای قیمت‌گذاری ${plan.category ?? "وسیله"}، این‌ها را بگویید:`,
+            kind: "form", topic: "sell", cta: "قیمت‌گذاری کن", chips: [plan.category ?? "فروش", "فروش در دیوار"], title: `برای قیمت‌گذاری ${plan.category ?? "وسیله"}، این‌ها را بگویید:`,
             fields: [
               ...(!plan.brand ? [{ key: "brand", type: "choice" as const, label: "برند", groups: APPLIANCE_BRANDS, other: true }] : []),
               ...(!plan.ageYears ? [{ key: "age", type: "number" as const, label: "چند سال کار کرده؟", unit: "سال", min: 0, max: 40 }] : []),
@@ -193,8 +201,31 @@ export async function agent(msgs: Msg[], area: Area): Promise<Answer> {
       return { kind: "results", chips: r.v.understood.length ? r.v.understood.slice(0, 5) : chips, title: r.v.items.length ? "اقامتگاه‌های پیشنهادی" : "اقامتگاهی با این مشخصات پیدا نشد", items: r.v.items, next: ["ارزون‌ترها رو بگو", "ویلای استخردار چی؟"] };
     }
     case "product": {
-      const max = plan.budgetMax ?? budget(last.text);
-      const base = plan.query || clean(last.text);
+      const thread = msgs.filter((m) => m.role === "user").map((m) => m.text).join(" ");
+      const max = plan.budgetMax ?? budget(last.text) ?? budget(thread);
+      const wear = wearOf(plan.category ?? plan.query ?? "") ?? wearOf(thread);
+      let base = plan.query || clean(last.text);
+      let picked: string[] = [];
+      if (wear) {
+        // Shoes and clothes need the kind, who it is for and the size before any card is worth showing.
+        const kind = WEAR[wear].kinds.flatMap((g) => g.options).find((o) => thread.includes(o)) ?? KIND_WORDS.find((w) => thread.includes(w));
+        const who = GENDER.find((g) => thread.includes(g) || thread.includes(g.replace("انه", "ونه")));
+        const size = toLatin(thread).match(/سایز\s*(\d{2})/)?.[1];
+        if (!kind || !who) {
+          return {
+            kind: "form", topic: "product", cta: "پیدا کن", chips: [wear, ...(max ? [`تا ${million(max)}`] : [])],
+            title: `برای اینکه ${wear} درست پیدا کنم، این‌ها را بگویید:`,
+            fields: [
+              ...(!kind ? [{ key: "kind", type: "choice" as const, label: `چه نوع ${wear}ی؟`, groups: WEAR[wear].kinds, other: true }] : []),
+              ...(!who ? [{ key: "who", type: "choice" as const, label: "برای", groups: [{ title: "", options: GENDER }], other: false }] : []),
+              ...(!size ? [{ key: "size", type: "number" as const, label: "سایز", unit: WEAR[wear].unit, min: WEAR[wear].min, max: WEAR[wear].max }] : []),
+              ...(!max ? [{ key: "budget", type: "text" as const, label: "بودجه (اختیاری)، مثلاً ۵ میلیون", optional: true }] : []),
+            ],
+          };
+        }
+        base = `${wear} ${kind === wear ? "" : kind} ${who}`.replace(/\s+/g, " ").trim();
+        picked = [wear, kind, who, ...(size ? [`سایز ${Number(size).toLocaleString("fa-IR")}`] : []), ...(max ? [`تا ${million(max)}`] : [])];
+      }
       const words = plan.brand && !base.includes(plan.brand) ? `${base} ${plan.brand}` : base;
       const [dk, tb] = await Promise.all([settled(digikala(words, max)), settled(torob(words, max))]);
       if (!dk.ok && !tb.ok) return fail(chips);
@@ -203,13 +234,27 @@ export async function agent(msgs: Msg[], area: Area): Promise<Answer> {
       // A named brand is a must: keep only its items when the stores have any.
       const names = plan.brand ? brandNames(plan.brand) : [];
       const branded = names.length ? fit.filter((x) => names.some((n) => x.title.toLowerCase().includes(n))) : fit;
-      const items = (branded.length ? branded : fit).slice(0, 9);
-      return { kind: "results", chips, title: items.length ? "قیمت‌ها در فروشگاه‌ها" : "نتیجه‌ی مرتبطی پیدا نشد", items, next: ["ارزون‌ترین کدومه؟", "فروشگاه حضوری نزدیکم داره؟"] };
+      const other = picked.includes("زنانه") ? /مردانه|بچگانه|پسرانه|دخترانه/ : picked.includes("مردانه") ? /زنانه|بچگانه|پسرانه|دخترانه/ : picked.includes("بچگانه") ? /مردانه|زنانه/ : null;
+      const items = (branded.length ? branded : fit).filter((x) => !other || !other.test(x.title)).slice(0, 9);
+      return { kind: "results", chips: picked.length ? picked.slice(0, 5) : chips, title: items.length ? "قیمت‌ها در فروشگاه‌ها" : "نتیجه‌ی مرتبطی پیدا نشد", items, next: ["ارزون‌ترین کدومه؟", "فروشگاه حضوری نزدیکم داره؟"] };
     }
     default:
       return { kind: "message", chips, text: plan.reply ?? "می‌توانم برایتان کالا و قیمت پیدا کنم، غذا و رستوران، جاهای نزدیک (سینما، داروخانه، فروشگاه)، مسیر، سفر و اقامت، یا فال حافظ بگیرم. چه چیزی لازم دارید؟", next: ["سینماهای نزدیک من", "یخچال تا ۶۰ میلیون", "فال حافظ"] };
   }
 }
+
+const GENDER = ["زنانه", "مردانه", "بچگانه"];
+const WEAR: Record<string, { kinds: { title: string; options: string[] }[]; unit: string; min: number; max: number }> = {
+  "کفش": { unit: "", min: 20, max: 48, kinds: [
+    { title: "روزمره", options: ["کتانی", "پیاده‌روی", "دویدن", "کوهنوردی"] },
+    { title: "مهمانی", options: ["رسمی", "مجلسی", "پاشنه‌بلند", "کالج"] },
+    { title: "راحتی", options: ["صندل", "بوت", "دمپایی"] },
+  ] },
+  "لباس": { unit: "", min: 34, max: 60, kinds: [{ title: "", options: ["مانتو", "کاپشن", "پیراهن", "شلوار", "تی‌شرت", "هودی"] }] },
+};
+const KIND_WORDS = ["کتونی", "اسپرت", "ورزشی", "پاشنه بلند", "بوت", "مانتو", "کاپشن", "پیراهن", "شلوار"];
+const wearOf = (t: string) => (/کفش|کتونی|کتانی|صندل|بوت/.test(t) ? "کفش" : /مانتو|کاپشن|پیراهن|شلوار|تی‌شرت|هودی|لباس(?! ?شویی)/.test(t) ? "لباس" : null);
+const million = (n: number) => (n >= 1e6 ? `${(n / 1e6).toLocaleString("fa-IR")} میلیون` : `${(n / 1e3).toLocaleString("fa-IR")} هزار`);
 
 const BRAND_LATIN: Record<string, string[]> = { "ال‌جی": ["lg", "ال جی", "الجی"], "سامسونگ": ["samsung"], "بوش": ["bosch"], "سیمنس": ["siemens"], "اسنوا": ["snowa"], "پاکشوما": ["pakshoma"], "امرسان": ["emersun"], "دوو": ["daewoo"], "هایسنس": ["hisense"], "بکو": ["beko"], "ایکس‌ویژن": ["x.vision", "xvision", "ایکس ویژن"], "جی‌پلاس": ["gplus", "جی پلاس"], "وستینگهاوس": ["westinghouse"] };
 function brandNames(b: string): string[] {
