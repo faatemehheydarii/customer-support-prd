@@ -109,9 +109,19 @@ export async function snappfood(q: string, at: { lat: number; lng: number }): Pr
 /* ---------- Jabama (jabama-mcp: its own Persian request parser, then the listing search) ---------- */
 export async function jabama(text: string): Promise<{ items: Item[]; understood: string[] }> {
   const parsed = await json<{ search_patch?: Record<string, unknown>; titles?: { title?: string }[] }>(await fetch("https://gw.jabama.com/api/taraaz/v1/search/descriptive/legacy", { method: "POST", headers: { "User-Agent": UA, Accept: "application/json", "Content-Type": "application/json", Referer: "https://www.jabama.com/" }, body: JSON.stringify({ requirement: text }), signal: T(), cache: "no-store" }));
-  const body = { "page-size": 9, "page-number": 1, ...(parsed.search_patch ?? {}) };
+  const patch = parsed.search_patch ?? {};
+  const loose = Object.fromEntries(Object.entries(patch).filter(([k]) => k !== "date" && k !== "price" && k !== "capacity"));
+  // Try the full parse first; if the dates or price leave nothing, relax them, then drop the parse altogether.
+  for (const extra of [patch, loose, {}]) {
+    const items = await jabamaList({ "page-size": 9, "page-number": 1, ...extra });
+    if (items.length) return { items, understood: (parsed.titles ?? []).map((t) => t.title ?? "").filter(Boolean) };
+  }
+  return { items: [], understood: (parsed.titles ?? []).map((t) => t.title ?? "").filter(Boolean) };
+}
+
+async function jabamaList(body: Record<string, unknown>): Promise<Item[]> {
   const data = await json<{ items?: { code?: string; name?: string; type?: string; image?: string; images?: string[]; location?: { city?: string; province?: string }; price?: { discountedPrice?: number; perNight?: number; isDefaultDate?: boolean; nights_count?: number }; rate_review?: { score?: number; count?: number }; capacity?: { base?: number } }[] }>(await fetch("https://gw.jabama.com/api/taraaz/v4/search/merchandising/legacy-plp/all?platform=desktop&allowEmptyCity=true&hasUnitRoom=true&guarantees=false", { method: "POST", headers: { "User-Agent": UA, Accept: "application/json", "Content-Type": "application/json", Referer: "https://www.jabama.com/" }, body: JSON.stringify(body), signal: T(10000), cache: "no-store" }));
-  const items = (data.items ?? []).map((it) => {
+  return (data.items ?? []).map((it) => {
     const total = it.price?.discountedPrice ? Math.round(it.price.discountedPrice / 10) : null;
     const night = it.price?.perNight ? Math.round(it.price.perNight / 10) : null;
     const dated = it.price && !it.price.isDefaultDate;
@@ -122,7 +132,6 @@ export async function jabama(text: string): Promise<{ items: Item[]; understood:
       image: it.image ?? it.images?.[0], rating: it.rate_review?.score ?? null,
     } as Item;
   }).filter((x) => x.title);
-  return { items, understood: (parsed.titles ?? []).map((t) => t.title ?? "").filter(Boolean) };
 }
 
 /* ---------- Ganjoor (ganjoor-mcp: /ganjoor/hafez/faal) ---------- */
@@ -132,4 +141,32 @@ export async function hafez(): Promise<{ title: string; couplets: string[]; url:
   const groups = new Map<number | string, string[]>();
   (p.verses ?? []).forEach((v, i) => { const k = v.coupletIndex ?? `s${i}`; groups.set(k, [...(groups.get(k) ?? []), v.text ?? ""]); });
   return { title: p.fullTitle ?? "فال حافظ", couplets: [...groups.values()].map((h) => h.join(" / ")).slice(0, 7), url: `https://ganjoor.net${p.fullUrl ?? ""}` };
+}
+
+/* ---------- Probe: the shape (not the content) of what a service answers, to debug from the Iranian server ---------- */
+export async function probe(service: string, q: string): Promise<unknown> {
+  const shape = (v: unknown, depth = 0): unknown => {
+    if (Array.isArray(v)) return depth > 3 ? `array(${v.length})` : { array: v.length, first: shape(v[0], depth + 1) };
+    if (v && typeof v === "object") return depth > 3 ? "object" : Object.fromEntries(Object.entries(v).slice(0, 25).map(([k, x]) => [k, shape(x, depth + 1)]));
+    return typeof v;
+  };
+  const go = async (url: string | URL, init?: RequestInit) => {
+    const r = await fetch(url, { ...init, headers: { "User-Agent": UA, Accept: "application/json", ...(init?.body ? { "Content-Type": "application/json" } : {}), ...(init?.headers ?? {}) }, signal: T(10000), cache: "no-store" });
+    const text = await r.text();
+    let body: unknown = text.slice(0, 200);
+    try { body = shape(JSON.parse(text)); } catch {}
+    return { status: r.status, body };
+  };
+  if (service === "snappfood") {
+    const u = new URL("https://snappfood.ir/search/api/v5/search");
+    for (const [k, v] of Object.entries({ lat: "35.7576", long: "51.37", query: q, page: "0", page_size: "40", optionalClient: "PWA", client: "PWA", deviceType: "PWA", appVersion: "6.0.0" })) u.searchParams.set(k, v);
+    return go(u, { headers: { Referer: "https://snappfood.ir/" } });
+  }
+  if (service === "jabama") {
+    const parse = await go("https://gw.jabama.com/api/taraaz/v1/search/descriptive/legacy", { method: "POST", body: JSON.stringify({ requirement: q }), headers: { Referer: "https://www.jabama.com/" } });
+    const raw = await fetch("https://gw.jabama.com/api/taraaz/v1/search/descriptive/legacy", { method: "POST", headers: { "User-Agent": UA, "Content-Type": "application/json", Referer: "https://www.jabama.com/" }, body: JSON.stringify({ requirement: q }), signal: T(), cache: "no-store" }).then((r) => r.json()).catch(() => null);
+    const list = await go("https://gw.jabama.com/api/taraaz/v4/search/merchandising/legacy-plp/all?platform=desktop&allowEmptyCity=true&hasUnitRoom=true&guarantees=false", { method: "POST", body: JSON.stringify({ "page-size": 3, "page-number": 1 }), headers: { Referer: "https://www.jabama.com/" } });
+    return { parse, patch: raw?.search_patch ?? null, list };
+  }
+  return { error: "unknown service" };
 }

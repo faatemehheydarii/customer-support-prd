@@ -36,3 +36,32 @@ describe("jooya rule reading", () => {
     expect(rulePlan([u("داروخانه نزدیک ونک کجاست")]).near).toBe("ونک");
   });
 });
+
+describe("jooya asks before showing shoes", () => {
+  it("a vague shoe request with a budget asks kind, who and size first", async () => {
+    vi.resetModules();
+    vi.doMock("./services", () => ({ digikala: vi.fn(async () => []), torob: vi.fn(async () => []), divar: vi.fn(), geocode: vi.fn(), places: vi.fn(), snappfood: vi.fn(), jabama: vi.fn(), hafez: vi.fn() }));
+    const { agent } = await import("./agent");
+    const a = await agent([u("یه کفش می‌خوام، بودجه‌م هم ۵ میلیون تومنه")], { name: "ونک", lat: 35.75, lng: 51.41 });
+    expect(a.kind).toBe("form");
+    if (a.kind !== "form") return;
+    expect(a.topic).toBe("product");
+    expect(a.fields.map((f) => f.key)).toEqual(["kind", "who", "size"]);
+  });
+  it("after the form it searches with kind and who, and keeps the budget", async () => {
+    vi.resetModules();
+    const digikala = vi.fn(async () => [
+      { title: "کفش کتانی زنانه مدل A", price: 3_000_000, source: "دیجی‌کالا" },
+      { title: "کفش کتانی مردانه مدل B", price: 2_000_000, source: "دیجی‌کالا" },
+      { title: "کفش کتانی زنانه مدل C", price: 9_000_000, source: "دیجی‌کالا" },
+    ]);
+    vi.doMock("./services", () => ({ digikala, torob: vi.fn(async () => []), divar: vi.fn(), geocode: vi.fn(), places: vi.fn(), snappfood: vi.fn(), jabama: vi.fn(), hafez: vi.fn() }));
+    const { agent } = await import("./agent");
+    const a = await agent([u("یه کفش می‌خوام، بودجه‌م هم ۵ میلیون تومنه"), { role: "assistant", text: "[form:product] برای اینکه کفش درست پیدا کنم" }, u("کتانی · زنانه · سایز 38")], { name: "ونک", lat: 35.75, lng: 51.41 });
+    expect(digikala).toHaveBeenCalledWith("کفش کتانی زنانه", 5_000_000);
+    expect(a.kind).toBe("results");
+    if (a.kind !== "results") return;
+    expect(a.items.map((i) => i.title)).toEqual(["کفش کتانی زنانه مدل A"]);
+    expect(a.chips).toContain("سایز ۳۸");
+  });
+});
