@@ -150,7 +150,8 @@ export async function agent(msgs: Msg[], area: Area): Promise<Answer> {
       const words = [plan.category ?? "", plan.brand ?? "", plan.query.includes("ساید") ? "ساید" : ""].filter(Boolean).join(" ").trim();
       const r = await settled(divar(words || plan.query));
       if (!r.ok) return fail(chips);
-      const items = relevant(r.v, plan.category, plan.query).filter((x) => x.price && !/خریدار|خرید\s|فروشگاه|تعمیر/.test(x.title));
+      const seenAd = new Set<string>();
+      const items = relevant(r.v, plan.category, plan.query).filter((x) => x.price && usedAd(x.title) && !seenAd.has(`${x.title}|${x.price}`) && seenAd.add(`${x.title}|${x.price}`));
       const prices = items.map((x) => x.price!).sort((a, b) => a - b);
       const at = (p: number) => prices[Math.min(prices.length - 1, Math.floor(p * prices.length))];
       // Older appliances sell below the market middle: a light age discount, stated as an estimate.
@@ -159,7 +160,7 @@ export async function agent(msgs: Msg[], area: Area): Promise<Answer> {
         kind: "results", chips: [plan.category ?? "", plan.brand ?? "", plan.ageYears ? `${plan.ageYears.toLocaleString("fa-IR")} سال کار` : "", "دیوار"].filter(Boolean),
         title: items.length ? `آگهی‌های مشابه در تهران` : "آگهی مشابهی پیدا نشد",
         items: items.slice(0, 9), next: ["متن آگهی رو برام بنویس", "قیمت نوِ همین مدل چنده؟"],
-        ...(prices.length >= 3 ? { range: { low: Math.round(at(0.25) * k), mid: Math.round(at(0.5) * k), high: Math.round(at(0.75) * k), n: prices.length } } : {}),
+        ...(prices.length >= 3 && at(0.75) > at(0.25) ? { range: { low: Math.round(at(0.25) * k), mid: Math.round(at(0.5) * k), high: Math.round(at(0.75) * k), n: prices.length } } : {}),
       };
     }
     case "food": {
@@ -251,6 +252,8 @@ export async function agent(msgs: Msg[], area: Area): Promise<Answer> {
 }
 
 const FOOD = /برگر|پیتزا|ساندویچ|کباب|سوشی|جوجه|فست ?فود|غذا|چلو|پاستا|سالاد|شاورما|هات ?داگ/;
+/** Ads for the same thing second-hand: no buyers, shops, repairs, or new boxed units. */
+const usedAd = (title: string) => !/خریدار|خرید\s|فروشگاه|تعمیر|آکبند|اکبند|نو\s|صفر|کارتن|گارانتی/.test(title);
 const GENDER = ["زنانه", "مردانه", "بچگانه"];
 const WEAR: Record<string, { kinds: { title: string; options: string[] }[]; unit: string; min: number; max: number }> = {
   "کفش": { unit: "", min: 20, max: 48, kinds: [
@@ -274,7 +277,8 @@ function brandNames(b: string): string[] {
 async function listing(msgs: Msg[]): Promise<Answer> {
   const p = rulePlan(msgs.filter((m) => m.role === "user").length ? [{ role: "user", text: msgs.filter((m) => m.role === "user").map((m) => m.text).join(" · ") }] : msgs);
   const thread = msgs.filter((m) => m.role === "user").map((m) => m.text).join(" ");
-  const cat = p.category ?? nounOf(thread) ?? "یخچال";
+  const found = p.category ?? nounOf(thread) ?? "یخچال";
+  const cat = /ساید/.test(found) ? "یخچال" : found;
   const brand = p.brand ?? "";
   const age = p.ageYears ?? null;
   const size = toLatin(thread).match(/(\d{2})\s*فوت/)?.[1];
@@ -282,7 +286,7 @@ async function listing(msgs: Msg[]): Promise<Answer> {
   let price: number | null = null;
   const r = await settled(divar([cat, brand, sbs ? "ساید" : ""].filter(Boolean).join(" ")));
   if (r.ok) {
-    const ps = r.v.filter((x) => x.price && !/خریدار|خرید\s|فروشگاه|تعمیر/.test(x.title)).map((x) => x.price!).sort((a, b) => a - b);
+    const ps = r.v.filter((x) => x.price && usedAd(x.title)).map((x) => x.price!).sort((a, b) => a - b);
     if (ps.length >= 3) price = Math.round((ps[Math.floor(ps.length / 2)] * ((age ?? 0) > 10 ? 0.8 : (age ?? 0) > 5 ? 0.9 : 1)) / 1e6) * 1e6;
   }
   const n = (x: number) => x.toLocaleString("fa-IR");
