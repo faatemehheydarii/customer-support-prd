@@ -124,9 +124,10 @@ const KEYS: [string, string[]][] = [
   ["suit", ["کت", "شلوار", "لباس"]],
   ["voice", ["مترو", "مسیر"]],
   ["poem", ["فال", "حافظ", "شعر"]],
-  ["image", ["عکس", "کفش"]],
+  ["image", ["این عکس", "از روی عکس", "کفش"]],
 ];
 /** Which prepared sample fits the words; null means «search live». */
 export function matchScenario(q: string): string | null {
+  if (/بفروش|فروش|دیوار|دست ?دوم/.test(q)) return null; // selling: live Divar search
   return KEYS.find(([, ws]) => ws.some((w) => q.includes(w)))?.[0] ?? null;
 }
