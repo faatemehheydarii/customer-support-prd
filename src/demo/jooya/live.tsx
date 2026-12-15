@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpLeftIcon, BookOpenIcon, StarIcon, TagIcon } from "lucide-react";
+import { ArrowUpLeftIcon, BedDoubleIcon, BookOpenIcon, MapPinIcon, ShoppingBagIcon, StarIcon, TagIcon, TicketIcon, UtensilsIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Answer, FormField } from "@/server/jooya/agent";
 import { fa } from "../ui/bits";
-import { BotBubble, Dots, FollowScroll, UserBubble } from "../ui/chat";
+import { BotBubble, FollowScroll, UserBubble } from "../ui/chat";
 import { JooyaComposer, type Outgoing } from "./composer";
 import { PinMap } from "./pin-map";
 
@@ -67,7 +67,7 @@ function TurnView({ turn, latest, onSay }: { turn: Turn; latest: boolean; onSay:
         {turn.user.image && <img src={turn.user.image} alt="عکس شما" className="max-h-48 w-fit rounded-2xl object-cover" />}
         {turn.user.text && <span>{turn.user.text}</span>}
       </UserBubble>
-      {turn.answer === undefined && <BotBubble className="flex items-center gap-2 text-[14px] text-[#665c52]">دارم می‌گردم <Dots /></BotBubble>}
+      {turn.answer === undefined && <Seeking />}
       {turn.answer === "error" && <BotBubble>الان جواب نگرفتم. دوباره بپرسید یا کمی بعد امتحان کنید.</BotBubble>}
       {a && a.chips.length > 0 && <span className="flex flex-wrap gap-1.5">{a.chips.map((c) => <span key={c} className="demo-pop rounded-full bg-lime px-2.5 py-1 text-[12px] font-semibold">{c}</span>)}</span>}
       {a?.kind === "message" && <BotBubble>{a.text}</BotBubble>}
@@ -181,5 +181,27 @@ function FormCard({ a, active, onSubmit }: { a: Extract<Answer, { kind: "form" }
       {!lock && <button type="button" disabled={!ready} onClick={submit} className="mt-4 rounded-full bg-[#1a1714] px-5 py-2.5 text-[14px] font-bold text-[#f7f2ea] disabled:opacity-40">قیمت‌گذاری کن</button>}
       <span className="mt-2 block text-[12px] text-[#8a7d6d]">یا جواب را در کادر پایین بنویسید یا بگویید.</span>
     </BotBubble>
+  );
+}
+
+/**
+ * Waiting (Ava, Dec 14): a small lens glides back and forth over everyday things — food, places, shopping, stays,
+ * tickets. Says «searching across your everyday needs» without words about machinery.
+ */
+const THINGS = [UtensilsIcon, MapPinIcon, ShoppingBagIcon, BedDoubleIcon, TicketIcon];
+const LINES = ["دارم می‌گردم", "دارم مقایسه می‌کنم", "تقریباً آماده است"];
+function Seeking() {
+  const [i, setI] = useState(0);
+  useEffect(() => { const t = setInterval(() => setI((x) => Math.min(x + 1, LINES.length - 1)), 2600); return () => clearInterval(t); }, []);
+  return (
+    <div role="status" aria-label="در حال جستجو" className="demo-rise flex w-fit items-center gap-4 rounded-[22px] rounded-es-md bg-[#fbf8f3] px-4 py-3 shadow-[0_1px_0_rgba(26,23,20,.06)]">
+      <span className="jy-seek relative flex h-9 items-center gap-2.5 px-1" aria-hidden>
+        {THINGS.map((I, k) => <I key={k} className="jy-thing size-[18px]" strokeWidth={1.8} />)}
+        <span className="jy-lens absolute top-1/2 size-8 -translate-y-1/2 rounded-full border-[2.5px] border-[#1a1714] bg-lime/35">
+          <span className="absolute -bottom-[7px] -left-[5px] h-[3px] w-[9px] rotate-[45deg] rounded-full bg-[#1a1714]" />
+        </span>
+      </span>
+      <span key={i} className="demo-rise text-[14px] text-[#665c52]">{LINES[i]}…</span>
+    </div>
   );
 }
