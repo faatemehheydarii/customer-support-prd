@@ -13,7 +13,7 @@
     "db:seed": "tsx prisma/seed/index.ts",
     "db:reset": "tsx prisma/seed/index.ts",
     "account": "tsx scripts/account.ts",
-    "prebuild": "node scripts/db/bundle-sql.cjs",
+    "prebuild": "node scripts/db/bundle-sql.cjs && node scripts/fast-build.cjs",
     "typecheck": "tsc --noEmit -p tsconfig.check.json"
   },
   "dependencies": {
