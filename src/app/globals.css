@@ -49,7 +49,8 @@
 
 @theme inline {
   --font-sans: var(--font-estedad), var(--font-vazirmatn), Tahoma, system-ui, sans-serif;
-  --font-display: var(--font-lalezar), var(--font-estedad), Tahoma, sans-serif;
+  /* Titles in Estedad, heavy (Ava, Dec 14: Lalezar dropped). */
+  --font-display: var(--font-estedad), var(--font-vazirmatn), Tahoma, sans-serif;
   --color-lime: var(--lime);
   --color-lime-deep: var(--lime-deep);
   --color-ink-soft: var(--ink-soft);
@@ -210,3 +211,6 @@ textarea::-webkit-scrollbar-track { margin: 8px 0; }
 @media (prefers-reduced-motion: reduce) { .voice-bar { animation: none; height: 14px; } }
 @keyframes progress-fill { from { width: 0; } to { width: 100%; } }
 .progress-fill { animation: progress-fill linear both; }
+
+/* Display titles: Estedad needs a heavy weight and slightly tighter lines to read as a headline. */
+.font-display { font-weight: 800; letter-spacing: -0.01em; }
