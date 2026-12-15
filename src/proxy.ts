@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { canEnter, panelOf } from "@/lib/panels";
+import { DEMO_COOKIE, DEMO_PATHS, demoOpen } from "@/lib/demo-pass";
 
 // Panel gate (ENV-40a/b). Reads the session through Better Auth's own endpoint, so the user's
 // roles and active flag come fresh from the database. Pages only; API routes check with guards.ts.
@@ -7,6 +8,11 @@ import { canEnter, panelOf } from "@/lib/panels";
 const V2_STORE_PAGES = /^\/store\/(products|attributes|inventory|knowledge|settings|report)(\/|$)/;
 
 export async function proxy(req: NextRequest) {
+  if (DEMO_PATHS.test(req.nextUrl.pathname)) {
+    if (await demoOpen(req.cookies.get(DEMO_COOKIE)?.value)) return NextResponse.next();
+    if (req.nextUrl.pathname.startsWith("/api/")) return NextResponse.json({ error: "locked" }, { status: 401 });
+    return NextResponse.redirect(new URL(`/enter?next=${encodeURIComponent(req.nextUrl.pathname + req.nextUrl.search)}`, req.nextUrl.origin));
+  }
   if (V2_STORE_PAGES.test(req.nextUrl.pathname)) return NextResponse.redirect(new URL("/store", req.nextUrl.origin));
   const panel = panelOf(req.nextUrl.pathname);
   if (!panel) return NextResponse.next();
@@ -37,4 +43,4 @@ export async function proxy(req: NextRequest) {
 }
 
 // The admin panel guards itself on the server (src/app/admin/access.ts, Codex); this gate covers the store panel.
-export const config = { matcher: ["/store", "/store/:path*"] };
+export const config = { matcher: ["/store", "/store/:path*", "/present", "/present/:path*", "/jooya", "/jooya/:path*", "/api/jooya/:path*"] };
