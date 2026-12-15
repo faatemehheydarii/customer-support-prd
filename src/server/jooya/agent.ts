@@ -47,7 +47,7 @@ async function llmPlan(msgs: Msg[], area: Area): Promise<Plan | null> {
   const sys = [
     "You read a Persian conversation with Jooya, a conversational search engine for everyday needs in Iran. Decide what the LAST user turn wants, using earlier turns only for context (the person may switch topic at any time). Reply with JSON only.",
     'Schema: {"domain":"product|sell|food|place|route|travel|poem|chat","query":string,"category"?:string,"budgetMax"?:number,"brand"?:string,"ageYears"?:number,"near"?:string,"from"?:string,"to"?:string,"reply"?:string,"chips":string[]}',
-    "product = wants to buy or compare prices of a product (query: the product words only, e.g. «یخچال ساید بای ساید ال‌جی»). sell = wants to sell something they own second-hand (category = the item, brand, ageYears in years). food = order food / restaurants delivering (query: the dish or kind, e.g. «برگر» or «پیتزا»). place = find physical places near them or near a named place (category: the kind of place in Persian, e.g. «سینما», «کفش فروشی», «داروخانه»; near: a named place if given). route = going from one place to another, optionally looking for places on the way (from, to, category). travel = trip, stay, villa or hotel (query: the full Persian request). poem = Hafez fortune or poetry. chat = anything else (reply: one short helpful Persian sentence about what Jooya can do for it).",
+    "product = wants to buy or compare prices of a product (query: the product words only, e.g. «یخچال ساید بای ساید ال‌جی»). sell = wants to sell something they own second-hand (category = the item, brand, ageYears in years). food = order food / restaurants delivering (query: the dish or kind, e.g. «برگر» or «پیتزا»). place = find physical places near them or near a named place (category: the kind of place in Persian, e.g. «سینما», «کفش فروشی», «داروخانه»; near: a named place if given). route = going from one place to another, optionally looking for places on the way (from, to, category). travel = trip, stay, villa or hotel (query: the full Persian request). poem = Hafez fortune or poetry. chat = anything else (reply: one short, warm Persian sentence about what can be done for it; never introduce yourself or use a name).",
     "budgetMax in Toman (۶۰ میلیون = 60000000, ۵۰۰ هزار = 500000). chips: 2-5 very short Persian tags of what you understood (e.g. «سینما», «نزدیک شهرک غرب»). Only what the person said; never invent brands, ages or budgets.",
     `The person's area is ${area.name}. If they attached a photo, identify the product in it and use domain product with query = the product name/type in Persian.`,
   ].join("\n");
@@ -138,7 +138,7 @@ export async function agent(msgs: Msg[], area: Area): Promise<Answer> {
       const words = [plan.category ?? "", plan.brand ?? "", plan.query.includes("ساید") ? "ساید" : ""].filter(Boolean).join(" ").trim();
       const r = await settled(divar(words || plan.query));
       if (!r.ok) return fail(chips);
-      const items = relevant(r.v, plan.category, plan.query).filter((x) => x.price);
+      const items = relevant(r.v, plan.category, plan.query).filter((x) => x.price && !/خریدار|خرید\s|فروشگاه|تعمیر/.test(x.title));
       const prices = items.map((x) => x.price!).sort((a, b) => a - b);
       const at = (p: number) => prices[Math.min(prices.length - 1, Math.floor(p * prices.length))];
       // Older appliances sell below the market middle: a light age discount, stated as an estimate.
@@ -151,17 +151,26 @@ export async function agent(msgs: Msg[], area: Area): Promise<Answer> {
       };
     }
     case "food": {
-      const r = await settled(snappfood(plan.query || "فست فود", me));
-      if (!r.ok) return fail(chips);
-      const items = r.v.filter((x) => !plan.budgetMax || !x.price || x.price <= plan.budgetMax);
-      return { kind: "results", chips, title: items.length ? `رستوران‌های باز که به ${area.name} می‌فرستند` : "رستوران بازی با این مشخصات پیدا نشد", items, next: ["ارزون‌ترش رو بگو", "پیتزا چی؟", "کافه‌های نزدیکم کجان؟"] };
+      const dish = plan.query || "فست فود";
+      const r = await settled(snappfood(dish, me));
+      // «زیر ۳۰۰ تومن» in speech means 300 thousand toman.
+      const cap = plan.budgetMax && plan.budgetMax < 5000 ? plan.budgetMax * 1000 : plan.budgetMax;
+      const items = r.ok ? r.v.filter((x) => !cap || !x.price || x.price <= cap) : [];
+      if (items.length) return { kind: "results", chips, title: `رستوران‌های باز که به ${area.name} می‌فرستند`, items, next: ["ارزون‌ترش رو بگو", "پیتزا چی؟", "کافه‌های نزدیکم کجان؟"] };
+      // No delivery answer: show the places on the map that serve it, so the person still has somewhere to go.
+      const near = await settled(places(dish, me, 3));
+      if (!near.ok || !near.v.length) return { kind: "results", chips, title: "الان رستوران بازی با این مشخصات پیدا نکردم", items: [], next: ["فست فود چی؟", "کافه‌های نزدیکم کجان؟"] };
+      return { kind: "results", chips, title: `${dish} نزدیک ${area.name}`, items: near.v, map: { me, points: near.v.filter((x) => x.lat).map((x) => ({ lat: x.lat!, lng: x.lng!, label: x.title })) }, next: ["ارزون‌ترش رو بگو", "کافه‌های نزدیکم کجان؟"] };
     }
     case "place": {
       const center = plan.near ? (await settled(geocode(plan.near, me))) : null;
       const at = center && center.ok && center.v ? center.v : me;
       const kind = plan.category || plan.query;
-      const r = await settled(places(kind, at, 3));
-      if (!r.ok) return fail(chips);
+      const got = await settled(places(kind, at, 3));
+      if (!got.ok) return fail(chips);
+      const head = kind.split(/\s/)[0];
+      const named = got.v.filter((x) => x.title.includes(head));
+      const r = { ok: true as const, v: named.length >= 3 ? named : got.v };
       return { kind: "results", chips, title: r.v.length ? `${kind} ${plan.near ? `نزدیک ${plan.near}` : `نزدیک ${area.name}`}` : `${kind} در این محدوده پیدا نشد`, items: r.v, map: { me: plan.near ? undefined : me, points: r.v.filter((x) => x.lat).map((x) => ({ lat: x.lat!, lng: x.lng!, label: x.title })) }, next: [`${kind} دیگه‌ای دورتر`, "مسیرش رو نشون بده"] };
     }
     case "route": {
@@ -185,16 +194,27 @@ export async function agent(msgs: Msg[], area: Area): Promise<Answer> {
     }
     case "product": {
       const max = plan.budgetMax ?? budget(last.text);
-      const words = plan.query || clean(last.text);
+      const base = plan.query || clean(last.text);
+      const words = plan.brand && !base.includes(plan.brand) ? `${base} ${plan.brand}` : base;
       const [dk, tb] = await Promise.all([settled(digikala(words, max)), settled(torob(words, max))]);
       if (!dk.ok && !tb.ok) return fail(chips);
       const all = [...(dk.ok ? dk.v : []), ...(tb.ok ? tb.v : [])];
-      const items = relevant(all, plan.category ?? nounOf(words), last.text).filter((x) => !max || !x.price || x.price <= max).slice(0, 9);
+      const fit = relevant(all, plan.category ?? nounOf(words), last.text).filter((x) => !max || !x.price || x.price <= max);
+      // A named brand is a must: keep only its items when the stores have any.
+      const names = plan.brand ? brandNames(plan.brand) : [];
+      const branded = names.length ? fit.filter((x) => names.some((n) => x.title.toLowerCase().includes(n))) : fit;
+      const items = (branded.length ? branded : fit).slice(0, 9);
       return { kind: "results", chips, title: items.length ? "قیمت‌ها در فروشگاه‌ها" : "نتیجه‌ی مرتبطی پیدا نشد", items, next: ["ارزون‌ترین کدومه؟", "فروشگاه حضوری نزدیکم داره؟"] };
     }
     default:
       return { kind: "message", chips, text: plan.reply ?? "می‌توانم برایتان کالا و قیمت پیدا کنم، غذا و رستوران، جاهای نزدیک (سینما، داروخانه، فروشگاه)، مسیر، سفر و اقامت، یا فال حافظ بگیرم. چه چیزی لازم دارید؟", next: ["سینماهای نزدیک من", "یخچال تا ۶۰ میلیون", "فال حافظ"] };
   }
+}
+
+const BRAND_LATIN: Record<string, string[]> = { "ال‌جی": ["lg", "ال جی", "الجی"], "سامسونگ": ["samsung"], "بوش": ["bosch"], "سیمنس": ["siemens"], "اسنوا": ["snowa"], "پاکشوما": ["pakshoma"], "امرسان": ["emersun"], "دوو": ["daewoo"], "هایسنس": ["hisense"], "بکو": ["beko"], "ایکس‌ویژن": ["x.vision", "xvision", "ایکس ویژن"], "جی‌پلاس": ["gplus", "جی پلاس"], "وستینگهاوس": ["westinghouse"] };
+function brandNames(b: string): string[] {
+  const k = b.replace(/\s/g, "\u200c");
+  return [b, k, b.replace(/\u200c/g, " "), ...(BRAND_LATIN[k] ?? BRAND_LATIN[b] ?? [])].map((x) => x.toLowerCase());
 }
 
 function fail(chips: string[]): Answer {
