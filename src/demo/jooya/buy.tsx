@@ -114,7 +114,7 @@ export function BuyFlow({ first, pool, size, area }: { first: Item; pool: Item[]
             <Row k="کالا" v={toman(price)} />
             <Row k="ارسال" v={ship ? toman(ship) : "رایگان"} />
             <Row k="تحویل" v={`۲ تا ۳ روز کاری · ${spot?.name.split("،")[0] ?? area.name}`} />
-            <Row k="درگاه" v="درگاه امن بانکی (انتخاب خودکار، بدون کارمزد برای شما)" />
+            <Row k="درگاه" v="پی‌پینگ (در نسخه‌ی واقعی) · انتخاب خودکار، بدون کارمزد برای شما" />
             <div className="mt-1 flex justify-between border-t border-[#1a1714]/10 pt-2 text-[15px] font-black"><dt>جمع</dt><dd>{toman(price + ship)}</dd></div>
           </dl>
           {step === "summary" && <span className="mt-3 flex"><Btn lime onClick={() => setStep("pay")}><LockIcon className="size-4" />رفتن به پرداخت</Btn></span>}
