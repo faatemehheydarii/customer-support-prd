@@ -198,7 +198,7 @@ function Seeking() {
       <span className="jy-seek relative flex h-9 items-center gap-2.5 px-1" aria-hidden>
         {THINGS.map((I, k) => <I key={k} className="jy-thing size-[18px]" strokeWidth={1.8} />)}
         <span className="jy-lens absolute top-1/2 size-8 -translate-y-1/2 rounded-full border-[2.5px] border-[#1a1714] bg-lime/35">
-          <span className="absolute -bottom-[7px] -left-[5px] h-[3px] w-[9px] rotate-[45deg] rounded-full bg-[#1a1714]" />
+          <span className="absolute start-auto left-1/2 top-1/2 -mt-[1.5px] h-[3px] w-[10px] rounded-full bg-[#1a1714]" style={{ transformOrigin: "0 50%", transform: "rotate(135deg) translateX(14px)" }} />
         </span>
       </span>
       <span key={i} className="demo-rise text-[14px] text-[#665c52]">{LINES[i]}…</span>
