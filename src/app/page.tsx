@@ -72,7 +72,7 @@ export default async function Landing() {
           <div className={`${WRAP} grid grid-cols-1 items-center gap-12 pb-20 pt-12 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-14 lg:pt-16`}>
             <div className="flex flex-col gap-6">
               <span className="inline-flex w-fit items-center gap-2 rounded-full bg-card px-4 py-1.5 text-label shadow-sm"><span className="live-dot" />دستیار خرید و پشتیبانی لوازم خانگی</span>
-              <h1 className="font-display text-[34px] leading-[1.35] sm:text-[42px] md:text-[56px]">از انتخاب تا بعد از خرید،<br className="max-sm:hidden" /> یک دستیار برای لوازم خانگی</h1>
+              <h1 className="font-display text-[32px] leading-[1.35] sm:text-[40px] md:text-[48px]">از انتخاب تا بعد از خرید،<br className="max-sm:hidden" /> یک دستیار برای لوازم خانگی</h1>
               <ul className="flex flex-col gap-2.5">
                 {JOBS.map((j) => (
                   <li key={j.text} className="flex items-center gap-3 text-body-lg">

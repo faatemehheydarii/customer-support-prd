@@ -19,15 +19,6 @@ const estedad = localFont({
   display: "swap",
 });
 
-const lalezar = localFont({
-  src: [
-    { path: "../assets/fonts/Lalezar-Arabic.woff2", weight: "400" },
-    { path: "../assets/fonts/Lalezar-Latin.woff2", weight: "400" },
-  ],
-  variable: "--font-lalezar",
-  display: "swap",
-});
-
 export const metadata: Metadata = {
   title: "خانه‌آرا — دستیار خرید و پشتیبانی لوازم خانگی",
   description: "نیازتان را بگویید؛ خانه‌آرا از فروشگاه‌های همکار سه گزینه مناسب با قیمت به‌روز پیشنهاد می‌دهد.",
@@ -35,7 +26,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fa" dir="rtl" className={`${vazirmatn.variable} ${estedad.variable} ${lalezar.variable} h-full antialiased`}>
+    <html lang="fa" dir="rtl" className={`${vazirmatn.variable} ${estedad.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         {children}
         <Toaster position="top-center" dir="rtl" />
