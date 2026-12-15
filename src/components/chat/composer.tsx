@@ -1,6 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
-import { ImagePlusIcon, SendIcon } from "lucide-react";
+import { ImagePlusIcon, MicIcon, SendIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { faNumber } from "@/lib/format";
 import { T } from "./texts";
@@ -13,6 +13,21 @@ const COUNTER_FROM = 900;
 export function Composer({ onSend, onImage, sendDisabled }: { onSend: (text: string) => void; onImage?: (file: File) => void; sendDisabled: boolean }) {
   const [text, setText] = useState("");
   const file = useRef<HTMLInputElement>(null);
+  const [rec, setRec] = useState<"off" | "on" | "none">("off");
+  // Voice (Ava, Dec 15): Persian speech fills the box; the person can fix it before sending.
+  const listen = () => {
+    type SR = { lang: string; interimResults: boolean; onresult: (e: { results: ArrayLike<{ 0: { transcript: string } }> }) => void; onerror: () => void; onend: () => void; start: () => void };
+    const W = window as unknown as { SpeechRecognition?: new () => SR; webkitSpeechRecognition?: new () => SR };
+    const Ctor = W.SpeechRecognition ?? W.webkitSpeechRecognition;
+    if (!Ctor) { setRec("none"); setTimeout(() => setRec("off"), 3500); return; }
+    try {
+      const r = new Ctor(); r.lang = "fa-IR"; r.interimResults = true;
+      const before = text ? `${text} ` : "";
+      r.onresult = (e) => setText(before + Array.from(e.results).map((x) => x[0].transcript).join(""));
+      r.onerror = () => setRec("off"); r.onend = () => setRec("off");
+      setRec("on"); r.start();
+    } catch { setRec("off"); }
+  };
   const tooLong = text.length > MAX;
   const empty = text.trim().length === 0;
   const canSend = !empty && !tooLong && !sendDisabled;
@@ -62,11 +77,15 @@ export function Composer({ onSend, onImage, sendDisabled }: { onSend: (text: str
           aria-invalid={tooLong}
           className="max-h-[134px] min-h-11 flex-1 resize-none bg-transparent px-2 py-2.5 text-body-lg leading-6 outline-none field-sizing-content aria-invalid:text-destructive"
         />
+        <Button size="icon" variant="ghost" onClick={listen} disabled={sendDisabled || rec === "on"} aria-label="گفتن با صدا" title="گفتن با صدا" className={`size-11 shrink-0 rounded-full [&_svg]:size-5 ${rec === "on" ? "animate-pulse bg-primary/15 text-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+          <MicIcon strokeWidth={2} />
+        </Button>
         <Button size="icon" onClick={submit} disabled={!canSend} aria-label={T.send} className="size-11 shrink-0 rounded-full [&_svg]:size-5 disabled:bg-secondary disabled:text-foreground/50 disabled:opacity-100">
           <SendIcon className="-scale-x-100" strokeWidth={2} />
         </Button>
       </div>
       </div>
+      {rec !== "off" && <div className="mt-1 text-caption text-muted-foreground">{rec === "on" ? "دارم گوش می‌دهم… بعد از تمام شدن، متن را ببینید و بفرستید." : "این مرورگر تشخیص گفتار ندارد. با کروم امتحان کنید."}</div>}
       {(text.length >= COUNTER_FROM || tooLong) && (
         <div className="mt-1 flex justify-between gap-2 text-caption">
           <span className="text-destructive">{tooLong ? T.tooLong : ""}</span>

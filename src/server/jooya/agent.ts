@@ -17,7 +17,8 @@ export type Answer =
   | { kind: "form"; topic: "sell" | "product"; cta: string; chips: string[]; title: string; fields: FormField[] }
   | { kind: "results"; chips: string[]; title: string; items: Item[]; map?: { points: { lat: number; lng: number; label: string }[]; me?: { lat: number; lng: number }; line?: { lat: number; lng: number }[] }; range?: { low: number; mid: number; high: number; n: number }; next: string[] }
   | { kind: "poem"; chips: string[]; title: string; couplets: string[]; url: string; next: string[] }
-  | { kind: "message"; chips: string[]; text: string; next: string[] };
+  | { kind: "message"; chips: string[]; text: string; next: string[] }
+  | { kind: "listing"; chips: string[]; title: string; adTitle: string; adText: string; price: number | null; postUrl: string; next: string[] };
 
 const DOMAINS = ["product", "sell", "food", "place", "route", "travel", "poem", "chat"] as const;
 const planSchema = z.object({
@@ -118,6 +119,8 @@ export async function agent(msgs: Msg[], area: Area): Promise<Answer> {
   if (last?.image && !process.env.MODEL_API_KEY) {
     return { kind: "message", chips: ["عکس"], text: "عکس را گرفتم، ولی الان نمی‌توانم عکس را بخوانم. اسم یا مدل کالا را بنویسید تا قیمتش را پیدا کنم.", next: [] };
   }
+  const sold = msgs.some((m) => m.role === "assistant" && (m.text.startsWith("[form:sell]") || m.text.startsWith("[sell]")));
+  if (sold && /متن آگهی|آگهی(ش)? ?(رو|را)? ?(بنویس|بذار|بزار|ثبت|کن)|ثبت (در|تو) دیوار|آگهیش کن/.test(last?.text ?? "")) return listing(msgs);
   const asked = msgs[msgs.length - 2];
   const afterProductForm = asked?.role === "assistant" && asked.text.startsWith("[form:product]");
   const plan = afterProductForm ? rulePlan(msgs) : (await llmPlan(msgs, area)) ?? rulePlan(msgs);
@@ -265,6 +268,32 @@ const BRAND_LATIN: Record<string, string[]> = { "ال‌جی": ["lg", "ال جی
 function brandNames(b: string): string[] {
   const k = b.replace(/\s/g, "\u200c");
   return [b, k, b.replace(/\u200c/g, " "), ...(BRAND_LATIN[k] ?? BRAND_LATIN[b] ?? [])].map((x) => x.toLowerCase());
+}
+
+/** A ready Divar ad from what the person told us; they post it themselves (the Divar service only reads). */
+async function listing(msgs: Msg[]): Promise<Answer> {
+  const p = rulePlan(msgs.filter((m) => m.role === "user").length ? [{ role: "user", text: msgs.filter((m) => m.role === "user").map((m) => m.text).join(" · ") }] : msgs);
+  const thread = msgs.filter((m) => m.role === "user").map((m) => m.text).join(" ");
+  const cat = p.category ?? nounOf(thread) ?? "یخچال";
+  const brand = p.brand ?? "";
+  const age = p.ageYears ?? null;
+  const size = toLatin(thread).match(/(\d{2})\s*فوت/)?.[1];
+  const sbs = /ساید/.test(thread);
+  let price: number | null = null;
+  const r = await settled(divar([cat, brand, sbs ? "ساید" : ""].filter(Boolean).join(" ")));
+  if (r.ok) {
+    const ps = r.v.filter((x) => x.price && !/خریدار|خرید\s|فروشگاه|تعمیر/.test(x.title)).map((x) => x.price!).sort((a, b) => a - b);
+    if (ps.length >= 3) price = Math.round((ps[Math.floor(ps.length / 2)] * ((age ?? 0) > 10 ? 0.8 : (age ?? 0) > 5 ? 0.9 : 1)) / 1e6) * 1e6;
+  }
+  const n = (x: number) => x.toLocaleString("fa-IR");
+  const adTitle = [cat, sbs ? "ساید بای ساید" : "", brand, size ? `${n(Number(size))} فوت` : "", "سالم"].filter(Boolean).join(" ");
+  const adText = [
+    `${cat} ${brand}${size ? ` ${n(Number(size))} فوت` : ""}${age ? `، ${n(age)} سال کارکرد` : ""}، سالم و بی‌مشکل.`,
+    "سرمایش و برفک‌زدایی درست کار می‌کند. ظاهر تمیز، بدون ضربه و زنگ‌زدگی.",
+    "به دلیل تعویض لوازم فروخته می‌شود. امکان دیدن و تست در محل.",
+    price ? `قیمت ${n(price / 1e6)} میلیون تومان، کمی قابل مذاکره.` : "قیمت توافقی.",
+  ].join("\n");
+  return { kind: "listing", chips: [cat, ...(brand ? [brand] : []), "آگهی دیوار"], title: "متن آگهی آماده است. هر جا لازم است عوضش کنید:", adTitle, adText, price, postUrl: "https://divar.ir/new", next: ["قیمت رو کمتر بذار", "یه یخچال نو هم برام پیدا کن"] };
 }
 
 function fail(chips: string[]): Answer {

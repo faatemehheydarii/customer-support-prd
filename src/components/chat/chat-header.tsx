@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ShoppingBagIcon, HeadsetIcon, XIcon } from "lucide-react";
+import { ShoppingBagIcon, HeadsetIcon, RotateCcwIcon, XIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -7,7 +7,7 @@ import { T } from "./texts";
 import type { ChatStateKey } from "@/contracts/chat";
 
 // R0 header (PRD-05a §5a.2). Human button: active in H1–H4, H8–H10; disabled in H5; hidden in H6/H7 (DEC-130).
-export function ChatHeader({ storeName, state, onHuman, widget = false }: { storeName: string; state: ChatStateKey; onHuman: () => void; widget?: boolean }) {
+export function ChatHeader({ storeName, state, onHuman, onFresh, widget = false }: { storeName: string; state: ChatStateKey; onHuman: () => void; onFresh?: () => void; widget?: boolean }) {
   const hidden = state === "H6" || state === "H7";
   const disabled = state === "H5" || state === "loading";
   return (
@@ -28,6 +28,11 @@ export function ChatHeader({ storeName, state, onHuman, widget = false }: { stor
           <Badge className="bg-sidebar-active text-sidebar-foreground max-sm:hidden">{T.demoLabel}</Badge>
         </span>
       </div>
+      {onFresh && (
+        <Button size="icon" variant="ghost" aria-label="گفت‌وگوی تازه" title="گفت‌وگوی تازه" onClick={onFresh} className="shrink-0 text-sidebar-foreground hover:bg-sidebar-active hover:text-sidebar-foreground">
+          <RotateCcwIcon />
+        </Button>
+      )}
       {!hidden && (
         <Button
           size="sm"

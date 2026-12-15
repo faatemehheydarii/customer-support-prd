@@ -12,6 +12,8 @@ import { loadShop, categoryLabel, type Channel } from "@/server/shop/data";
 import { loadStore } from "./data";
 import { createReferral } from "./handoff";
 import { logEvent } from "./events";
+import { agent as jooya, type Answer as JooyaAnswer } from "@/server/jooya/agent";
+import { isSell } from "@/server/jooya/words";
 
 const TIMEOUT_MS = 20_000; // whole answer (architecture §5.4)
 const fmt = { price: faPrice, num: faNumber };
@@ -95,7 +97,33 @@ async function sessionInput(conversationId: string, channel: Channel, text: stri
   };
 }
 
+/** Selling one's own appliance (Ava, Dec 15): a real form, Divar's market price, then a ready ad — the same steps as Jooya. */
+const SELL = /(بفروش|فروختن|آگهی|دیوار|دست ?دوم|کهنه شده|قدیمی شده)/;
+async function sellTurn(conversationId: string, text: string): Promise<boolean> {
+  const rows = await db.message.findMany({ where: { conversationId }, orderBy: { createdAt: "desc" }, take: 10, select: { sender: true, body: true, cards: true } });
+  const prev = rows.find((r, i) => i > 0 && r.sender === "assistant");
+  const prevJooya = (prev?.cards as { kind?: string; answer?: JooyaAnswer } | null)?.kind === "jooya" ? (prev!.cards as { answer: JooyaAnswer }).answer : null;
+  const inSell = !!prevJooya && (prevJooya.kind === "form" || prevJooya.kind === "listing" || (prevJooya.kind === "results" && prevJooya.chips.includes("دیوار")));
+  const wantsAd = /متن آگهی|آگهی(ش)? ?(رو|را)? ?(بنویس|بذار|بزار|ثبت|کن)|ثبت (در|تو) دیوار/.test(text);
+  if (!(isSell(text) || (SELL.test(text) && /یخچال|لباسشویی|ظرفشویی|اجاق|تلویزیون|فریزر|کولر|ماکروویو|مایکروویو/.test(text)) || (inSell && (prevJooya!.kind === "form" || wantsAd || isSell(text))))) return false;
+  const label = (c: unknown) => {
+    const a = (c as { kind?: string; answer?: JooyaAnswer } | null)?.kind === "jooya" ? (c as { answer: JooyaAnswer }).answer : null;
+    if (!a) return null;
+    if (a.kind === "form") return `[form:${a.topic}] ${a.title}`;
+    if (a.kind === "listing") return `[listing] ${a.adTitle}`;
+    if (a.kind === "results") return `${a.chips.includes("دیوار") ? "[sell]" : "[results]"} ${a.title}`;
+    return a.kind === "message" ? a.text : a.title;
+  };
+  const msgs = rows.slice().reverse().map((r) => ({ role: r.sender === "customer" ? ("user" as const) : ("assistant" as const), text: r.sender === "customer" ? r.body : label(r.cards) ?? r.body })).filter((m) => m.text);
+  const a = await jooya(msgs, { name: "تهران", lat: 35.7219, lng: 51.3347 });
+  const body = a.kind === "form" ? "برای اینکه قیمت درستی بگویم، این‌ها را مشخص کنید:" : a.kind === "results" ? (a.items.length ? "قیمت بازار را از آگهی‌های مشابه در دیوار درآوردم:" : "الان آگهی مشابهی پیدا نکردم.") : a.kind === "listing" ? "متن آگهی‌تان آماده است:" : a.kind === "message" ? a.text : "بفرمایید:";
+  await say(conversationId, { body, answerType: "partial", shop: { kind: "jooya", answer: a } as unknown as ShopReply["shop"] });
+  await logEvent("EV-28", { conversationId, payload: { intent: "sell", category: null } });
+  return true;
+}
+
 async function answer(conversationId: string, text: string, channel: Channel) {
+  if (await sellTurn(conversationId, text).catch((e) => { console.error("[sell]", (e as Error).message); return false; })) return;
   const model = getModel();
   const signal = AbortSignal.timeout(TIMEOUT_MS);
   const started = Date.now();
