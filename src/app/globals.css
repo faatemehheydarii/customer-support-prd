@@ -214,3 +214,9 @@ textarea::-webkit-scrollbar-track { margin: 8px 0; }
 
 /* Display titles: Estedad needs a heavy weight and slightly tighter lines to read as a headline. */
 .font-display { font-weight: 800; letter-spacing: -0.01em; }
+
+/* Jooya waiting: a lens glides back and forth over everyday things; each lights up as it passes (Ava, Dec 14). */
+@keyframes jy-lens { 0%, 100% { inset-inline-start: -2px; } 50% { inset-inline-start: calc(100% - 30px); } }
+.jy-lens { animation: jy-lens 3.6s cubic-bezier(.45,0,.55,1) infinite; z-index: 1; mix-blend-mode: multiply; }
+.jy-thing { color: #b3a797; }
+@media (prefers-reduced-motion: reduce) { .jy-lens, .jy-thing { animation: none; } .jy-lens { inset-inline-start: 0; } }

@@ -9,22 +9,28 @@ import { SourceChip, SourceScan } from "../ui/bits";
 import { BotBubble, Dots, FollowScroll, Tap, UserBubble } from "../ui/chat";
 import { PLACES, TehranMap } from "../ui/map";
 import { TypeText } from "../ui/type-text";
-import { JOOYA_SCENARIOS, matchScenario, type Card, type JScenario } from "./data";
+import { JOOYA_SCENARIOS, type Card, type JScenario } from "./data";
 import { LiveThread } from "./live";
+import { JooyaComposer, type Outgoing } from "./composer";
 
 const AREAS = ["تهران · شهرک غرب", "تهران · ونک", "تهران · تجریش", "تهران · تهرانپارس"];
+const COORDS: Record<string, { lat: number; lng: number }> = { "تهران · شهرک غرب": { lat: 35.7576, lng: 51.37 }, "تهران · ونک": { lat: 35.7575, lng: 51.41 }, "تهران · تجریش": { lat: 35.8044, lng: 51.4339 }, "تهران · تهرانپارس": { lat: 35.7385, lng: 51.547 } };
 
 export function JooyaApp() {
   const d = useAppDriver(JOOYA_SCENARIOS);
-  const [live, setLive] = useState<string | null>(null);
+  const [live, setLive] = useState<Outgoing | null>(null);
+  const [liveKey, setLiveKey] = useState(0);
+  const ask = (m: Outgoing) => { setLive(m); setLiveKey((k) => k + 1); };
   const [user, setUser] = useState(false);
   const [login, setLogin] = useState(false);
   const [area, setArea] = useState(AREAS[0]);
   const [menu, setMenu] = useState(false);
   useEffect(() => {
     if (!d.ready || d.embedded) return;
-    const q = new URLSearchParams(window.location.search).get("q");
-    if (q) { const hit = matchScenario(q); const t = setTimeout(() => (hit ? d.local.select(hit) : setLive(q)), 0); return () => clearTimeout(t); }
+    const params = new URLSearchParams(window.location.search);
+    const q = params.get("q");
+    const t = setTimeout(() => { if (q) ask({ text: q }); else if (!params.get("s")) d.local.pause(); }, 0);
+    return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once when ready
   }, [d.ready, d.embedded]);
   if (!d.ready) return <div className="h-dvh bg-[#f3ede3]" />;
@@ -49,9 +55,9 @@ export function JooyaApp() {
           )}
         </header>
         {live ? (
-          <LiveThread key={live} query={live} area={area} onScenario={pick} onAsk={setLive} />
+          <LiveThread key={liveKey} first={live} area={{ name: area.split(" · ")[1], ...COORDS[area] }} />
         ) : (
-          <Thread key={sc.id} sc={sc} step={d.step} advance={d.advance} onAsk={(q) => { const hit = matchScenario(q); if (hit) pick(hit); else setLive(q); }} interactive={!d.embedded} />
+          <Thread key={sc.id} sc={sc} step={d.step} advance={d.advance} onAsk={ask} interactive={!d.embedded} />
         )}
       </main>
       {login && <LoginSheet onClose={() => setLogin(false)} onDone={() => { setUser(true); setLogin(false); }} />}
@@ -127,7 +133,7 @@ function LoginSheet({ onClose, onDone }: { onClose: () => void; onDone: () => vo
 }
 
 /* ---------------- the thread ---------------- */
-function Thread({ sc, step, advance, onAsk, interactive }: { sc: JScenario; step: number; advance: () => void; onAsk: (q: string) => void; interactive: boolean }) {
+function Thread({ sc, step, advance, onAsk, interactive }: { sc: JScenario; step: number; advance: () => void; onAsk: (m: Outgoing) => void; interactive: boolean }) {
   const at = (id: string) => sc.steps.findIndex((s) => s.id === id);
   const reached = (id: string) => { const i = at(id); return i >= 0 && step >= i; };
   const now = sc.steps[step]?.id;
@@ -165,47 +171,26 @@ function Thread({ sc, step, advance, onAsk, interactive }: { sc: JScenario; step
   );
 }
 
-function Composer({ sc, typing, onSent, onAsk, interactive }: { sc: JScenario; typing: boolean; onSent: () => void; onAsk: (q: string) => void; interactive: boolean }) {
-  const [text, setText] = useState("");
-  const [rec, setRec] = useState(false);
-  const submit = () => { const q = text.trim(); if (q) { setText(""); onAsk(q); } };
-  return (
-    <form onSubmit={(e) => { e.preventDefault(); submit(); }} className="flex flex-col gap-2 rounded-[28px] bg-[#fbf8f3] p-2 shadow-[0_12px_32px_-16px_rgba(26,23,20,.4)] ring-1 ring-[#1a1714]/10">
-      {typing && sc.mode === "image" && <span className="demo-pop ms-2 mt-1 flex w-fit items-center gap-2 rounded-2xl bg-[#f3ede3] p-1.5 pe-3 text-[12px]"><Art kind="sneaker" className="size-12 rounded-xl" tone="cream" />kafsh.jpg</span>}
-      <div className="flex items-end gap-1.5">
-        <span className="min-h-[46px] flex-1 px-3 py-3 text-[15px] leading-6">
-          {typing && sc.mode !== "voice" ? <TypeText text={sc.ask} speed={30} onDone={() => setTimeout(onSent, 400)} /> : interactive ? (
-            <input value={text} onChange={(e) => setText(e.target.value)} placeholder={rec ? "در حال شنیدن…" : "هر چی لازم داری بپرس…"} aria-label="جستجو" className="w-full bg-transparent outline-none placeholder:text-[#8a7d6d]" />
-          ) : <span className="text-[#8a7d6d]">هر چی لازم داری بپرس…</span>}
-        </span>
-        <button type="button" aria-label="ارسال عکس" className="flex size-11 items-center justify-center rounded-full text-[#665c52] hover:bg-[#1a1714]/5"><ImageIcon className="size-5" /></button>
-        <VoiceButton active={rec} onText={(t) => { setText(t); setRec(false); }} onStart={() => setRec(true)} disabled={!interactive} />
-        <button type="submit" aria-label="جستجو" className={cn("flex size-11 items-center justify-center rounded-full", typing || text ? "bg-lime" : "bg-[#1a1714] text-[#f7f2ea]")}><ArrowUpIcon className="size-5" /></button>
-      </div>
-    </form>
-  );
+function Composer({ sc, typing, onSent, onAsk, interactive }: { sc: JScenario; typing: boolean; onSent: () => void; onAsk: (m: Outgoing) => void; interactive: boolean }) {
+  // Not playing a sample: the real composer (text, voice, photo); whatever is asked goes to the live agent.
+  if (interactive && !typing) return <JooyaComposer onSend={onAsk} autoFocus />;
+  return <ScriptedComposer sc={sc} typing={typing} onSent={onSent} />;
 }
 
-/** Real speech-to-text where the browser offers it (fa-IR); otherwise a ready sample sentence so the demo never stalls. */
-function VoiceButton({ active, onText, onStart, disabled }: { active: boolean; onText: (t: string) => void; onStart: () => void; disabled: boolean }) {
-  const start = () => {
-    onStart();
-    type SR = { lang: string; interimResults: boolean; onresult: (e: { results: { 0: { transcript: string } }[] }) => void; onerror: () => void; onend: () => void; start: () => void };
-    const W = window as unknown as { SpeechRecognition?: new () => SR; webkitSpeechRecognition?: new () => SR };
-    const Ctor = W.SpeechRecognition ?? W.webkitSpeechRecognition;
-    const fallback = () => setTimeout(() => onText("از متروی آزادی چطور برم متروی تجریش؟"), 1800);
-    if (!Ctor) return fallback();
-    try {
-      const r = new Ctor(); r.lang = "fa-IR"; r.interimResults = false;
-      let got = false;
-      r.onresult = (e) => { got = true; onText(e.results[0][0].transcript); };
-      r.onerror = () => { if (!got) fallback(); };
-      r.onend = () => { if (!got) fallback(); };
-      r.start();
-    } catch { fallback(); }
-  };
+/** While a sample plays: the ask types itself in; nothing here is interactive. */
+function ScriptedComposer({ sc, typing, onSent }: { sc: JScenario; typing: boolean; onSent: () => void }) {
   return (
-    <button type="button" onClick={start} disabled={disabled} aria-label="جستجوی صوتی" className={cn("flex size-11 items-center justify-center rounded-full", active ? "demo-tap bg-[#b42318] text-white" : "text-[#665c52] hover:bg-[#1a1714]/5")}><MicIcon className="size-5" /></button>
+    <div className="flex flex-col gap-2 rounded-[28px] bg-[#fbf8f3] p-2 shadow-[0_12px_32px_-16px_rgba(26,23,20,.4)] ring-1 ring-[#1a1714]/10">
+      {typing && sc.mode === "image" && <span className="demo-pop ms-2 mt-1 flex w-fit items-center gap-2 rounded-2xl bg-[#f3ede3] p-1.5 pe-3 text-[12px]"><Art kind="sneaker" className="size-12 rounded-xl" tone="cream" />kafsh.jpg</span>}
+      <div className="flex items-end gap-1">
+        <span className="min-h-[46px] flex-1 px-3 py-3 text-[15px] leading-6">
+          {typing && sc.mode !== "voice" ? <TypeText text={sc.ask} speed={30} onDone={() => setTimeout(onSent, 400)} /> : <span className="text-[#8a7d6d]">هر چی لازم داری بپرس…</span>}
+        </span>
+        <span className="flex size-11 items-center justify-center text-[#665c52]"><ImageIcon className="size-5" /></span>
+        <span className="flex size-11 items-center justify-center text-[#665c52]"><MicIcon className="size-5" /></span>
+        <span className={cn("flex size-11 items-center justify-center rounded-full", typing ? "bg-lime" : "bg-[#1a1714] text-[#f7f2ea]")}><ArrowUpIcon className="size-5" /></span>
+      </div>
+    </div>
   );
 }
 
