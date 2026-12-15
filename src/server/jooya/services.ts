@@ -90,25 +90,41 @@ export async function places(what: string, at: { lat: number; lng: number }, km 
 }
 
 /* ---------- Snappfood (snapp-mcp: /search/api/v5/search) ---------- */
+type SfVendor = { code?: string; vendorCode?: string; title?: string; name?: string; is_open?: boolean; isOpen?: boolean; deliveryFee?: number; logo?: string; lat?: number; lon?: number; rating?: number };
+type SfItem = { id?: number; title?: string; price?: number; priceAfterDiscount?: number; discountedPrice?: number; normalized_rating?: number; is_ads?: boolean; images?: { image?: string }[]; image?: string; vendor?: SfVendor; vendorCode?: string; vendorTitle?: string; vendor_title?: string };
 export async function snappfood(q: string, at: { lat: number; lng: number }): Promise<Item[]> {
   const u = new URL("https://snappfood.ir/search/api/v5/search");
   for (const [k, v] of Object.entries({ lat: String(at.lat), long: String(at.lng), query: q, page: "0", page_size: "40", optionalClient: "PWA", client: "PWA", deviceType: "PWA", appVersion: "6.0.0" })) u.searchParams.set(k, v);
-  const body = await json<{ data?: { product_variations?: { items?: { id: number; title: string; price: number; priceAfterDiscount?: number; normalized_rating?: number; is_ads?: boolean; images?: { image?: string }[]; vendor?: { code?: string; title?: string; is_open?: boolean; deliveryFee?: number; logo?: string } }[] } } }>(await fetch(u, { headers: { "User-Agent": UA, Accept: "application/json", Referer: "https://snappfood.ir/" }, signal: T(), cache: "no-store" }));
+  const body = await json<{ data?: { product_variations?: { items?: SfItem[] }; vendor?: { items?: SfVendor[] } } }>(await fetch(u, { headers: { "User-Agent": UA, Accept: "application/json", Referer: "https://snappfood.ir/" }, signal: T(), cache: "no-store" }));
+  const vendors = body.data?.vendor?.items ?? [];
+  const byCode = new Map(vendors.map((v) => [v.code ?? v.vendorCode ?? "", v]));
+  const rows = (body.data?.product_variations?.items ?? []).filter((it) => !it.is_ads);
+  // Snappfood shows Toman; some answers carry Rial. A dish over 2 million is Rial.
+  const prices = rows.map((it) => it.priceAfterDiscount ?? it.discountedPrice ?? it.price ?? 0).filter(Boolean).sort((a, b) => a - b);
+  const k = (prices[Math.floor(prices.length / 2)] ?? 0) > 2_000_000 ? 10 : 1;
   const seen = new Set<string>();
   const out: Item[] = [];
-  for (const it of body.data?.product_variations?.items ?? []) {
-    const v = it.vendor ?? {};
-    if (!v.title || it.is_ads || seen.has(v.code ?? v.title) || v.is_open === false) continue;
-    seen.add(v.code ?? v.title);
-    out.push({ title: v.title, sub: it.title, price: it.priceAfterDiscount ?? it.price, priceNote: "برای این غذا", source: "اسنپ‌فود", url: v.code ? `https://snappfood.ir/restaurant/menu/${v.code}` : "https://snappfood.ir", image: it.images?.[0]?.image ?? v.logo, rating: it.normalized_rating ? Math.round(it.normalized_rating * 5) / 10 : null, meta: v.deliveryFee ? [`ارسال ${v.deliveryFee.toLocaleString("fa-IR")} تومان`] : undefined });
+  for (const it of rows) {
+    const code = it.vendor?.code ?? it.vendor?.vendorCode ?? it.vendorCode ?? "";
+    const v: SfVendor = { ...(byCode.get(code) ?? {}), ...(it.vendor ?? {}) };
+    const name = v.title ?? v.name ?? it.vendorTitle ?? it.vendor_title;
+    if (!name || seen.has(code || name) || v.is_open === false || v.isOpen === false) continue;
+    seen.add(code || name);
+    const p = it.priceAfterDiscount ?? it.discountedPrice ?? it.price;
+    out.push({ title: name, sub: it.title, price: p ? Math.round(p / k) : null, priceNote: "برای این غذا", source: "اسنپ‌فود", url: code ? `https://snappfood.ir/restaurant/menu/${code}` : "https://snappfood.ir", image: it.images?.[0]?.image ?? it.image ?? v.logo, rating: it.normalized_rating ? Math.round(it.normalized_rating * 5) / 10 : null, meta: v.deliveryFee ? [`ارسال ${v.deliveryFee.toLocaleString("fa-IR")} تومان`] : undefined });
     if (out.length >= 9) break;
   }
+  // No dish rows with a restaurant name: list the restaurants themselves.
+  if (!out.length) for (const v of vendors) { const name = v.title ?? v.name; if (name && v.is_open !== false) out.push({ title: name, source: "اسنپ‌فود", url: v.code ? `https://snappfood.ir/restaurant/menu/${v.code}` : "https://snappfood.ir", image: v.logo, rating: v.rating ?? null }); }
   return out;
 }
 
 /* ---------- Jabama (jabama-mcp: its own Persian request parser, then the listing search) ---------- */
 export async function jabama(text: string): Promise<{ items: Item[]; understood: string[] }> {
-  const parsed = await json<{ search_patch?: Record<string, unknown>; titles?: { title?: string }[] }>(await fetch("https://gw.jabama.com/api/taraaz/v1/search/descriptive/legacy", { method: "POST", headers: { "User-Agent": UA, Accept: "application/json", "Content-Type": "application/json", Referer: "https://www.jabama.com/" }, body: JSON.stringify({ requirement: text }), signal: T(), cache: "no-store" }));
+  type Parsed = { search_patch?: Record<string, unknown>; titles?: { title?: string }[] };
+  const parsedRaw = await json<Parsed & { result?: Parsed }>(await fetch("https://gw.jabama.com/api/taraaz/v1/search/descriptive/legacy", { method: "POST", headers: { "User-Agent": UA, Accept: "application/json", "Content-Type": "application/json", Referer: "https://www.jabama.com/" }, body: JSON.stringify({ requirement: text }), signal: T(), cache: "no-store" }));
+  // gw.jabama.com wraps its answers in { result: … }.
+  const parsed: Parsed = parsedRaw.result ?? parsedRaw;
   const patch = parsed.search_patch ?? {};
   const loose = Object.fromEntries(Object.entries(patch).filter(([k]) => k !== "date" && k !== "price" && k !== "capacity"));
   // Try the full parse first; if the dates or price leave nothing, relax them, then drop the parse altogether.
@@ -119,16 +135,18 @@ export async function jabama(text: string): Promise<{ items: Item[]; understood:
   return { items: [], understood: (parsed.titles ?? []).map((t) => t.title ?? "").filter(Boolean) };
 }
 
+type JbItem = { code?: string | number; name?: string; type?: string; kind?: string; image?: string; images?: string[]; min_price?: number; location?: { city?: string; province?: string; cityFa?: string } | null; price?: { discountedPrice?: number; perNight?: number; isDefaultDate?: boolean; nights_count?: number }; rate_review?: { score?: number; count?: number } | null; capacity?: { base?: number } | null };
 async function jabamaList(body: Record<string, unknown>): Promise<Item[]> {
-  const data = await json<{ items?: { code?: string; name?: string; type?: string; image?: string; images?: string[]; location?: { city?: string; province?: string }; price?: { discountedPrice?: number; perNight?: number; isDefaultDate?: boolean; nights_count?: number }; rate_review?: { score?: number; count?: number }; capacity?: { base?: number } }[] }>(await fetch("https://gw.jabama.com/api/taraaz/v4/search/merchandising/legacy-plp/all?platform=desktop&allowEmptyCity=true&hasUnitRoom=true&guarantees=false", { method: "POST", headers: { "User-Agent": UA, Accept: "application/json", "Content-Type": "application/json", Referer: "https://www.jabama.com/" }, body: JSON.stringify(body), signal: T(10000), cache: "no-store" }));
-  return (data.items ?? []).map((it) => {
-    const total = it.price?.discountedPrice ? Math.round(it.price.discountedPrice / 10) : null;
-    const night = it.price?.perNight ? Math.round(it.price.perNight / 10) : null;
-    const dated = it.price && !it.price.isDefaultDate;
+  const raw = await json<{ items?: JbItem[]; result?: { items?: JbItem[] } }>(await fetch("https://gw.jabama.com/api/taraaz/v4/search/merchandising/legacy-plp/all?platform=desktop&allowEmptyCity=true&hasUnitRoom=true&guarantees=false", { method: "POST", headers: { "User-Agent": UA, Accept: "application/json", "Content-Type": "application/json", Referer: "https://www.jabama.com/" }, body: JSON.stringify(body), signal: T(10000), cache: "no-store" }));
+  const list = raw.result?.items ?? raw.items ?? [];
+  return list.map((it) => {
+    const dated = it.price && !it.price.isDefaultDate && it.price.discountedPrice;
+    const rial = dated ? it.price!.discountedPrice! : it.price?.perNight ?? it.min_price ?? null;
+    const kind = it.type ?? it.kind ?? "stay";
     return {
-      title: it.name ?? "", sub: [it.location?.city, it.capacity?.base ? `تا ${it.capacity.base} نفر` : null].filter(Boolean).join(" · "),
-      price: dated ? total : night, priceNote: dated ? `برای ${it.price?.nights_count ?? ""} شب` : "هر شب، از",
-      source: "جاباما", url: it.code ? `https://www.jabama.com/stay/${it.type ?? "stay"}-${it.code}` : "https://www.jabama.com",
+      title: it.name ?? "", sub: [it.location?.cityFa ?? it.location?.city, it.capacity?.base ? `تا ${it.capacity.base} نفر` : null].filter(Boolean).join(" · "),
+      price: rial ? Math.round(rial / 10) : null, priceNote: dated ? `برای ${it.price?.nights_count ?? ""} شب` : "هر شب، از",
+      source: "جاباما", url: it.code ? `https://www.jabama.com/stay/${kind}-${it.code}` : "https://www.jabama.com",
       image: it.image ?? it.images?.[0], rating: it.rate_review?.score ?? null,
     } as Item;
   }).filter((x) => x.title);
@@ -147,8 +165,8 @@ export async function hafez(): Promise<{ title: string; couplets: string[]; url:
 export async function probe(service: string, q: string): Promise<unknown> {
   const shape = (v: unknown, depth = 0): unknown => {
     if (Array.isArray(v)) return depth > 3 ? `array(${v.length})` : { array: v.length, first: shape(v[0], depth + 1) };
-    if (v && typeof v === "object") return depth > 3 ? "object" : Object.fromEntries(Object.entries(v).slice(0, 25).map(([k, x]) => [k, shape(x, depth + 1)]));
-    return typeof v;
+    if (v && typeof v === "object") return depth > 5 ? "object" : Object.fromEntries(Object.entries(v).slice(0, 25).map(([k, x]) => [k, shape(x, depth + 1)]));
+    return typeof v === "number" || typeof v === "boolean" ? `${typeof v}:${v}` : typeof v;
   };
   const go = async (url: string | URL, init?: RequestInit) => {
     const r = await fetch(url, { ...init, headers: { "User-Agent": UA, Accept: "application/json", ...(init?.body ? { "Content-Type": "application/json" } : {}), ...(init?.headers ?? {}) }, signal: T(10000), cache: "no-store" });

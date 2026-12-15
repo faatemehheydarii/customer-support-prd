@@ -18,7 +18,8 @@ const million = (n: number) => (n >= 1_000_000 ? `${(Math.round(n / 100_000) / 1
 function asText(a?: Answer | "error") {
   if (!a || a === "error") return "";
   if (a.kind === "form") return `[form:${a.topic}] ${a.title} ${a.fields.map((f) => f.label).join("، ")}`;
-  if (a.kind === "results") return `[results] ${a.title}: ${a.items.slice(0, 5).map((i) => i.title).join("، ")}`;
+  if (a.kind === "listing") return `[listing] ${a.adTitle}`;
+  if (a.kind === "results") return `${a.chips.includes("دیوار") ? "[sell]" : "[results]"} ${a.title}: ${a.items.slice(0, 5).map((i) => i.title).join("، ")}`;
   if (a.kind === "poem") return `[poem] ${a.title}`;
   return a.text;
 }
@@ -84,6 +85,7 @@ function TurnView({ turn, latest, onSay, onPick }: { turn: Turn; latest: boolean
           <a href={a.url} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-[13px] underline-offset-4 hover:underline">خواندن کامل و معنی<ArrowUpLeftIcon className="size-4" /></a>
         </BotBubble>
       )}
+      {a?.kind === "listing" && <ListingCard a={a} />}
       {a?.kind === "results" && <Results a={a} onPick={(it) => onPick(it, a.items, a.chips.find((c) => c.startsWith("سایز")))} />}
       {a && "next" in a && a.next.length > 0 && latest && (
         <span className="flex flex-wrap gap-1.5">{a.next.map((n) => <button key={n} type="button" onClick={() => onSay({ text: n })} className="rounded-full border border-[#1a1714]/15 bg-[#fbf8f3] px-3 py-1.5 text-[13px] hover:bg-white">{n}</button>)}</span>
@@ -93,7 +95,7 @@ function TurnView({ turn, latest, onSay, onPick }: { turn: Turn; latest: boolean
 }
 
 const SHOPS = /دیجی‌کالا|دیجیکالا|ترب/;
-function Results({ a, onPick }: { a: Extract<Answer, { kind: "results" }>; onPick: (it: Item) => void }) {
+export function Results({ a, onPick }: { a: Extract<Answer, { kind: "results" }>; onPick: (it: Item) => void }) {
   const [active, setActive] = useState<number | undefined>();
   const mapped = a.items.map((x, i) => ({ x, i })).filter(({ x }) => x.lat && x.lng);
   return (
@@ -137,12 +139,36 @@ function Results({ a, onPick }: { a: Extract<Answer, { kind: "results" }>; onPic
   );
 }
 
+export function ListingCard({ a }: { a: Extract<Answer, { kind: "listing" }> }) {
+  const [title, setTitle] = useState(a.adTitle);
+  const [text, setText] = useState(a.adText);
+  const [copied, setCopied] = useState(false);
+  const copy = async () => { try { await navigator.clipboard.writeText(`${title}\n\n${text}`); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch {} };
+  return (
+    <BotBubble className="w-full max-w-[640px]">
+      <b className="mb-2 block text-[14px]">{a.title}</b>
+      <label className="flex flex-col gap-1 text-[12px] text-[#665c52]">عنوان آگهی
+        <input value={title} onChange={(e) => setTitle(e.target.value)} className="rounded-xl bg-white px-3 py-2 text-[14px] text-[#1a1714] outline-none ring-1 ring-[#1a1714]/15" />
+      </label>
+      <label className="mt-2 flex flex-col gap-1 text-[12px] text-[#665c52]">توضیحات
+        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={5} className="resize-y rounded-xl bg-white px-3 py-2 text-[14px] leading-7 text-[#1a1714] outline-none ring-1 ring-[#1a1714]/15" />
+      </label>
+      {a.price ? <span className="mt-2 block text-[13px]">قیمت پیشنهادی: <b>{million(a.price)} تومان</b></span> : null}
+      <span className="mt-3 flex flex-wrap gap-2">
+        <button type="button" onClick={copy} className="rounded-full bg-[#1a1714]/[0.07] px-4 py-2 text-[13px] font-bold hover:bg-[#1a1714]/10">{copied ? "کپی شد ✓" : "کپی متن"}</button>
+        <a href={a.postUrl} target="_blank" rel="noreferrer" onClick={copy} className="inline-flex items-center gap-1.5 rounded-full bg-[#1a1714] px-4 py-2 text-[13px] font-bold text-[#f7f2ea]">کپی و ثبت در دیوار<ArrowUpLeftIcon className="size-4" /></a>
+      </span>
+      <span className="mt-2 block text-[11px] text-[#8a7d6d]">ثبت نهایی و عکس‌ها در خود دیوار با شماره‌ی خودتان انجام می‌شود.</span>
+    </BotBubble>
+  );
+}
+
 function Card({ buy, href, onBuy, className, children }: { buy: boolean; href?: string; onBuy: () => void; className: string; children: React.ReactNode }) {
   return buy ? <button type="button" onClick={onBuy} className={className}>{children}</button> : <a href={href} target="_blank" rel="noreferrer" className={className}>{children}</a>;
 }
 
 /** A follow-up the person fills in: brands grouped (with «other» → type it), a number with its unit, optional text. */
-function FormCard({ a, active, onSubmit }: { a: Extract<Answer, { kind: "form" }>; active: boolean; onSubmit: (text: string) => void }) {
+export function FormCard({ a, active, onSubmit }: { a: Extract<Answer, { kind: "form" }>; active: boolean; onSubmit: (text: string) => void }) {
   const [v, setV] = useState<Record<string, string>>({});
   const [other, setOther] = useState(false);
   const [done, setDone] = useState(false);

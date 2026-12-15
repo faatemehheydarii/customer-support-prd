@@ -8,6 +8,7 @@ import { JooyaSearch } from "@/demo/jooya/search-box";
 export const metadata: Metadata = {
   title: "جویا — جستجوی مکالمه‌ای برای نیازهای روزمره",
   description: "نیازت را به زبان خودت بگو؛ جویا از سرویس‌های ایرانی مثل دیجی‌کالا، ترب، اسنپ‌فود، جاباما و نشان جواب را کنار هم می‌آورد.",
+  robots: { index: false },
 };
 
 const DOMAINS = [

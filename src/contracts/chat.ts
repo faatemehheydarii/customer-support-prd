@@ -72,6 +72,8 @@ export const shopBlockSchema = z.discriminatedUnion("kind", [
     total: z.number(),
     items: z.array(z.object({ category: z.string(), label: z.string(), canCheaper: z.boolean(), canBetter: z.boolean(), card: shopCardSchema })),
   }),
+  // Selling one's own appliance: the Jooya answer (form, Divar market price, ready ad), drawn by its own components.
+  z.object({ kind: z.literal("jooya"), answer: z.any() }),
   z.object({
     kind: z.literal("store"),
     slug: z.string(),
