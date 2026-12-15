@@ -47,7 +47,7 @@ async function llmPlan(msgs: Msg[], area: Area): Promise<Plan | null> {
   const sys = [
     "You read a Persian conversation with Jooya, a conversational search engine for everyday needs in Iran. Decide what the LAST user turn wants, using earlier turns only for context (the person may switch topic at any time). Reply with JSON only.",
     'Schema: {"domain":"product|sell|food|place|route|travel|poem|chat","query":string,"category"?:string,"budgetMax"?:number,"brand"?:string,"ageYears"?:number,"near"?:string,"from"?:string,"to"?:string,"reply"?:string,"chips":string[]}',
-    "product = wants to buy or compare prices of a product (query: the product words only, e.g. «یخچال ساید بای ساید ال‌جی»). sell = wants to sell something they own second-hand (category = the item, brand, ageYears in years). food = order food / restaurants delivering (query: the dish or kind, e.g. «برگر» or «پیتزا»). place = find physical places near them or near a named place (category: the kind of place in Persian, e.g. «سینما», «کفش فروشی», «داروخانه»; near: a named place if given). route = going from one place to another, optionally looking for places on the way (from, to, category). travel = trip, stay, villa or hotel (query: the full Persian request). poem = Hafez fortune or poetry. chat = anything else (reply: one short, warm Persian sentence about what can be done for it; never introduce yourself or use a name).",
+    "product = wants to buy or compare prices of a product (query: the product words only, e.g. «یخچال ساید بای ساید ال‌جی»). sell = wants to sell something they own second-hand (category = the item, brand, ageYears in years). food = any dish, meal or restaurant food to eat or order, even when only the dish is named (برگر، پیتزا، ساندویچ، کباب، سوشی، جوجه) — query: the dish or kind. place = find physical places near them or near a named place (category: the kind of place in Persian, e.g. «سینما», «کفش فروشی», «داروخانه»; near: a named place if given). route = going from one place to another, optionally looking for places on the way (from, to, category). travel = trip, stay, villa or hotel (query: the full Persian request). poem = Hafez fortune or poetry. chat = anything else (reply: one short, warm Persian sentence about what can be done for it; never introduce yourself or use a name).",
     "budgetMax in Toman (۶۰ میلیون = 60000000, ۵۰۰ هزار = 500000). chips: 2-5 very short Persian tags of what you understood (e.g. «سینما», «نزدیک شهرک غرب»). Only what the person said; never invent brands, ages or budgets.",
     `The person's area is ${area.name}. If they attached a photo, identify the product in it and use domain product with query = the product name/type in Persian.`,
   ].join("\n");
@@ -121,6 +121,7 @@ export async function agent(msgs: Msg[], area: Area): Promise<Answer> {
   const asked = msgs[msgs.length - 2];
   const afterProductForm = asked?.role === "assistant" && asked.text.startsWith("[form:product]");
   const plan = afterProductForm ? rulePlan(msgs) : (await llmPlan(msgs, area)) ?? rulePlan(msgs);
+  if (plan.domain === "product" && FOOD.test(plan.query + " " + (plan.category ?? "")) && !/کتاب|اسنک|کیک|نان|بسته|گرم/.test(last.text)) plan.domain = "food";
   const chips = plan.chips.slice(0, 5);
   const me = { lat: area.lat, lng: area.lng };
 
@@ -163,7 +164,9 @@ export async function agent(msgs: Msg[], area: Area): Promise<Answer> {
       const r = await settled(snappfood(dish, me));
       // «زیر ۳۰۰ تومن» in speech means 300 thousand toman.
       const cap = plan.budgetMax && plan.budgetMax < 5000 ? plan.budgetMax * 1000 : plan.budgetMax;
-      const items = r.ok ? r.v.filter((x) => !cap || !x.price || x.price <= cap) : [];
+      const all = r.ok ? r.v : [];
+      const under = all.filter((x) => !cap || !x.price || x.price <= cap);
+      const items = under.length ? under : all;
       if (items.length) return { kind: "results", chips, title: `رستوران‌های باز که به ${area.name} می‌فرستند`, items, next: ["ارزون‌ترش رو بگو", "پیتزا چی؟", "کافه‌های نزدیکم کجان؟"] };
       // No delivery answer: show the places on the map that serve it, so the person still has somewhere to go.
       const near = await settled(places(dish, me, 3));
@@ -236,13 +239,15 @@ export async function agent(msgs: Msg[], area: Area): Promise<Answer> {
       const branded = names.length ? fit.filter((x) => names.some((n) => x.title.toLowerCase().includes(n))) : fit;
       const other = picked.includes("زنانه") ? /مردانه|بچگانه|پسرانه|دخترانه/ : picked.includes("مردانه") ? /زنانه|بچگانه|پسرانه|دخترانه/ : picked.includes("بچگانه") ? /مردانه|زنانه/ : null;
       const items = (branded.length ? branded : fit).filter((x) => !other || !other.test(x.title)).slice(0, 9);
-      return { kind: "results", chips: picked.length ? picked.slice(0, 5) : chips, title: items.length ? "قیمت‌ها در فروشگاه‌ها" : "نتیجه‌ی مرتبطی پیدا نشد", items, next: ["ارزون‌ترین کدومه؟", "فروشگاه حضوری نزدیکم داره؟"] };
+      const missedBrand = names.length > 0 && branded.length === 0 && items.length > 0;
+      return { kind: "results", chips: picked.length ? picked.slice(0, 5) : chips, title: !items.length ? "نتیجه‌ی مرتبطی پیدا نشد" : missedBrand ? `${plan.brand} در این بودجه پیدا نشد؛ نزدیک‌ترین گزینه‌ها` : "قیمت‌ها در فروشگاه‌ها", items, next: ["ارزون‌ترین کدومه؟", "فروشگاه حضوری نزدیکم داره؟"] };
     }
     default:
       return { kind: "message", chips, text: plan.reply ?? "می‌توانم برایتان کالا و قیمت پیدا کنم، غذا و رستوران، جاهای نزدیک (سینما، داروخانه، فروشگاه)، مسیر، سفر و اقامت، یا فال حافظ بگیرم. چه چیزی لازم دارید؟", next: ["سینماهای نزدیک من", "یخچال تا ۶۰ میلیون", "فال حافظ"] };
   }
 }
 
+const FOOD = /برگر|پیتزا|ساندویچ|کباب|سوشی|جوجه|فست ?فود|غذا|چلو|پاستا|سالاد|شاورما|هات ?داگ/;
 const GENDER = ["زنانه", "مردانه", "بچگانه"];
 const WEAR: Record<string, { kinds: { title: string; options: string[] }[]; unit: string; min: number; max: number }> = {
   "کفش": { unit: "", min: 20, max: 48, kinds: [
