@@ -6,6 +6,7 @@ import type { Item } from "@/server/jooya/services";
 import { fa } from "../ui/bits";
 import { BotBubble } from "../ui/chat";
 import { PinMap } from "./pin-map";
+import { NeshanMap } from "../ui/neshan";
 import type { AreaInfo } from "./live";
 
 const toman = (n: number) => `${fa(n)} تومان`;
@@ -95,7 +96,9 @@ export function BuyFlow({ first, pool, size, area }: { first: Item; pool: Item[]
           {missed && <span className="mt-2 block text-[12px] text-[#9a3412]">این آدرس را روی نقشه پیدا نکردم. اسم محله یا خیابان اصلی را بنویسید.</span>}
           {spot && (
             <>
-              <PinMap className="mt-3 h-[200px] w-full" me={{ lat: area.lat, lng: area.lng }} points={[{ lat: spot.lat, lng: spot.lng, label: "تحویل اینجا" }]} active={0} />
+              <NeshanMap className="mt-3 h-[220px] w-full rounded-[22px]" pick center={{ lat: spot.lat, lng: spot.lng }} zoom={16} onCenter={step === "address" ? () => {} : undefined}
+                fallback={<PinMap className="h-[220px] w-full" me={{ lat: area.lat, lng: area.lng }} points={[{ lat: spot.lat, lng: spot.lng, label: "تحویل اینجا" }]} active={0} />} />
+              <span className="mt-1 block text-[11px] text-[#8a7d6d]">نقشه را بکشید تا سوزن روی در خانه بنشیند.</span>
               <span className="mt-2 flex items-start gap-2 text-[13px]"><MapPinIcon className="mt-0.5 size-4 shrink-0" />{spot.name}</span>
               <label className="mt-2 flex items-center gap-2 text-[13px]">کد پستی (اختیاری)
                 <input dir="ltr" inputMode="numeric" value={postal} disabled={step !== "address"} onChange={(e) => setPostal(e.target.value.replace(/[^\d۰-۹-]/g, "").slice(0, 11))} className="w-36 rounded-full bg-white px-3 py-1.5 text-center tracking-widest outline-none ring-1 ring-[#1a1714]/20" />

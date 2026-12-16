@@ -1,5 +1,6 @@
 "use client";
 import { cn } from "@/lib/utils";
+import { NeshanMap } from "./neshan";
 
 // A drawn map of Tehran for the demos (offline, on brand). Not a real map: positions are approximate and the
 // presenter labels the data as sample. Coordinates are in a 400×300 box, north up.
@@ -31,10 +32,50 @@ export const PLACES: Record<string, { x: number; y: number; name: string }> = {
   tehranpars: { x: 360, y: 150, name: "تهرانپارس" },
 };
 
-export function TehranMap({ pins = [], active, me, lines = [], focus, className, onPin, pick }: {
+// Where the drawing's neighbourhoods really are, so the same scenes can sit on the real Neshan map.
+const REAL: Record<string, { lat: number; lng: number }> = {
+  tajrish: { lat: 35.8044, lng: 51.4339 }, vanak: { lat: 35.7575, lng: 51.41 }, saadat: { lat: 35.7786, lng: 51.378 },
+  shahrak: { lat: 35.7576, lng: 51.37 }, poonak: { lat: 35.7605, lng: 51.3305 }, janat: { lat: 35.748, lng: 51.302 },
+  azadi: { lat: 35.6997, lng: 51.338 }, enghelab: { lat: 35.701, lng: 51.392 }, darvazeh: { lat: 35.7007, lng: 51.426 },
+  tehranpars: { lat: 35.7385, lng: 51.547 },
+};
+/** A point of the 400×300 drawing on the real map: weighted by the nearest known neighbourhoods. */
+export function toLatLng(x: number, y: number) {
+  let wSum = 0, lat = 0, lng = 0;
+  for (const [id, p] of Object.entries(PLACES)) {
+    const d2 = (x - p.x) ** 2 + (y - p.y) ** 2;
+    const w = 1 / (d2 + 25) ** 1.5;
+    lat += w * (REAL[id].lat - (y - p.y) * 0.00062); lng += w * (REAL[id].lng + (x - p.x) * 0.00095); wSum += w;
+  }
+  return { lat: lat / wSum, lng: lng / wSum };
+}
+
+type MapProps = {
   pins?: Pin[]; active?: string; me?: { x: number; y: number }; lines?: Line[]; focus?: { x: number; y: number; z: number };
   className?: string; onPin?: (id: string) => void; pick?: { x: number; y: number };
-}) {
+};
+/** The real Neshan map when the map key is set; the drawn map otherwise. */
+export function TehranMap(props: MapProps) {
+  const { pins = [], active, me, lines = [], focus, className, onPin, pick } = props;
+  const L = (p: { x: number; y: number }) => toLatLng(p.x, p.y);
+  const at = active ? pins.findIndex((p) => p.id === active) : -1;
+  return (
+    <NeshanMap
+      className={className}
+      pins={pins.map((p) => ({ ...L(p), label: p.price ?? p.label ?? "", tone: p.tone }))}
+      me={me ? L(me) : undefined}
+      lines={lines.map((l) => ({ points: l.points.map(([x, y]) => toLatLng(x, y)), color: l.color, dashed: l.dashed, width: l.width }))}
+      active={at >= 0 ? at : undefined}
+      onPin={(i) => onPin?.(pins[i].id)}
+      pick={!!pick}
+      center={pick ? L(pick) : focus && focus.z > 1.2 ? L(focus) : undefined}
+      zoom={pick ? 16 : focus ? 12 + Math.round(focus.z * 1.5) : undefined}
+      fallback={<DrawnMap {...props} />}
+    />
+  );
+}
+
+function DrawnMap({ pins = [], active, me, lines = [], focus, className, onPin, pick }: MapProps) {
   const z = focus?.z ?? 1;
   const tx = focus ? 200 - focus.x * z : 0;
   const ty = focus ? 150 - focus.y * z : 0;
