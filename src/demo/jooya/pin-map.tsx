@@ -1,10 +1,17 @@
 "use client";
 import { cn } from "@/lib/utils";
+import { NeshanMap } from "../ui/neshan";
 
 // Real coordinates, drawn simply: the points are placed by their latitude and longitude inside a box that fits them.
 // No streets are drawn, so nothing on it is invented; «باز کردن در بلد» gives the real map.
 type P = { lat: number; lng: number; label: string };
-export function PinMap({ points, me, line, active, onPick, className }: { points: P[]; me?: { lat: number; lng: number }; line?: { lat: number; lng: number }[]; active?: number; onPick?: (i: number) => void; className?: string }) {
+/** Real Neshan map when the map key is set; the simple drawing below otherwise. */
+export function PinMap(props: { points: P[]; me?: { lat: number; lng: number }; line?: { lat: number; lng: number }[]; active?: number; onPick?: (i: number) => void; className?: string }) {
+  const { points, me, line, active, onPick, className } = props;
+  return <NeshanMap className={cn("rounded-[26px]", className)} pins={points} me={me} lines={line && line.length > 1 ? [{ points: line, dashed: true }] : []} active={active} onPin={onPick} fallback={<SketchPins {...props} />} />;
+}
+
+function SketchPins({ points, me, line, active, onPick, className }: { points: P[]; me?: { lat: number; lng: number }; line?: { lat: number; lng: number }[]; active?: number; onPick?: (i: number) => void; className?: string }) {
   const all = [...points, ...(me ? [{ ...me, label: "" }] : [])];
   if (all.length === 0) return null;
   let n = Math.max(...all.map((p) => p.lat)), s = Math.min(...all.map((p) => p.lat)), e = Math.max(...all.map((p) => p.lng)), w = Math.min(...all.map((p) => p.lng));
