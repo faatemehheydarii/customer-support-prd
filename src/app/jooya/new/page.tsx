@@ -48,13 +48,20 @@ const FAQ: [string, string][] = [
   ["قیمت‌ها چقدر به‌روزند؟", "همان لحظه‌ای که می‌پرسید از سرویس خوانده می‌شوند و منبع هر نتیجه کنارش نوشته شده. قیمت ممکن است در صفحه‌ی خود فروشگاه عوض شده باشد؛ قبل از خرید آنجا را ببینید."],
 ];
 
+const SAMPLES = [
+  { tag: "انتخاب بهتر", icon: ShoppingBagIcon, ask: "یه کفش پیاده‌روی زنانه می‌خوام، تا ۵ میلیون", steps: ["نوع و سایز را می‌پرسد (یا از ترجیحات شما برمی‌دارد)", "۳ گزینه در بودجه از دو فروشگاه", "کنار هر کدام: ارزان‌ترین، بیشترین امتیاز"] },
+  { tag: "کار چندمرحله‌ای", icon: RecycleIcon, ask: "یخچالم کهنه شده، می‌خوام بفروشمش", steps: ["برند و سال کارکرد را می‌پرسد", "بازه‌ی قیمت از آگهی‌های مشابه دیوار", "عنوان و متن آگهی، با دکمه‌ی کپی جدا"] },
+  { tag: "هماهنگی چند سرویس", icon: CakeIcon, ask: BIRTHDAY, steps: ["کادو، شام و بعدش را یک‌جا می‌پرسد", "کادو از فروشگاه‌ها، مکان‌ها از بلد", "یک برنامه با دلیل، روی یک نقشه"] },
+  { tag: "سفر کوتاه", icon: MapPinIcon, ask: "ویلا شمال برای آخر هفته", steps: ["تاریخ و تعداد نفر را می‌پرسد", "اقامتگاه‌ها با قیمت هر شب (آزمایشی)", "کنار هر کدام: در بودجه، بیشترین امتیاز"] },
+];
+
 export default function JooyaLanding() {
   return (
     <div className="min-h-dvh bg-[#f3ede3] text-[#1a1714]">
       <header className="sticky top-0 z-40 border-b border-[#1a1714]/10 bg-[#f3ede3]/85 backdrop-blur">
         <nav className="mx-auto flex max-w-6xl items-center gap-7 px-6 py-3 sm:px-10">
           <Link href="/jooya/new" className="flex items-center gap-2"><span className="flex size-9 items-center justify-center rounded-[12px] bg-[#1a1714] text-lime"><SearchIcon className="size-[18px]" strokeWidth={2.6} /></span><b className="font-display text-[24px] leading-none">جویا</b></Link>
-          <span className="hidden gap-6 text-[14px] text-[#665c52] md:flex"><a href="#how" className="hover:text-[#1a1714]">چطور کار می‌کند</a><a href="#can" className="hover:text-[#1a1714]">چه کارهایی</a><a href="#trust" className="hover:text-[#1a1714]">اعتماد و کنترل</a><a href="#faq" className="hover:text-[#1a1714]">سؤال‌ها</a></span>
+          <span className="hidden gap-6 text-[14px] text-[#665c52] md:flex"><a href="#how" className="hover:text-[#1a1714]">چطور کار می‌کند</a><a href="#can" className="hover:text-[#1a1714]">چه کارهایی</a><a href="#trust" className="hover:text-[#1a1714]">شفافیت</a><a href="#faq" className="hover:text-[#1a1714]">سؤال‌ها</a></span>
           <Link href="/jooya/app" className="ms-auto flex items-center gap-2 rounded-full bg-[#1a1714] px-5 py-2.5 text-[14px] font-bold text-[#f7f2ea]">شروع با جویا<ArrowLeftIcon className="size-4" /></Link>
         </nav>
       </header>
@@ -78,7 +85,7 @@ export default function JooyaLanding() {
       </section>
 
       {/* 2. the services it works with */}
-      <section aria-label="سرویس‌هایی که جویا با آن‌ها کار می‌کند" className="jy-band overflow-hidden border-y border-[#1a1714]/[0.08] py-8">
+      <section aria-label="سرویس‌هایی که جویا با آن‌ها کار می‌کند" className="jy-band overflow-hidden py-10">
         <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 sm:px-10 lg:flex-row lg:items-center">
           <b className="shrink-0 text-[13px] font-extrabold leading-6 tracking-wide lg:w-56">با سرویس‌هایی که<br className="max-lg:hidden" /> هر روز با آن‌ها کار دارید</b>
           <div className="marquee min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(to_left,transparent,black_10%,black_90%,transparent)]">
@@ -99,8 +106,7 @@ export default function JooyaLanding() {
       <section className="py-20">
         <div className="mx-auto grid max-w-6xl grid-cols-1 gap-12 px-6 sm:px-10 lg:grid-cols-[1fr_1.1fr]">
           <div className="flex flex-col gap-4">
-            <span className="text-[14px] font-bold text-[#8a7d6d]">مسئله</span>
-            <h2 className="font-display text-[34px] leading-tight sm:text-[42px]">برای هر کار یک اپ؛<br />برای رسیدن به نتیجه، چند مرحله</h2>
+                        <h2 className="font-display text-[34px] leading-tight sm:text-[42px]">برای هر کار یک اپ؛<br />برای رسیدن به نتیجه، چند مرحله</h2>
             <p className="max-w-lg text-[17px] leading-8 text-[#4a423a]">خرید، فروش یک وسیله، پیدا کردن جای شام یا یک برنامه‌ی ساده؛ هر کدام سرویس جدایی دارد و کنار هم گذاشتنشان با خود شماست. ابزارهای هوشمند امروز می‌توانند از سرویس‌ها استفاده کنند، ولی وصل کردنشان برای کار روزمره هنوز ساده نیست.</p>
             <p className="max-w-lg rounded-[22px] bg-[#1a1714] p-5 text-[16px] leading-8 text-[#f7f2ea]"><b className="text-lime">جویا</b> این مسیر پراکنده را یک گفتگو می‌کند.</p>
           </div>
@@ -127,8 +133,7 @@ export default function JooyaLanding() {
       <section className="border-t border-[#1a1714]/10 bg-[#fbf8f3] py-16 lg:py-0" aria-labelledby="story-h">
         <HScroll label="یک درخواست، چند سرویس، یک نتیجه" head={
           <div className="mx-auto mb-8 w-full max-w-6xl px-6 sm:px-10 lg:mb-12">
-            <span className="text-[14px] font-bold text-[#8a7d6d]">یک نمونه‌ی کامل</span>
-            <h2 id="story-h" className="mt-2 font-display text-[34px] leading-tight sm:text-[42px]">یک درخواست، چند سرویس، یک نتیجه</h2>
+            <h2 id="story-h" className="font-display text-[34px] leading-tight sm:text-[42px]">یک درخواست، چند سرویس، یک نتیجه</h2>
             <p className="mt-2 max-w-2xl text-[16px] leading-8 text-[#665c52]">همین حالا در جویا کار می‌کند. <span className="lg:hidden">ردیف را بکشید.</span><span className="max-lg:hidden">صفحه را پایین بیاورید؛ داستان به کنار می‌رود.</span></p>
           </div>
         }>
@@ -188,22 +193,20 @@ export default function JooyaLanding() {
       <section id="samples" className="scroll-mt-16 overflow-hidden py-20">
         <div className="mx-auto max-w-6xl px-6 sm:px-10">
           <span className="text-[14px] font-bold text-[#8a7d6d]">نمونه تجربه‌ها</span>
-          <h2 className="mt-2 font-display text-[34px] leading-tight sm:text-[42px]">سه کار، سه توانایی</h2>
+          <h2 className="mt-2 font-display text-[34px] leading-tight sm:text-[42px]">چهار کار، از همین امروز</h2>
         </div>
-        <ul className="mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-4 [scrollbar-width:none] sm:px-10 lg:px-[max(2.5rem,calc((100vw-72rem)/2+2.5rem))]">
-          {[
-            { tag: "انتخاب بهتر", icon: ShoppingBagIcon, ask: "یه کفش پیاده‌روی زنانه می‌خوام، تا ۵ میلیون", steps: ["نوع و سایز را می‌پرسد (یا از ترجیحات شما برمی‌دارد)", "۳ گزینه در بودجه از دو فروشگاه", "کنار هر کدام: ارزان‌ترین، بیشترین امتیاز"] },
-            { tag: "کار چندمرحله‌ای", icon: RecycleIcon, ask: "یخچالم کهنه شده، می‌خوام بفروشمش", steps: ["برند و سال کارکرد را می‌پرسد", "بازه‌ی قیمت از آگهی‌های مشابه دیوار", "عنوان و متن آگهی، با دکمه‌ی کپی جدا"] },
-            { tag: "هماهنگی چند سرویس", icon: CakeIcon, ask: BIRTHDAY, steps: ["کادو، شام و بعدش را یک‌جا می‌پرسد", "کادو از فروشگاه‌ها، مکان‌ها از بلد", "یک برنامه با دلیل، روی یک نقشه"] },
-          ].map((s) => (
-            <li key={s.tag} className="jy-edge flex w-[min(86vw,400px)] shrink-0 snap-start flex-col gap-4 rounded-[28px] bg-[#fbf8f3] p-6 shadow-sm">
+        <div className="marquee mt-8 overflow-hidden [mask-image:linear-gradient(to_left,transparent,black_6%,black_94%,transparent)]">
+        <ul className="marquee-track marquee-slow flex w-max gap-4 py-2">
+          {[...SAMPLES, ...SAMPLES].map((s, i) => (
+            <li key={i} aria-hidden={i >= SAMPLES.length || undefined} className="jy-edge flex w-[min(82vw,360px)] shrink-0 flex-col gap-4 rounded-[28px] bg-[#fbf8f3] p-6 shadow-sm">
               <span className="flex items-center gap-2"><span className="flex size-9 items-center justify-center rounded-full bg-[#1a1714] text-lime"><s.icon className="size-4" /></span><b className="text-[15px]">{s.tag}</b></span>
               <span className="w-fit rounded-[18px] rounded-ee-md bg-[#1a1714] px-4 py-2.5 text-[14px] leading-7 text-[#f7f2ea]">«{s.ask}»</span>
               <ol className="flex flex-col gap-2 text-[14px] leading-7">{s.steps.map((t) => <li key={t} className="flex items-start gap-2"><CheckIcon className="mt-1.5 size-4 shrink-0 text-[#8fbf1f]" strokeWidth={3} />{t}</li>)}</ol>
-              <Link href={q(s.ask)} className="mt-auto flex w-fit items-center gap-2 rounded-full bg-[#1a1714] px-5 py-2.5 text-[14px] font-bold text-[#f7f2ea]">همین را بپرسید<ArrowLeftIcon className="size-4" /></Link>
+              <Link href={q(s.ask)} tabIndex={i >= SAMPLES.length ? -1 : undefined} className="mt-auto flex w-fit items-center gap-2 self-end rounded-full bg-[#1a1714] px-5 py-2.5 text-[14px] font-bold text-[#f7f2ea]">همین را بپرسید<ArrowLeftIcon className="size-4" /></Link>
             </li>
           ))}
         </ul>
+        </div>
       </section>
 
       {/* 8. the difference: a fair comparison with doing it yourself */}
@@ -235,11 +238,10 @@ export default function JooyaLanding() {
       {/* 9. trust and control: part of this version, not a promise */}
       <section id="trust" className="jy-soft scroll-mt-16 py-20">
         <div className="mx-auto max-w-6xl px-6 sm:px-10">
-          <span className="text-[14px] font-bold text-[#8a7d6d]">اعتماد و کنترل</span>
-          <h2 className="mt-2 font-display text-[34px] leading-tight sm:text-[42px]">شما تصمیم می‌گیرید؛<br />جویا شفاف کار می‌کند</h2>
+          <h2 className="font-display text-[34px] leading-tight sm:text-[42px]">شما تصمیم می‌گیرید؛<br />جویا شفاف کار می‌کند</h2>
           <div className="mt-10 grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <div className="jy-edge rounded-[28px] bg-[#fbf8f3] p-6">
-              <b className="flex items-center gap-2 text-[17px]"><DatabaseIcon className="size-5" />در این نسخه چه چیزی واقعی است؟</b>
+            <div className="jy-edge jy-tint rounded-[28px] bg-[#fbf8f3] p-6">
+              <b className="flex items-center gap-2 text-[17px]"><span className="flex size-10 items-center justify-center rounded-full bg-[#f3ede3]"><DatabaseIcon className="size-5" /></span>در این نسخه چه چیزی واقعی است؟</b>
               <table className="mt-4 w-full text-[14px]"><tbody>
                 {[["پیدا کردن و مقایسه", "از خود سرویس", true], ["دلیل هر پیشنهاد", "از همان داده", true], ["متن آگهی دیوار", "آماده؛ ثبت با شما", true], ["سبد، آدرس و ارسال", "نمایشی", false], ["پرداخت و ثبت سفارش", "در این نسخه انجام نمی‌شود", false]].map(([a, b, ok]) => (
                   <tr key={a as string} className="border-t border-[#1a1714]/[0.07] first:border-0"><td className="py-2.5">{a as string}</td><td className="py-2.5 text-end"><span className={`rounded-full px-2.5 py-1 text-[12px] ${ok ? "bg-[#1a1714]/[0.06]" : "border border-dashed border-[#1a1714]/25 text-[#665c52]"}`}>{b as string}</span></td></tr>
@@ -252,7 +254,7 @@ export default function JooyaLanding() {
                 [LockIcon, "اطلاعات شما روی دستگاه خودتان", "تاریخچه و ترجیحات در مرورگر شما می‌ماند. پیام و عکس برای همان جواب خوانده می‌شود و روی سرور جویا نمی‌ماند."],
                 [BrainIcon, "ببینید جویا چه می‌داند", "از منوی حساب، «آنچه جویا از من می‌داند» را باز کنید؛ عوضش کنید یا با یک دکمه همه را پاک کنید."],
                 [HandIcon, "قبل از پرداخت، تصمیم با شماست", "جویا گزینه را پیدا و مراحل را آماده می‌کند؛ هیچ پرداخت یا ثبتی بدون تأیید شما انجام نمی‌شود."],
-              ].map(([I, t, d]) => { const Icon = I as typeof SearchIcon; return <div key={t as string} className="flex flex-col gap-2 rounded-[24px] bg-[#fbf8f3] p-5"><Icon className="size-5" /><b className="text-[15px] leading-7">{t as string}</b><span className="text-[13px] leading-7 text-[#665c52]">{d as string}</span></div>; })}
+              ].map(([I, t, d]) => { const Icon = I as typeof SearchIcon; return <div key={t as string} className="jy-tint flex flex-col gap-2 rounded-[24px] bg-[#fbf8f3] p-5"><span className="flex size-10 items-center justify-center rounded-full bg-[#f3ede3]"><Icon className="size-5" /></span><b className="text-[15px] leading-7">{t as string}</b><span className="text-[13px] leading-7 text-[#665c52]">{d as string}</span></div>; })}
             </div>
           </div>
         </div>

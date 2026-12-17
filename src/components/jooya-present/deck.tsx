@@ -17,7 +17,8 @@ const SECTIONS = [
   { id: "why", label: "چرا جویا" }, { id: "showcase", label: "نمایش محصول" }, { id: "enter", label: "ورود" }, { id: "team", label: "تیم" },
 ];
 const STAGE = "/jooya/stage";
-// Side margin = rail inset + bar + gap + widest label + breathing room; the same on the left.
+// The rail sits at the right edge, its label 24px to its left; side margin = rail inset (32) + bar (3) + gap (24)
+// + widest label («نمایش محصول», ~72) + breathing room; the same on the left (Ava, Dec 17).
 const PAD = "px-6 lg:px-[168px]";
 
 export function JooyaDeck() {
@@ -41,17 +42,17 @@ export function JooyaDeck() {
 
   return (
     <div className="h-dvh bg-[#f3ede3] text-[#1a1714]">
-      <nav aria-label="بخش‌های ارائه" className={cn("fixed bottom-10 right-8 top-10 z-50 hidden gap-3 lg:flex", dark ? "text-[#f7f2ea]" : "text-[#1a1714]")}>
-        <span className="order-2 flex w-[3px] flex-col gap-1.5">
+      <nav aria-label="بخش‌های ارائه" className={cn("fixed bottom-10 right-8 top-10 z-50 hidden gap-6 lg:flex", dark ? "text-[#f7f2ea]" : "text-[#1a1714]")}>
+        <span className="order-1 flex w-[3px] flex-col gap-1.5">
           {SECTIONS.map((s, i) => (
             <button key={s.id} type="button" title={s.label} aria-label={s.label} aria-current={i === cur ? "step" : undefined} onClick={() => document.getElementById(s.id)?.scrollIntoView({ behavior: "smooth" })}
               className={cn("w-[3px] flex-1 rounded-full transition-colors", i === cur ? "bg-lime" : i < cur ? (dark ? "bg-white/50" : "bg-[#1a1714]/50") : dark ? "bg-white/15" : "bg-[#1a1714]/12")} />
           ))}
         </span>
-        <span key={cur} className="demo-rise order-1 w-[88px] pt-0 text-[12px] leading-none opacity-70">{SECTIONS[cur]?.label}</span>
+        <span key={cur} className="demo-rise order-2 whitespace-nowrap pt-0 text-[12px] leading-none opacity-70">{SECTIONS[cur]?.label}</span>
       </nav>
 
-      <div ref={scroller} className="h-dvh snap-y snap-mandatory overflow-y-auto">
+      <div ref={scroller} className="h-dvh snap-y snap-proximity overflow-y-auto overscroll-contain">
         <Intro /><Problem /><Solution /><Why /><Showcase /><Enter /><Team />
       </div>
     </div>
@@ -60,7 +61,7 @@ export function JooyaDeck() {
 
 /** One slide = one screen, with a safe band top and bottom so nothing sits on the edge. */
 function Slide({ id, children, className }: { id: string; children: React.ReactNode; className?: string }) {
-  return <section id={id} className={cn("relative flex h-dvh snap-start snap-always flex-col justify-center overflow-hidden py-[max(40px,7dvh)]", PAD, className)}>{children}</section>;
+  return <section id={id} className={cn("relative flex h-dvh snap-start flex-col justify-center overflow-hidden py-[max(40px,7dvh)]", PAD, className)}>{children}</section>;
 }
 const H2 = "font-display text-[clamp(30px,5.4dvh,52px)] leading-[1.25]";
 
@@ -158,7 +159,7 @@ function Showcase() {
   const [open, setOpen] = useState(false);
   const s = SCENARIOS.find((x) => x.id === sc) ?? SCENARIOS[0];
   return (
-    <section id="showcase" className={cn("relative flex h-dvh snap-start snap-always flex-col gap-5 bg-[#e9e2d6] py-[max(28px,4dvh)]", PAD)}>
+    <section id="showcase" className={cn("relative flex h-dvh snap-start flex-col gap-5 bg-[#e9e2d6] py-[max(28px,4dvh)]", PAD)}>
       <div className="relative z-20 mx-auto flex h-12 items-stretch gap-1 rounded-full bg-[#fbf8f3] p-1 shadow-[0_10px_30px_-18px_rgba(26,23,20,.5)] ring-1 ring-[#1a1714]/[0.06]">
         <div className="flex" role="radiogroup" aria-label="دستگاه">
           {DEVICES.map(({ d, label, Icon }) => (
@@ -224,7 +225,7 @@ function Team() {
           <span className="flex flex-col gap-3"><span className="flex items-center gap-4"><Logo big /><b className="font-display text-[clamp(48px,10dvh,104px)] leading-none">{CREDITS.product}</b></span><span className="text-[clamp(16px,2.4dvh,22px)] text-[#665c52]">{CREDITS.tagline}</span></span>
           <span className="rounded-full bg-[#1a1714] px-4 py-2 text-[14px] text-[#f7f2ea]">{CREDITS.when}</span>
         </div>
-        <dl className="grid grid-cols-1 gap-x-12 gap-y-[4dvh] sm:grid-cols-2 lg:grid-cols-4">
+        <dl className="grid grid-cols-1 gap-x-12 gap-y-[4dvh] sm:grid-cols-2 lg:flex lg:justify-between">
           <Credit k="تیم" v={CREDITS.team} />
           <Credit k="منتور" v={[CREDITS.mentor]} />
           <Credit k="دوره" v={[CREDITS.course]} ltr />
@@ -235,7 +236,7 @@ function Team() {
   );
 }
 function Credit({ k, v, ltr }: { k: string; v: string[]; ltr?: boolean }) {
-  return <div className="flex flex-col gap-2"><dt className="flex items-center gap-2 text-[12px] font-bold text-[#8a7d6d]"><span className="size-1.5 rounded-full bg-lime-deep" />{k}</dt>{v.map((x) => <dd key={x} dir={ltr ? "ltr" : undefined} className={cn("text-[clamp(17px,2.6dvh,24px)] font-bold leading-snug", ltr && "text-end text-[clamp(15px,2.2dvh,19px)] tracking-wide")}>{x}</dd>)}</div>;
+  return <div className="flex flex-col gap-2"><dt className="flex items-center gap-2 text-[12px] font-bold text-[#8a7d6d]"><span className="size-1.5 rounded-full bg-lime-deep" />{k}</dt>{v.map((x) => <dd key={x} dir={ltr ? "ltr" : undefined} className={cn("text-[clamp(17px,2.6dvh,24px)] font-bold leading-snug", ltr && "text-end text-[clamp(15px,2.2dvh,19px)] tracking-wide lg:whitespace-nowrap")}>{x}</dd>)}</div>;
 }
 function Logo({ big }: { big?: boolean }) {
   return <span className={cn("flex shrink-0 items-center justify-center bg-[#1a1714] text-lime", big ? "size-16 rounded-[20px]" : "size-9 rounded-[12px]")}><svg viewBox="0 0 24 24" className={big ? "size-8" : "size-[18px]"} fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg></span>;

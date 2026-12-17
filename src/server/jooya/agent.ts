@@ -71,6 +71,7 @@ async function llmPlan(msgs: Msg[], area: Area): Promise<Plan | null> {
   } catch { return null; }
 }
 
+const APPLIANCE = /یخچال|فریزر|لباسشویی|ظرفشویی|اجاق|گاز|تلویزیون|کولر|جاروبرقی|مایکروویو|ماکروویو|بخاری|لوازم خانگی/;
 const PLACE_KINDS = ["سینما", "داروخانه", "بیمارستان", "کافه", "رستوران", "پمپ بنزین", "بانک", "عابر بانک", "کتاب فروشی", "کتابفروشی", "کفش فروشی", "کفش‌فروشی", "لباس فروشی", "نانوایی", "سوپرمارکت", "پارک", "باشگاه", "آرایشگاه", "تعمیرگاه", "مترو", "هتل", "موزه", "شیرینی فروشی", "میوه فروشی", "قنادی", "پیتزا فروشی", "فروشگاه"];
 
 /** Without a model: words-based reading, good for the common cases and for the demo offline. */
@@ -186,12 +187,18 @@ export async function agent(msgs: Msg[], area: Area, prefs: Prefs = {}): Promise
     case "place": {
       const center = plan.near ? (await settled(geocode(plan.near, me))) : null;
       const at = center && center.ok && center.v ? center.v : me;
-      const kind = plan.category || plan.query;
+      // «فروشگاه حضوری نزدیکم داره؟» after a product: look for shops of that thing, not any shop (Ava, Dec 17).
+      const thing = [...msgs].reverse().map((m) => nounOf(m.text)).find(Boolean) ?? null;
+      const generic = !plan.category || /^(فروشگاه|مغازه)$/.test(plan.category.trim()) || /حضوری/.test(last.text);
+      const kind = generic && thing ? (APPLIANCE.test(thing) ? "فروشگاه لوازم خانگی" : `فروشگاه ${thing}`) : plan.category || plan.query;
       const got = await settled(places(kind, at, 3));
       if (!got.ok) return fail(chips);
-      const head = kind.split(/\s/)[0];
-      const named = got.v.filter((x) => x.title.includes(head));
-      const r = { ok: true as const, v: reasons(named.length >= 3 ? named : got.v, { from: at }) };
+      const words = kind.replace(/^فروشگاه\s*/, "").split(/\s/).filter((w) => w.length > 2);
+      const head = words[0] ?? kind.split(/\s/)[0];
+      // only real places of that kind, near enough to drive to: no neighbourhood names, nothing in another city
+      const near = got.v.filter((x) => !/^محله\s/.test(x.title) && (!x.lat || !x.lng || Math.hypot(x.lat - at.lat, x.lng - at.lng) < 0.3));
+      const named = near.filter((x) => words.some((w) => `${x.title} ${x.meta ?? ""}`.includes(w)) || x.title.includes(head));
+      const r = { ok: true as const, v: reasons(named.length >= 2 || generic ? named : near, { from: at }) };
       return { kind: "results", chips, title: r.v.length ? `${kind} ${plan.near ? `نزدیک ${plan.near}` : `نزدیک ${area.name}`}` : `${kind} در این محدوده پیدا نشد`, items: r.v, map: { me: plan.near ? undefined : me, points: r.v.filter((x) => x.lat).map((x) => ({ lat: x.lat!, lng: x.lng!, label: x.title })) }, next: [`${kind} دیگه‌ای دورتر`, "مسیرش رو نشون بده"] };
     }
     case "route": {
@@ -249,7 +256,14 @@ export async function agent(msgs: Msg[], area: Area, prefs: Prefs = {}): Promise
       const names = plan.brand ? brandNames(plan.brand) : [];
       const branded = names.length ? fit.filter((x) => names.some((n) => x.title.toLowerCase().includes(n))) : fit;
       const other = picked.includes("زنانه") ? /مردانه|بچگانه|پسرانه|دخترانه/ : picked.includes("مردانه") ? /زنانه|بچگانه|پسرانه|دخترانه/ : picked.includes("بچگانه") ? /مردانه|زنانه/ : null;
-      const items = reasons((branded.length ? branded : fit).filter((x) => !other || !other.test(x.title)), { max, priority: prefs.priority }).slice(0, 9);
+      // Without a budget, keep one price band: drop items far from the middle of what came back, so a 12M fridge
+      // does not sit next to a 54M one (Ava, Dec 17). After a sale in this chat, centre on that sale's price.
+      const pool = (branded.length ? branded : fit).filter((x) => !other || !other.test(x.title));
+      const prices = pool.map((x) => x.price).filter((p): p is number => !!p).sort((a, b) => a - b);
+      const sold = Number(toLatin([...msgs].reverse().find((m) => m.role === "assistant" && /\[listing\]|قیمت پیشنهادی/.test(m.text))?.text.match(/(\d[\d,]{5,})/)?.[1]?.replace(/,/g, "") ?? "")) || 0;
+      const mid = sold || prices[Math.floor(prices.length / 2)] || 0;
+      const band = !max && mid && prices.length >= 4 ? pool.filter((x) => !x.price || (x.price >= mid * 0.65 && x.price <= mid * 1.5)) : pool;
+      const items = reasons(band.length >= 3 ? band : pool, { max, priority: prefs.priority }).slice(0, 9);
       const missedBrand = names.length > 0 && branded.length === 0 && items.length > 0;
       return { kind: "results", chips: picked.length ? picked.slice(0, 5) : chips, title: !items.length ? "نتیجه‌ی مرتبطی پیدا نشد" : missedBrand ? `${plan.brand} در این بودجه پیدا نشد؛ نزدیک‌ترین گزینه‌ها` : "قیمت‌ها در فروشگاه‌ها", items, next: ["ارزون‌ترین کدومه؟", "فروشگاه حضوری نزدیکم داره؟"] };
     }
