@@ -116,7 +116,7 @@ export default function JooyaLanding() {
                   <b className="text-[16px] leading-7">{t as string}</b>
                   <span className="flex flex-wrap gap-1.5">{(bits as string[]).map((b, k) => <span key={b} className="rounded-full border border-dashed border-[#1a1714]/25 px-2.5 py-0.5 text-[12px] text-[#665c52]" style={{ rotate: `${(k % 2 ? 1 : -1) * 1.5}deg` }}>{b}</span>)}</span>
                 </span>
-                <span className="flex items-center gap-2 rounded-2xl bg-lime/50 px-3 py-2 text-[13px] font-semibold sm:max-w-[220px]"><CheckIcon className="size-4 shrink-0" strokeWidth={3} />{fix as string}</span>
+                <span className="flex items-center gap-2 rounded-[10px] bg-[#1a1714]/[0.05] px-3 py-2 text-[13px] font-semibold sm:max-w-[220px]"><CheckIcon className="size-4 shrink-0 text-[#8fbf1f]" strokeWidth={3} />{fix as string}</span>
               </li>
             ))}
           </ol>
@@ -137,7 +137,7 @@ export default function JooyaLanding() {
           <Panel n={3} title="کادو، از دو فروشگاه" icon={GiftIcon}><Mini rows={[["ادوپرفیوم گل‌ها", "۱٬۶۵۰٬۰۰۰", "ترب", true], ["ست هدیه‌ی عطر", "۱٬۹۸۰٬۰۰۰", "دیجی‌کالا", false]]} /><Why w={["در بودجه", "ارزان‌ترین"]} /></Panel>
           <Panel n={4} title="شام، نزدیک شما" icon={UtensilsIcon}><Mini rows={[["رستوران ایتالیایی ونک", "۸۰۰ متر · ۴٫۶", "بلد", true], ["پاستاخانه‌ی کوچک", "۱٫۹ کیلومتر · ۴٫۴", "بلد", false]]} /><Why w={["نزدیک‌تر از بقیه"]} /></Panel>
           <Panel n={5} title="بعدش، همان نزدیکی" icon={CoffeeIcon}><Mini rows={[["کافه‌ی حیاط", "۳۰۰ متر از رستوران", "بلد", true]]} /><span className="text-[13px] text-[#665c52]">همه روی یک نقشه.</span></Panel>
-          <Panel n={6} title="یک برنامه، با دلیل" tone="lime"><ul className="flex flex-col gap-1.5 text-[14px]">{["کادو: ادوپرفیوم گل‌ها", "شام: رستوران ایتالیایی ونک", "بعدش: کافه‌ی حیاط"].map((t) => <li key={t} className="flex items-center gap-2"><CheckIcon className="size-4" strokeWidth={3} />{t}</li>)}</ul><span className="flex items-center gap-1.5 text-[13px] font-semibold"><HandIcon className="size-4" />خرید و رزرو فقط با تأیید شما.</span><Link href={q(BIRTHDAY)} className="mt-auto flex w-fit items-center gap-2 rounded-full bg-[#1a1714] px-4 py-2 text-[13px] font-bold text-[#f7f2ea]">همین را بپرسید<ArrowLeftIcon className="size-4" /></Link></Panel>
+          <Panel n={6} title="یک برنامه، با دلیل" tone="dark"><ul className="flex flex-col gap-1.5 text-[14px]">{["کادو: ادوپرفیوم گل‌ها", "شام: رستوران ایتالیایی ونک", "بعدش: کافه‌ی حیاط"].map((t) => <li key={t} className="flex items-center gap-2"><CheckIcon className="size-4 text-lime" strokeWidth={3} />{t}</li>)}</ul><span className="flex items-center gap-1.5 text-[13px] text-[#b3a797]"><HandIcon className="size-4" />خرید و رزرو فقط با تأیید شما.</span><Link href={q(BIRTHDAY)} className="mt-auto flex w-fit items-center gap-2 rounded-full bg-lime px-4 py-2 text-[13px] font-bold text-[#1a1714]">همین را بپرسید<ArrowLeftIcon className="size-4" /></Link></Panel>
         </HScroll>
       </section>
 
@@ -172,7 +172,7 @@ export default function JooyaLanding() {
                   <div className="grid grid-cols-1 gap-4 px-5 pb-5 sm:grid-cols-[1fr_auto] sm:ps-[76px]">
                     <div className="flex flex-col gap-3">
                       <p className="text-[15px] leading-8 text-[#4a423a]">{c.get}</p>
-                      {c.real.length > 0 && <ul className="flex flex-wrap gap-2 text-[12px]">{c.real.map(([t, ok]) => <li key={t} className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 ${ok ? "bg-lime/50" : "border border-dashed border-[#1a1714]/25 text-[#665c52]"}`}>{ok ? <CheckIcon className="size-3.5" strokeWidth={3} /> : <span className="text-[11px]">نمایشی</span>}{t}</li>)}</ul>}
+                      {c.real.length > 0 && <ul className="flex flex-wrap gap-2 text-[12px]">{c.real.map(([t, ok]) => <li key={t} className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 ${ok ? "bg-[#1a1714]/[0.06]" : "border border-dashed border-[#1a1714]/25 text-[#665c52]"}`}>{ok ? <CheckIcon className="size-3.5 text-[#8fbf1f]" strokeWidth={3} /> : <span className="text-[11px]">نمایشی</span>}{t}</li>)}</ul>}
                       <span className="flex items-center gap-1.5 text-[12px] text-[#665c52] sm:hidden"><span className={`size-2 rounded-full ${STATUS[c.status].dot}`} />{STATUS[c.status].label}</span>
                     </div>
                     {c.ask && <Link href={q(c.ask)} className="flex h-fit w-fit items-center gap-2 self-end rounded-full bg-[#1a1714] px-4 py-2 text-[13px] font-bold text-[#f7f2ea]">امتحان کنید<ArrowLeftIcon className="size-4" /></Link>}
@@ -242,7 +242,7 @@ export default function JooyaLanding() {
               <b className="flex items-center gap-2 text-[17px]"><DatabaseIcon className="size-5" />در این نسخه چه چیزی واقعی است؟</b>
               <table className="mt-4 w-full text-[14px]"><tbody>
                 {[["پیدا کردن و مقایسه", "از خود سرویس", true], ["دلیل هر پیشنهاد", "از همان داده", true], ["متن آگهی دیوار", "آماده؛ ثبت با شما", true], ["سبد، آدرس و ارسال", "نمایشی", false], ["پرداخت و ثبت سفارش", "در این نسخه انجام نمی‌شود", false]].map(([a, b, ok]) => (
-                  <tr key={a as string} className="border-t border-[#1a1714]/[0.07] first:border-0"><td className="py-2.5">{a as string}</td><td className="py-2.5 text-end"><span className={`rounded-full px-2.5 py-1 text-[12px] ${ok ? "bg-lime/50" : "border border-dashed border-[#1a1714]/25 text-[#665c52]"}`}>{b as string}</span></td></tr>
+                  <tr key={a as string} className="border-t border-[#1a1714]/[0.07] first:border-0"><td className="py-2.5">{a as string}</td><td className="py-2.5 text-end"><span className={`rounded-full px-2.5 py-1 text-[12px] ${ok ? "bg-[#1a1714]/[0.06]" : "border border-dashed border-[#1a1714]/25 text-[#665c52]"}`}>{b as string}</span></td></tr>
                 ))}
               </tbody></table>
             </div>
@@ -308,8 +308,8 @@ export default function JooyaLanding() {
   );
 }
 
-function Panel({ n, title, children, tone, icon: I }: { n: number; title: string; children: React.ReactNode; tone?: "dark" | "lime"; icon?: typeof GiftIcon }) {
-  const box = tone === "dark" ? "bg-[#1a1714] text-[#f7f2ea]" : tone === "lime" ? "bg-lime" : "jy-edge bg-[#f3ede3]";
+function Panel({ n, title, children, tone, icon: I }: { n: number; title: string; children: React.ReactNode; tone?: "dark"; icon?: typeof GiftIcon }) {
+  const box = tone === "dark" ? "bg-[#1a1714] text-[#f7f2ea]" : "jy-edge bg-[#f3ede3]";
   return (
     <article className={`flex h-[340px] w-[min(82vw,340px)] shrink-0 snap-start flex-col gap-4 rounded-[30px] p-6 lg:h-[min(440px,52vh)] lg:w-[360px] ${box}`}>
       <span className="flex items-center gap-2"><span className={`flex size-8 items-center justify-center rounded-full font-display text-[14px] ${tone === "dark" ? "bg-lime text-[#1a1714]" : "bg-[#1a1714] text-lime"}`}>{I ? <I className="size-4" /> : n.toLocaleString("fa-IR")}</span><b className="text-[18px]">{title}</b></span>
@@ -326,7 +326,7 @@ function Why({ w }: { w: string[] }) {
 function Stage({ when, tone, text, items }: { when: string; tone: "now" | "next" | "later"; text: string; items: string[] }) {
   return (
     <li className={`flex flex-col gap-3 rounded-[28px] p-6 ${tone === "now" ? "bg-[#1a1714] text-[#f7f2ea]" : tone === "next" ? "jy-edge bg-[#f3ede3]" : "border border-dashed border-[#1a1714]/20"}`}>
-      <span className={`w-fit rounded-full px-3 py-1 text-[13px] font-bold ${tone === "later" ? "bg-[#1a1714]/[0.07]" : "bg-lime text-[#1a1714]"}`}>{when}</span>
+      <span className={`w-fit rounded-full px-3 py-1 text-[13px] font-bold ${tone === "now" ? "bg-lime text-[#1a1714]" : "bg-[#1a1714]/[0.07]"}`}>{when}</span>
       <b className="text-[17px] leading-8">{text}</b>
       <ul className="flex flex-col gap-2 text-[14px] leading-7">{items.map((t) => <li key={t} className="flex items-start gap-2"><CheckIcon className={`mt-1.5 size-4 shrink-0 ${tone === "now" ? "text-lime" : "text-[#8a7d6d]"}`} strokeWidth={3} />{t}</li>)}</ul>
     </li>

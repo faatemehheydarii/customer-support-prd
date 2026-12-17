@@ -99,9 +99,9 @@ export function HeroFilm() {
               {/* phones: results stay inside the screen */}
               {s === 3 && <span className="flex flex-col gap-1.5 sm:hidden">{film.groups.map((g) => <span key={g.service} className="demo-rise rounded-xl bg-[#fbf8f3] px-2.5 py-1.5 text-[11px] shadow-sm"><b>{g.cards[g.win].t}</b>{g.cards[g.win].p && ` · ${g.cards[g.win].p}`}</span>)}</span>}
               {s >= 4 && (
-                <span key={`d${f}`} className="demo-pop flex flex-col gap-1 rounded-[18px] bg-lime p-3 text-[#1a1714] shadow-sm">
+                <span key={`d${f}`} className="demo-pop flex flex-col gap-1 rounded-[18px] bg-[#1a1714] p-3 text-[#f7f2ea] shadow-sm">
                   <b className="text-[13px]">{film.done.title}</b>
-                  {film.done.lines.map((l, i) => <span key={l} className="demo-rise flex items-center gap-1.5 text-[11px]" style={{ animationDelay: `${300 + i * 220}ms` }}><CheckIcon className="size-3 shrink-0" strokeWidth={3} />{l}</span>)}
+                  {film.done.lines.map((l, i) => <span key={l} className="demo-rise flex items-center gap-1.5 text-[11px]" style={{ animationDelay: `${300 + i * 220}ms` }}><CheckIcon className="size-3 shrink-0 text-lime" strokeWidth={3} />{l}</span>)}
                 </span>
               )}
             </div>
