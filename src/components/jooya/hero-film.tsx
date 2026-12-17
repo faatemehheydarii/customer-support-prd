@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpIcon, CheckIcon, GiftIcon, MapPinIcon, RecycleIcon, SearchIcon, StarIcon, UtensilsIcon } from "lucide-react";
+import { ArrowUpIcon, CheckIcon, GiftIcon, MapPinIcon, RecycleIcon, SearchIcon, StarIcon, UtensilsIcon } from "@/components/icons/jooya-icons";
 import { cn } from "@/lib/utils";
 
 /**

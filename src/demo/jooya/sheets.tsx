@@ -1,6 +1,6 @@
 "use client";
 import { useState, type ReactNode } from "react";
-import { XIcon } from "lucide-react";
+import { XIcon } from "@/components/icons/jooya-icons";
 import { cn } from "@/lib/utils";
 import type { Prefs } from "@/server/jooya/agent";
 import { AREAS, type Sheet } from "./shell";

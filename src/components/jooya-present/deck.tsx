@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpLeftIcon, CheckIcon, ChevronDownIcon, HandIcon, LaptopIcon, LockIcon, PauseIcon, PlayIcon, PlugZapIcon, RotateCcwIcon, SlidersHorizontalIcon, SmartphoneIcon, TabletIcon, TimerIcon, WorkflowIcon, XIcon } from "lucide-react";
+import { ArrowUpLeftIcon, CheckIcon, ChevronDownIcon, HandIcon, LaptopIcon, LockIcon, PauseIcon, PlayIcon, PlugZapIcon, RotateCcwIcon, SlidersHorizontalIcon, SmartphoneIcon, TabletIcon, TimerIcon, WorkflowIcon, XIcon } from "@/components/icons/jooya-icons";
 import { cn } from "@/lib/utils";
 import { DeviceFrame } from "@/demo/device-frame";
 import type { Device } from "@/demo/types";

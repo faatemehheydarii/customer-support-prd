@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { ShoppingCartIcon, ArrowUpLeftIcon, BedDoubleIcon, BookOpenIcon, CakeIcon, CheckIcon, CoffeeIcon, CopyIcon, GiftIcon, MapPinIcon, ShoppingBagIcon, StarIcon, TagIcon, TicketIcon, UtensilsIcon } from "lucide-react";
+import { ShoppingCartIcon, ArrowUpLeftIcon, BedDoubleIcon, BookOpenIcon, CakeIcon, CheckIcon, CoffeeIcon, CopyIcon, GiftIcon, MapPinIcon, ShoppingBagIcon, StarIcon, TagIcon, TicketIcon, UtensilsIcon } from "@/components/icons/jooya-icons";
 import { cn } from "@/lib/utils";
 import type { Answer, FormField, Prefs } from "@/server/jooya/agent";
 import type { PlanAnswer } from "@/server/jooya/plan";

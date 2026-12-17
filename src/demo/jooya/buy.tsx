@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { ArrowUpLeftIcon, BadgeCheckIcon, CheckIcon, CreditCardIcon, LockIcon, MapPinIcon, ScaleIcon, ShoppingCartIcon, StarIcon, TruckIcon } from "lucide-react";
+import { ArrowUpLeftIcon, BadgeCheckIcon, CheckIcon, CreditCardIcon, LockIcon, MapPinIcon, ScaleIcon, ShoppingCartIcon, StarIcon, TruckIcon } from "@/components/icons/jooya-icons";
 import { cn } from "@/lib/utils";
 import type { Item } from "@/server/jooya/services";
 import { fa } from "../ui/bits";

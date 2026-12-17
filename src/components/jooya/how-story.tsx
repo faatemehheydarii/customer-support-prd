@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { CheckIcon, ImageIcon, LockIcon, MicIcon, SearchIcon } from "lucide-react";
+import { CheckIcon, ImageIcon, LockIcon, MicIcon, SearchIcon } from "@/components/icons/jooya-icons";
 import { cn } from "@/lib/utils";
 
 /** «جویا چطور کار می‌کند»: a scroll story; on desktop the picture stays pinned and follows the step (as on Khaneh-Ara). */

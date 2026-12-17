@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowUpIcon, ImageIcon, MicIcon, XIcon } from "lucide-react";
+import { ArrowUpIcon, ImageIcon, MicIcon, XIcon } from "@/components/icons/jooya-icons";
 import { cn } from "@/lib/utils";
 
 export type Outgoing = { text: string; image?: string };

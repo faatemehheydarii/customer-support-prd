@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { BrainIcon, CakeIcon, ChevronDownIcon, LogInIcon, LogOutIcon, MapPinIcon, MessageCircleIcon, MoreHorizontalIcon, PanelRightCloseIcon, PanelRightOpenIcon, PencilIcon, PinIcon, PlaneIcon, RecycleIcon, ScrollTextIcon, SearchIcon, SettingsIcon, ShoppingBagIcon, SlidersHorizontalIcon, SquarePenIcon, Trash2Icon, UserRoundIcon, UtensilsIcon, XIcon } from "lucide-react";
+import { BrainIcon, CakeIcon, ChevronDownIcon, LogInIcon, LogOutIcon, MapPinIcon, MessageCircleIcon, MoreHorizontalIcon, PanelRightCloseIcon, PanelRightOpenIcon, PencilIcon, PinIcon, PlaneIcon, RecycleIcon, ScrollTextIcon, SearchIcon, SettingsIcon, ShoppingBagIcon, SlidersHorizontalIcon, SquarePenIcon, Trash2Icon, UserRoundIcon, UtensilsIcon, XIcon } from "@/components/icons/jooya-icons";
 import { cn } from "@/lib/utils";
 import { groups, isOpen, store, useJooya, type Cat, type Convo } from "./store";
 

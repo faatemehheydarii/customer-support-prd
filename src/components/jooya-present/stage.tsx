@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { CheckIcon, LaptopIcon, SmartphoneIcon, TabletIcon } from "lucide-react";
+import { CheckIcon, LaptopIcon, SmartphoneIcon, TabletIcon } from "@/components/icons/jooya-icons";
 import { cn } from "@/lib/utils";
 import { DeviceFrame } from "@/demo/device-frame";
 import type { Device } from "@/demo/types";

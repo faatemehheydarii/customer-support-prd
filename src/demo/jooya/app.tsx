@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowUpIcon, ClockIcon, ExternalLinkIcon, ImageIcon, MenuIcon, MicIcon, SparklesIcon, TrainFrontIcon, Volume2Icon } from "lucide-react";
+import { ArrowUpIcon, ClockIcon, ExternalLinkIcon, ImageIcon, MenuIcon, MicIcon, SparklesIcon, TrainFrontIcon, Volume2Icon } from "@/components/icons/jooya-icons";
 import { cn } from "@/lib/utils";
 import { useAppDriver } from "../player";
 import type { Scenario } from "../types";

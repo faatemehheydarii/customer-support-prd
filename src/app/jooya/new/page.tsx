@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeftIcon, BookOpenIcon, BrainIcon, CakeIcon, CheckIcon, ChevronDownIcon, CoffeeIcon, DatabaseIcon, GiftIcon, HandIcon, LockIcon, MapPinIcon, MessageSquareTextIcon, PlaneIcon, RecycleIcon, SearchIcon, ShieldCheckIcon, ShoppingBagIcon, SlidersHorizontalIcon, TicketIcon, UtensilsIcon, WrenchIcon, XIcon } from "lucide-react";
+import { ArrowLeftIcon, BookOpenIcon, BrainIcon, CakeIcon, CheckIcon, ChevronDownIcon, CoffeeIcon, DatabaseIcon, GiftIcon, HandIcon, LockIcon, MapPinIcon, MessageSquareTextIcon, PlaneIcon, RecycleIcon, SearchIcon, ShieldCheckIcon, ShoppingBagIcon, SlidersHorizontalIcon, TicketIcon, UtensilsIcon, WrenchIcon, XIcon } from "@/components/icons/jooya-icons";
 import { HeroFilm } from "@/components/jooya/hero-film";
 import { HScroll } from "@/components/jooya/hscroll";
 import { HowStory } from "@/components/jooya/how-story";
