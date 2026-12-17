@@ -126,7 +126,7 @@ export default function JooyaLanding() {
       {/* 4. one request, several services, one result: a sideways story */}
       <section className="border-t border-[#1a1714]/10 bg-[#fbf8f3] py-16 lg:py-0" aria-labelledby="story-h">
         <HScroll label="یک درخواست، چند سرویس، یک نتیجه" head={
-          <div className="mx-auto mb-8 w-full max-w-6xl px-6 sm:px-10">
+          <div className="mx-auto mb-8 w-full max-w-6xl px-6 sm:px-10 lg:mb-12">
             <span className="text-[14px] font-bold text-[#8a7d6d]">یک نمونه‌ی کامل</span>
             <h2 id="story-h" className="mt-2 font-display text-[34px] leading-tight sm:text-[42px]">یک درخواست، چند سرویس، یک نتیجه</h2>
             <p className="mt-2 max-w-2xl text-[16px] leading-8 text-[#665c52]">همین حالا در جویا کار می‌کند. <span className="lg:hidden">ردیف را بکشید.</span><span className="max-lg:hidden">صفحه را پایین بیاورید؛ داستان به کنار می‌رود.</span></p>
@@ -311,7 +311,7 @@ export default function JooyaLanding() {
 function Panel({ n, title, children, tone, icon: I }: { n: number; title: string; children: React.ReactNode; tone?: "dark" | "lime"; icon?: typeof GiftIcon }) {
   const box = tone === "dark" ? "bg-[#1a1714] text-[#f7f2ea]" : tone === "lime" ? "bg-lime" : "jy-edge bg-[#f3ede3]";
   return (
-    <article className={`flex h-[340px] w-[min(82vw,340px)] shrink-0 snap-start flex-col gap-4 rounded-[30px] p-6 ${box}`}>
+    <article className={`flex h-[340px] w-[min(82vw,340px)] shrink-0 snap-start flex-col gap-4 rounded-[30px] p-6 lg:h-[min(440px,52vh)] lg:w-[360px] ${box}`}>
       <span className="flex items-center gap-2"><span className={`flex size-8 items-center justify-center rounded-full font-display text-[14px] ${tone === "dark" ? "bg-lime text-[#1a1714]" : "bg-[#1a1714] text-lime"}`}>{I ? <I className="size-4" /> : n.toLocaleString("fa-IR")}</span><b className="text-[18px]">{title}</b></span>
       {children}
     </article>
