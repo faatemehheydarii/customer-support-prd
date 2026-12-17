@@ -1,8 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { ShoppingCartIcon, ArrowUpLeftIcon, BedDoubleIcon, BookOpenIcon, MapPinIcon, ShoppingBagIcon, StarIcon, TagIcon, TicketIcon, UtensilsIcon } from "lucide-react";
+import { ShoppingCartIcon, ArrowUpLeftIcon, BedDoubleIcon, BookOpenIcon, CakeIcon, CheckIcon, CoffeeIcon, CopyIcon, GiftIcon, MapPinIcon, ShoppingBagIcon, StarIcon, TagIcon, TicketIcon, UtensilsIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { Answer, FormField } from "@/server/jooya/agent";
+import type { Answer, FormField, Prefs } from "@/server/jooya/agent";
+import type { PlanAnswer } from "@/server/jooya/plan";
+import type { Turn } from "./store";
 import { fa } from "../ui/bits";
 import { BotBubble, FollowScroll, UserBubble } from "../ui/chat";
 import { JooyaComposer, type Outgoing } from "./composer";
@@ -11,7 +13,6 @@ import { BuyFlow } from "./buy";
 import type { Item } from "@/server/jooya/services";
 
 export type AreaInfo = { name: string; lat: number; lng: number };
-type Turn = { user: Outgoing; answer?: Answer | "error"; buy?: { item: Item; pool: Item[]; size?: string } };
 const million = (n: number) => (n >= 1_000_000 ? `${(Math.round(n / 100_000) / 10).toLocaleString("fa-IR")} میلیون` : `${Math.round(n / 1000).toLocaleString("fa-IR")} هزار`);
 
 /** The words an answer leaves in the conversation, for the agent to read the next turn in context. */
@@ -21,6 +22,7 @@ function asText(a?: Answer | "error") {
   if (a.kind === "listing") return `[listing] ${a.adTitle}`;
   if (a.kind === "results") return `${a.chips.includes("دیوار") ? "[sell]" : "[results]"} ${a.title}: ${a.items.slice(0, 5).map((i) => i.title).join("، ")}`;
   if (a.kind === "poem") return `[poem] ${a.title}`;
+  if (a.kind === "plan") return `[plan] ${a.title}: ${a.parts.map((p) => `${p.title} (${p.items.map((i) => i.title).join("، ")})`).join(" · ")}`;
   return a.text;
 }
 
@@ -29,8 +31,11 @@ function asText(a?: Answer | "error") {
  * change topic, answer a follow-up form, speak or send a photo at any step. Only what helps is shown: what was
  * understood, the results, and next questions — not which service answered.
  */
-export function LiveThread({ first, area }: { first: Outgoing; area: AreaInfo }) {
-  const [turns, setTurns] = useState<Turn[]>([{ user: first }]);
+export function LiveThread({ initial, area, prefs, onChange, lead }: { initial: Turn[]; area: AreaInfo; prefs: Prefs; onChange: (turns: Turn[]) => void; lead?: React.ReactNode }) {
+  const [turns, setTurns] = useState<Turn[]>(initial);
+  // Keep the conversation (history) whenever an answer lands or a purchase starts.
+  const settledSig = turns.map((t) => (t.answer || t.buy ? 1 : 0)).join("");
+  useEffect(() => { onChange(turns); }, [settledSig]); // eslint-disable-line react-hooks/exhaustive-deps
   const busy = turns.some((t) => t.answer === undefined && !t.buy);
   const asked = useRef(new Set<number>());
 
@@ -42,11 +47,11 @@ export function LiveThread({ first, area }: { first: Outgoing; area: AreaInfo })
       { role: "user" as const, text: t.user.text || "این را پیدا کن", ...(k === i && t.user.image ? { image: t.user.image } : {}) },
       ...(k < i ? [{ role: "assistant" as const, text: t.buy ? `[buy] پیشنهاد خرید ${t.buy.item.title}` : asText(t.answer) || "…" }] : []),
     ]);
-    fetch("/api/jooya/live", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages, area }), signal: AbortSignal.timeout(30000) })
+    fetch("/api/jooya/live", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages, area, prefs }), signal: AbortSignal.timeout(30000) })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((a: Answer) => setTurns((ts) => ts.map((t, k) => (k === i ? { ...t, answer: a } : t))))
       .catch(() => setTurns((ts) => ts.map((t, k) => (k === i ? { ...t, answer: "error" } : t))));
-  }, [turns, area]);
+  }, [turns, area, prefs]);
 
   const say = (m: Outgoing) => { if (!busy) setTurns((t) => [...t, { user: m }]); };
   const pick = (item: Item, pool: Item[], size?: string) => { if (!busy) setTurns((t) => [...t, { user: { text: `این را می‌خواهم: ${item.title}` }, buy: { item, pool, size } }]); };
@@ -59,7 +64,7 @@ export function LiveThread({ first, area }: { first: Outgoing; area: AreaInfo })
             : <TurnView key={i} turn={t} latest={i === turns.length - 1} onSay={say} onPick={pick} />))}
         </div>
       </FollowScroll>
-      <div className="mx-auto w-full max-w-[820px] shrink-0 px-3 pb-4 md:px-8"><JooyaComposer onSend={say} busy={busy} placeholder="سؤال بعدی، یا هر چیز دیگری…" /></div>
+      <div className="mx-auto w-full max-w-[820px] shrink-0 px-3 pb-4 md:px-8"><JooyaComposer onSend={say} busy={busy} placeholder="سؤال بعدی، یا هر چیز دیگری…" lead={lead} /></div>
     </div>
   );
 }
@@ -86,6 +91,7 @@ function TurnView({ turn, latest, onSay, onPick }: { turn: Turn; latest: boolean
         </BotBubble>
       )}
       {a?.kind === "listing" && <ListingCard a={a} />}
+      {a?.kind === "plan" && <PlanView a={a} onPick={(it, pool) => onPick(it, pool)} />}
       {a?.kind === "results" && <Results a={a} onPick={(it) => onPick(it, a.items, a.chips.find((c) => c.startsWith("سایز")))} />}
       {a && "next" in a && a.next.length > 0 && latest && (
         <span className="flex flex-wrap gap-1.5">{a.next.map((n) => <button key={n} type="button" onClick={() => onSay({ text: n })} className="rounded-full border border-[#1a1714]/15 bg-[#fbf8f3] px-3 py-1.5 text-[13px] hover:bg-white">{n}</button>)}</span>
@@ -126,6 +132,7 @@ export function Results({ a, onPick }: { a: Extract<Answer, { kind: "results" }>
                   {it.sub && <span className="line-clamp-2 text-[12px] text-[#665c52]">{it.sub}</span>}
                   {(it.rating || it.meta?.length) ? <span className="flex flex-wrap items-center gap-x-2 text-[12px] text-[#665c52]">{it.rating ? <span className="flex items-center gap-0.5"><StarIcon className="size-3 fill-current" />{fa(it.rating)}</span> : null}{it.meta?.map((m) => <span key={m}>{m}</span>)}</span> : null}
                   {it.price ? <b className="mt-auto pt-1 text-[15px]">{fa(it.price)} تومان {it.priceNote && <span className="text-[11px] font-normal text-[#665c52]">{it.priceNote}</span>}</b> : null}
+                  <Why it={it} />
                   <span className="text-[11px] text-[#8a7d6d]">{it.source}</span>
                 </span>
                 <span aria-hidden className="absolute end-3 top-3 flex size-9 items-center justify-center rounded-full bg-[#1a1714]/[0.06] transition group-hover:bg-lime">{it.price && SHOPS.test(it.source) ? <ShoppingCartIcon className="size-[18px]" /> : <ArrowUpLeftIcon className="size-[18px]" />}</span>
@@ -139,27 +146,86 @@ export function Results({ a, onPick }: { a: Extract<Answer, { kind: "results" }>
   );
 }
 
+/** «چرا این؟»: a few words from the data itself (cheapest, best rated, in budget, nearer). */
+function Why({ it }: { it: Item }) {
+  if (!it.why?.length) return null;
+  return <span className="flex flex-wrap gap-1">{it.why.map((w) => <span key={w} className="flex items-center gap-1 rounded-full bg-lime/60 px-2 py-0.5 text-[11px] font-semibold text-[#1a1714]"><CheckIcon className="size-3" strokeWidth={3} />{w}</span>)}</span>;
+}
+
+const PART_ICON = { gift: GiftIcon, food: UtensilsIcon, after: CoffeeIcon };
+/** A plan for several needs at once (Ava, Dec 16): one short part per need, all on one map. */
+function PlanView({ a, onPick }: { a: PlanAnswer; onPick: (it: Item, pool: Item[]) => void }) {
+  return (
+    <div className="flex flex-col gap-3">
+      <BotBubble className="w-full max-w-[720px]"><b className="flex items-center gap-2"><CakeIcon className="size-4" />{a.title}</b><span className="text-[13px] text-[#665c52]">هر بخش را جدا عوض کنید؛ رزرو و خرید فقط با تأیید خودتان.</span></BotBubble>
+      <ol className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+        {a.parts.map((p, k) => {
+          const I = PART_ICON[p.key];
+          return (
+            <li key={p.key} className="demo-rise flex flex-col gap-2 rounded-[24px] bg-[#fbf8f3] p-3 shadow-sm" style={{ animationDelay: `${k * 120}ms` }}>
+              <span className="flex items-center gap-2"><span className="flex size-8 items-center justify-center rounded-full bg-[#1a1714] text-lime"><I className="size-4" /></span><b className="text-[14px]">{p.title}</b></span>
+              {p.note && <span className="text-[12px] text-[#665c52]">{p.note}</span>}
+              {p.items.length === 0 && <span className="rounded-2xl bg-[#1a1714]/[0.05] p-3 text-[13px] text-[#665c52]">الان چیزی پیدا نکردم. با کلمه‌ی دیگری بپرسید.</span>}
+              <ul className="flex flex-col gap-2">
+                {p.items.map((it, i) => {
+                  const buy = p.key === "gift" && !!it.price && SHOPS.test(it.source);
+                  return (
+                    <li key={`${it.url}-${i}`}>
+                      <Card buy={buy} href={it.url} onBuy={() => onPick(it, p.items)} className="flex w-full gap-2.5 rounded-2xl bg-white/70 p-2 text-start hover:ring-1 hover:ring-[#1a1714]/20">
+                        {/* eslint-disable-next-line @next/next/no-img-element -- image from the service */}
+                        {it.image ? <img src={it.image} alt="" className="size-14 shrink-0 rounded-xl bg-white object-contain" /> : null}
+                        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                          <b className="line-clamp-2 text-[13px] leading-6">{it.title}</b>
+                          {it.price ? <span className="text-[13px] font-bold">{fa(it.price)} تومان</span> : it.sub ? <span className="line-clamp-1 text-[11px] text-[#665c52]">{it.sub}</span> : null}
+                          <Why it={it} />
+                          <span className="text-[11px] text-[#8a7d6d]">{it.source}</span>
+                        </span>
+                      </Card>
+                    </li>
+                  );
+                })}
+              </ul>
+            </li>
+          );
+        })}
+      </ol>
+      {a.map && <PinMap className="h-[240px] w-full sm:h-[300px]" me={a.map.me} points={a.map.points} />}
+    </div>
+  );
+}
+
 export function ListingCard({ a }: { a: Extract<Answer, { kind: "listing" }> }) {
   const [title, setTitle] = useState(a.adTitle);
   const [text, setText] = useState(a.adText);
-  const [copied, setCopied] = useState(false);
-  const copy = async () => { try { await navigator.clipboard.writeText(`${title}\n\n${text}`); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch {} };
+  const [copied, setCopied] = useState<"title" | "text" | null>(null);
+  const copy = async (what: "title" | "text") => { try { await navigator.clipboard.writeText(what === "title" ? title : text); setCopied(what); setTimeout(() => setCopied(null), 2000); } catch {} };
   return (
     <BotBubble className="w-full max-w-[640px]">
       <b className="mb-2 block text-[14px]">{a.title}</b>
       <label className="flex flex-col gap-1 text-[12px] text-[#665c52]">عنوان آگهی
         <input value={title} onChange={(e) => setTitle(e.target.value)} className="rounded-xl bg-white px-3 py-2 text-[14px] text-[#1a1714] outline-none ring-1 ring-[#1a1714]/15" />
       </label>
-      <label className="mt-2 flex flex-col gap-1 text-[12px] text-[#665c52]">توضیحات
+      <CopyBtn what="title" copied={copied} onCopy={copy} />
+      <label className="mt-1 flex flex-col gap-1 text-[12px] text-[#665c52]">توضیحات
         <textarea value={text} onChange={(e) => setText(e.target.value)} rows={5} className="resize-y rounded-xl bg-white px-3 py-2 text-[14px] leading-7 text-[#1a1714] outline-none ring-1 ring-[#1a1714]/15" />
       </label>
+      <CopyBtn what="text" copied={copied} onCopy={copy} />
       {a.price ? <span className="mt-2 block text-[13px]">قیمت پیشنهادی: <b>{million(a.price)} تومان</b></span> : null}
-      <span className="mt-3 flex flex-wrap gap-2">
-        <button type="button" onClick={copy} className="rounded-full bg-[#1a1714]/[0.07] px-4 py-2 text-[13px] font-bold hover:bg-[#1a1714]/10">{copied ? "کپی شد ✓" : "کپی متن"}</button>
-        <a href={a.postUrl} target="_blank" rel="noreferrer" onClick={copy} className="inline-flex items-center gap-1.5 rounded-full bg-[#1a1714] px-4 py-2 text-[13px] font-bold text-[#f7f2ea]">کپی و ثبت در دیوار<ArrowUpLeftIcon className="size-4" /></a>
-      </span>
-      <span className="mt-2 block text-[11px] text-[#8a7d6d]">ثبت نهایی و عکس‌ها در خود دیوار با شماره‌ی خودتان انجام می‌شود.</span>
+      <ol className="mt-3 flex flex-col gap-1.5 rounded-2xl bg-[#1a1714]/[0.04] p-3 text-[12px] leading-6 text-[#4a423a]">
+        <b className="text-[13px] text-[#1a1714]">ثبت در دیوار، در ۴ قدم</b>
+        {["«ثبت آگهی در دیوار» را بزنید و دسته را انتخاب کنید.", "عنوان را کپی کنید و در خانه‌ی «عنوان آگهی» بچسبانید.", "توضیحات را کپی کنید و در «توضیحات» بچسبانید.", "عکس‌ها و قیمت را بگذارید و با شماره‌ی خودتان ثبت کنید."].map((t, i) => <li key={t} className="flex gap-2"><span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-[#1a1714] text-[11px] text-[#f7f2ea]">{fa(i + 1)}</span>{t}</li>)}
+      </ol>
+      <a href={a.postUrl} target="_blank" rel="noreferrer" className="mt-3 inline-flex w-fit items-center gap-1.5 rounded-full bg-[#1a1714] px-4 py-2 text-[13px] font-bold text-[#f7f2ea]">ثبت آگهی در دیوار<ArrowUpLeftIcon className="size-4" /></a>
+      <span className="mt-2 block text-[11px] text-[#8a7d6d]">دیوار اجازه‌ی پر کردن خودکار فرم را نمی‌دهد؛ برای همین متن‌ها را آماده می‌کنیم که فقط بچسبانید.</span>
     </BotBubble>
+  );
+}
+
+function CopyBtn({ what, copied, onCopy }: { what: "title" | "text"; copied: "title" | "text" | null; onCopy: (w: "title" | "text") => void }) {
+  return (
+    <button type="button" onClick={() => onCopy(what)} className="flex w-fit items-center gap-1.5 self-end rounded-full bg-[#1a1714]/[0.07] px-3 py-1.5 text-[12px] font-bold hover:bg-[#1a1714]/10">
+      {copied === what ? <><CheckIcon className="size-3.5" />کپی شد</> : <><CopyIcon className="size-3.5" />{what === "title" ? "کپی عنوان" : "کپی توضیحات"}</>}
+    </button>
   );
 }
 
@@ -174,7 +240,7 @@ export function FormCard({ a, active, onSubmit }: { a: Extract<Answer, { kind: "
   const [done, setDone] = useState(false);
   const ready = a.fields.every((f) => (f.type === "text" && f.optional) || (v[f.key] ?? "").trim());
   const submit = () => {
-    const say: Record<string, (x: string) => string> = { brand: (x) => `برند: ${x}`, age: (x) => `${x} سال کار کرده`, size: (x) => `سایز ${x}`, budget: (x) => `بودجه ${x}` };
+    const say: Record<string, (x: string) => string> = { brand: (x) => `برند: ${x}`, age: (x) => `${x} سال کار کرده`, size: (x) => `سایز ${x}`, budget: (x) => `بودجه ${x}`, people: (x) => `${x} نفر`, for: (x) => `برای ${x}`, after: (x) => `بعدش ${x}` };
     const parts = a.fields.map((f) => (v[f.key]?.trim() ? (say[f.key] ?? ((x: string) => x))(v[f.key].trim()) : "")).filter(Boolean);
     setDone(true); onSubmit(parts.join(" · "));
   };

@@ -1,6 +1,6 @@
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
-import { jabama, snappfood } from "./services";
+import { jabama, nightsNote, snappfood } from "./services";
 
 afterEach(() => vi.unstubAllGlobals());
 const res = (b: unknown) => new Response(JSON.stringify(b), { status: 200 });
@@ -21,4 +21,10 @@ it("snappfood: restaurant name from the vendor list, Rial turned to Toman", asyn
   } })));
   const r = await snappfood("پیتزا", { lat: 35.7, lng: 51.4 });
   expect(r.map((x) => [x.title, x.price])).toEqual([["پیتزا شیلا", 450_000], ["پیتزا نایس", 520_000]]);
+});
+
+describe("stay prices", () => {
+  it("Persian digits and a per-night price", () => {
+    expect(nightsNote(6_800_000, 2)).toBe("برای ۲ شب · هر شب حدود ۳٫۴ میلیون");
+  });
 });
