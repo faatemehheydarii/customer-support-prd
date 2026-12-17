@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowUpIcon, ImageIcon, MicIcon, XIcon } from "@/components/icons/jooya-icons";
+import { ArrowUpIcon, ImageIcon, MicIcon, PauseIcon, XIcon } from "@/components/icons/jooya-icons";
 import { cn } from "@/lib/utils";
 
 export type Outgoing = { text: string; image?: string };
@@ -14,9 +14,13 @@ export function JooyaComposer({ onSend, busy, placeholder = "هر چی لازم 
   const [image, setImage] = useState<string | undefined>();
   const [rec, setRec] = useState<"off" | "on" | "none">("off");
   const box = useRef<HTMLTextAreaElement>(null);
+  type SR = { lang: string; interimResults: boolean; continuous: boolean; onresult: (e: { resultIndex: number; results: ArrayLike<{ 0: { transcript: string }; isFinal: boolean }> }) => void; onerror: (e: { error?: string }) => void; onend: () => void; start: () => void; stop: () => void };
+  const recog = useRef<SR | null>(null);
+  const want = useRef(false);
+  const said = useRef("");
   const file = useRef<HTMLInputElement>(null);
   useEffect(() => { const el = box.current; if (!el) return; el.style.height = "0px"; el.style.height = `${Math.min(el.scrollHeight, 168)}px`; }, [text, ghost]);
-  const send = () => { const t = text.trim(); if ((!t && !image) || busy) return; onSend({ text: t, image }); setText(""); setImage(undefined); };
+  const send = () => { const t = text.trim(); if ((!t && !image) || busy) return; if (want.current) { want.current = false; recog.current?.stop(); setRec("off"); } onSend({ text: t, image }); setText(""); setImage(undefined); };
 
   const pick = (f: File) => {
     // Shrink before sending: the longest side at most 1024 px, JPEG.
@@ -31,18 +35,35 @@ export function JooyaComposer({ onSend, busy, placeholder = "هر چی لازم 
     img.src = URL.createObjectURL(f);
   };
 
+  // Voice (Ava, Dec 17): one tap starts listening and it keeps listening through pauses until you tap again (pause icon).
+  // The browser ends a session after silence on its own, so it is restarted quietly while listening is on.
+  useEffect(() => () => { want.current = false; recog.current?.stop(); }, []);
+  const stopListening = () => { want.current = false; recog.current?.stop(); recog.current = null; setRec("off"); box.current?.focus(); };
   const listen = () => {
-    type SR = { lang: string; interimResults: boolean; onresult: (e: { results: ArrayLike<{ 0: { transcript: string }; isFinal: boolean }> }) => void; onerror: () => void; onend: () => void; start: () => void; stop: () => void };
+    if (rec === "on") { stopListening(); return; }
     const W = window as unknown as { SpeechRecognition?: new () => SR; webkitSpeechRecognition?: new () => SR };
     const Ctor = W.SpeechRecognition ?? W.webkitSpeechRecognition;
     if (!Ctor) { setRec("none"); setTimeout(() => setRec("off"), 3500); return; }
-    try {
-      const r = new Ctor(); r.lang = "fa-IR"; r.interimResults = true;
-      const before = text ? `${text} ` : "";
-      r.onresult = (e) => setText(before + Array.from(e.results).map((x) => x[0].transcript).join(""));
-      r.onerror = () => setRec("off"); r.onend = () => { setRec("off"); box.current?.focus(); };
-      setRec("on"); r.start();
-    } catch { setRec("off"); }
+    said.current = text ? `${text} ` : "";
+    want.current = true;
+    const begin = () => {
+      try {
+        const r = new Ctor(); r.lang = "fa-IR"; r.interimResults = true; r.continuous = true;
+        let live = "";
+        r.onresult = (e) => {
+          live = "";
+          for (let i = e.resultIndex; i < e.results.length; i++) {
+            const t = e.results[i][0].transcript;
+            if (e.results[i].isFinal) said.current += `${t.trim()} `; else live += t;
+          }
+          setText((said.current + live).replace(/\s+/g, " ").trimStart());
+        };
+        r.onerror = (e) => { if (e.error === "not-allowed" || e.error === "service-not-allowed") { want.current = false; setRec("off"); } };
+        r.onend = () => { if (want.current) begin(); else setRec("off"); };
+        recog.current = r; r.start();
+      } catch { want.current = false; setRec("off"); }
+    };
+    setRec("on"); begin();
   };
 
   return (
@@ -59,7 +80,7 @@ export function JooyaComposer({ onSend, busy, placeholder = "هر چی لازم 
           ref={box} value={ghost ?? text} readOnly={ghost != null} rows={1} autoFocus={autoFocus} aria-label="پیام"
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); } }}
-          placeholder={rec === "on" ? "در حال شنیدن… حرف بزنید" : rec === "none" ? "این مرورگر تشخیص گفتار ندارد؛ لطفاً تایپ کنید" : placeholder}
+          placeholder={rec === "on" ? "در حال شنیدن… حرف بزنید؛ برای توقف دکمه‌ی قرمز را بزنید" : rec === "none" ? "این مرورگر تشخیص گفتار ندارد؛ لطفاً تایپ کنید" : placeholder}
           className="max-h-[168px] min-h-[46px] w-full resize-none bg-transparent px-3 pb-1 pt-3 text-[15px] leading-6 outline-none placeholder:text-[#8a7d6d]"
         />
         <div className="flex items-center gap-1">
@@ -67,7 +88,7 @@ export function JooyaComposer({ onSend, busy, placeholder = "هر چی لازم 
         <span className="flex min-w-0 flex-1 items-center">{lead}</span>
         <input ref={file} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) pick(f); e.target.value = ""; }} />
         <button type="button" onClick={() => file.current?.click()} aria-label="ارسال عکس" title="ارسال عکس" className="flex size-11 shrink-0 items-center justify-center rounded-full text-[#665c52] hover:bg-[#1a1714]/5"><ImageIcon className="size-5" /></button>
-        <button type="button" onClick={listen} aria-label="جستجوی صوتی" title="جستجوی صوتی" className={cn("flex size-11 shrink-0 items-center justify-center rounded-full", rec === "on" ? "demo-tap bg-[#b42318] text-white" : "text-[#665c52] hover:bg-[#1a1714]/5")}><MicIcon className="size-5" /></button>
+        <button type="button" onClick={listen} aria-label={rec === "on" ? "توقف ضبط صدا" : "گفتن با صدا"} aria-pressed={rec === "on"} title={rec === "on" ? "توقف ضبط" : "گفتن با صدا"} className={cn("flex size-11 shrink-0 items-center justify-center rounded-full", rec === "on" ? "bg-[#b42318] text-white" : "text-[#665c52] hover:bg-[#1a1714]/5")}>{rec === "on" ? <PauseIcon className="size-5" strokeWidth={2} /> : <MicIcon className="size-5" />}</button>
         <button type="submit" disabled={busy || (!text.trim() && !image)} aria-label="ارسال" className={cn("flex size-11 shrink-0 items-center justify-center rounded-full transition-colors disabled:opacity-40", text.trim() || image || ghost ? "bg-lime text-[#1a1714]" : "bg-[#1a1714] text-[#f7f2ea]")}><ArrowUpIcon className="size-5" /></button>
         </div>
       </div>

@@ -52,8 +52,9 @@ export function JooyaApp() {
       <main className="relative flex min-w-0 flex-1 flex-col">
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[radial-gradient(60%_100%_at_70%_0%,rgb(200_245_96/0.18),transparent_70%)]" />
         <header className="relative flex shrink-0 items-center gap-2 px-4 py-3 md:px-6 lg:hidden">
-          <button type="button" onClick={() => setMenu(true)} aria-label="منو" className="flex size-10 items-center justify-center rounded-full hover:bg-[#1a1714]/5"><MenuIcon className="size-5" /></button>
           <Logo />
+          {/* the menu sits on the left on phones, like the products people already use (Ava, Dec 17) */}
+          <button type="button" onClick={() => setMenu(true)} aria-label="منو" className="ms-auto flex size-10 items-center justify-center rounded-full hover:bg-[#1a1714]/5"><MenuIcon className="size-5" /></button>
         </header>
         {scripted ? (
           <Thread key={sc.id} sc={sc} step={d.step} advance={d.advance} onAsk={ask} interactive={!d.embedded} />

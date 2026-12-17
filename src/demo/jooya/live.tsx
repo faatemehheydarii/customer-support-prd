@@ -95,7 +95,8 @@ export function LiveThread({ initial, area, prefs, onChange, lead, script }: { i
             : <TurnView key={i} turn={t} latest={i === turns.length - 1} onSay={say} onPick={pick} />))}
         </div>
       </FollowScroll>
-      <div className="mx-auto w-full max-w-[820px] shrink-0 px-3 pb-4 md:px-8"><JooyaComposer onSend={say} busy={busy || !!script} placeholder={turns.length ? "سؤال بعدی، یا هر چیز دیگری…" : "هر چی لازم داری بپرس…"} lead={lead} ghost={ghost} /></div>
+      {/* the composer dock: the thread fades out softly above it instead of a hard edge (Ava, Dec 17) */}
+      <div className="relative mx-auto w-full max-w-[820px] shrink-0 px-3 pb-3 md:px-8 before:pointer-events-none before:absolute before:inset-x-0 before:-top-5 before:h-5 before:bg-gradient-to-t before:from-[#f3ede3] before:to-transparent"><JooyaComposer onSend={say} busy={busy || !!script} placeholder={turns.length ? "سؤال بعدی، یا هر چیز دیگری…" : "هر چی لازم داری بپرس…"} lead={lead} ghost={ghost} /></div>
     </div>
   );
 }
@@ -232,14 +233,19 @@ export function ListingCard({ a }: { a: Extract<Answer, { kind: "listing" }> }) 
   const copy = async (what: "title" | "text") => { try { await navigator.clipboard.writeText(what === "title" ? title : text); setCopied(what); setTimeout(() => setCopied(null), 2000); } catch {} };
   return (
     <ActionCard title={a.title}>
-      <label className="mt-2 flex flex-col gap-1 px-1 text-[12px] text-[#665c52]">عنوان آگهی
-        <input value={title} onChange={(e) => setTitle(e.target.value)} className="rounded-[10px] bg-white px-3 py-2 text-[14px] text-[#1a1714] outline-none ring-1 ring-[#1a1714]/15" />
-      </label>
-      <CopyBtn what="title" copied={copied} onCopy={copy} />
-      <label className="mt-1 flex flex-col gap-1 px-1 text-[12px] text-[#665c52]">توضیحات
-        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={5} className="resize-y rounded-[10px] bg-white px-3 py-2 text-[14px] leading-7 text-[#1a1714] outline-none ring-1 ring-[#1a1714]/15" />
-      </label>
-      <CopyBtn what="text" copied={copied} onCopy={copy} />
+      {/* each field keeps its copy button close (8px), at the row's left end; the next field starts further away (16px) */}
+      <div className="mt-2 flex flex-col gap-2 px-1">
+        <label className="flex flex-col gap-1 text-[12px] text-[#665c52]">عنوان آگهی
+          <input value={title} onChange={(e) => setTitle(e.target.value)} className="rounded-[10px] bg-white px-3 py-2 text-[14px] text-[#1a1714] outline-none ring-1 ring-[#1a1714]/15" />
+        </label>
+        <CopyBtn what="title" copied={copied} onCopy={copy} />
+      </div>
+      <div className="mt-4 flex flex-col gap-2 px-1">
+        <label className="flex flex-col gap-1 text-[12px] text-[#665c52]">توضیحات
+          <textarea value={text} onChange={(e) => setText(e.target.value)} rows={5} className="resize-y rounded-[10px] bg-white px-3 py-2 text-[14px] leading-7 text-[#1a1714] outline-none ring-1 ring-[#1a1714]/15" />
+        </label>
+        <CopyBtn what="text" copied={copied} onCopy={copy} />
+      </div>
       {a.price ? <span className="mt-2 block text-[13px]">قیمت پیشنهادی: <b>{million(a.price)} تومان</b></span> : null}
       <ol className="mt-3 flex flex-col gap-1.5 rounded-[8px] bg-[#1a1714]/[0.04] p-3 text-[12px] leading-6 text-[#4a423a]">
         <b className="text-[13px] text-[#1a1714]">ثبت در دیوار، در ۴ قدم</b>
@@ -310,10 +316,10 @@ export function FormCard({ a, active, onSubmit, preset }: { a: Extract<Answer, {
               )}
               {f.type === "number" && (
                 <span className="flex items-center gap-3">
-                  <span className="flex items-center rounded-full bg-white ring-1 ring-[#1a1714]/15">
-                    <button type="button" onClick={() => set(f.key, String(Math.max(f.min, Number(toEn(v[f.key] || "0")) - 1)))} className="flex size-9 items-center justify-center rounded-full text-[18px] hover:bg-[#1a1714]/5" aria-label="کمتر">−</button>
+                  <span className="flex items-center gap-0.5 rounded-full bg-white p-1 ring-1 ring-[#1a1714]/15">
+                    <button type="button" onClick={() => set(f.key, String(Math.max(f.min, Number(toEn(v[f.key] || "0")) - 1)))} className="flex size-8 items-center justify-center rounded-full text-[18px] hover:bg-[#1a1714]/[0.07]" aria-label="کمتر">−</button>
                     <input inputMode="numeric" value={v[f.key] ? Number(toEn(v[f.key])).toLocaleString("fa-IR") : ""} onChange={(e) => set(f.key, toEn(e.target.value).replace(/\D/g, "").slice(0, 2))} placeholder="بنویسید" className="w-16 bg-transparent py-1.5 text-center text-[15px] outline-none placeholder:text-[12px]" aria-label={f.label} />
-                    <button type="button" onClick={() => set(f.key, String(Math.min(f.max, Number(toEn(v[f.key] || "0")) + 1)))} className="flex size-9 items-center justify-center rounded-full text-[18px] hover:bg-[#1a1714]/5" aria-label="بیشتر">+</button>
+                    <button type="button" onClick={() => set(f.key, String(Math.min(f.max, Number(toEn(v[f.key] || "0")) + 1)))} className="flex size-8 items-center justify-center rounded-full text-[18px] hover:bg-[#1a1714]/[0.07]" aria-label="بیشتر">+</button>
                   </span>
                   {f.unit && <span className="text-[13px] text-[#665c52]">{f.unit}</span>}
                 </span>

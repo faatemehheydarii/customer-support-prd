@@ -29,8 +29,8 @@ export function Stage() {
       {device === "desktop"
         ? <iframe src={SRC} title="جویا" className="block h-dvh w-screen border-0" />
         : <div className="h-dvh p-6"><DeviceFrame key={device} device={device} src={SRC} title="جویا" maxScale={1} /></div>}
-      {/* bottom-left corner, on the page's own margin: away from the logo and the composer (Ava, Dec 17) */}
-      <div ref={menu} className="fixed bottom-4 end-4 z-50 max-sm:bottom-auto max-sm:top-3" dir="rtl">
+      {/* bottom-left on wide screens; on phones just to the right of the app's menu button (Ava, Dec 17) */}
+      <div ref={menu} className="fixed bottom-4 end-4 z-50 max-sm:bottom-auto max-sm:end-[64px] max-sm:top-[14px]" dir="rtl">
         <button type="button" onClick={() => setOpen((o) => !o)} aria-label="تغییر دستگاه" aria-expanded={open} title="تغییر دستگاه"
           className="flex size-9 items-center justify-center rounded-full bg-[#1a1714]/80 text-[#f7f2ea] opacity-50 shadow-md backdrop-blur transition hover:opacity-100 focus-visible:opacity-100"><Cur className="size-4" /></button>
         {open && (
