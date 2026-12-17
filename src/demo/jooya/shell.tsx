@@ -47,7 +47,7 @@ export function Sidebar({ open, onClose, active, onNew, onOpen, onSheet }: { ope
               {waiting.map((c) => <Row key={`w-${c.id}`} c={c} active={active === c.id} onOpen={() => onOpen(c)} onDelete={() => setUndo(store.remove(c.id) ?? null)} waiting />)}
             </div>
           )}
-          {groups(convos).map((g) => (
+          {groups(convos.filter((c) => !waiting.includes(c))).map((g) => (
             <div key={g.title} className="flex flex-col gap-0.5">
               <span className="px-2 pb-1 text-[12px] text-[#b3a797]">{g.title}</span>
               {g.items.map((c) => <Row key={c.id} c={c} active={active === c.id} onOpen={() => onOpen(c)} onDelete={() => setUndo(store.remove(c.id) ?? null)} />)}

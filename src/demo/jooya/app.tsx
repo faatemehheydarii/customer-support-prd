@@ -17,7 +17,7 @@ import { Sheets } from "./sheets";
 import { catOf, store, titleOf, useJooya, type Convo, type Turn } from "./store";
 import { JooyaComposer, type Outgoing } from "./composer";
 
-const SUGGEST = ["کفش پیاده‌روی زنانه تا ۵ میلیون", "یخچالم کهنه شده، می‌خوام بفروشمش", "تولد دوستمه؛ یه کادو و یه رستوران خوب برای شام", "سرخ‌کن بدون روغن تا ۸ میلیون", "کافه‌ی آرام نزدیک من"];
+const SUGGEST = ["کفش پیاده‌روی زنانه تا ۵ میلیون", "یخچالم کهنه شده، می‌خوام بفروشمش", "تولد دوستمه؛ یه کادو و یه رستوران خوب برای شام", "سرخ‌کن بدون روغن تا ۸ میلیون", "ویلا شمال برای آخر هفته", "کافه‌ی آرام نزدیک من"];
 
 export function JooyaApp() {
   const d = useAppDriver(JOOYA_SCENARIOS);

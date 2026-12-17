@@ -26,11 +26,23 @@ export function FollowScroll({ children, className, dep }: { children: ReactNode
   );
 }
 
+// Messages are half-width bubbles, the person's on one side (dark), Jooya's on the other (cream). Anything that asks the
+// person to act — a form, a choice, a purchase step — is an ActionCard: full width, a thin ink stroke (Ava, Dec 17).
+// Nested corners: an inner box's radius = the outer radius − the padding between them (22 − 14 = 8).
 export function UserBubble({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("demo-rise ms-auto w-fit max-w-[85%] rounded-[22px] rounded-ee-md bg-[#1a1714] px-4 py-2.5 text-[15px] leading-7 text-[#f7f2ea]", className)}>{children}</div>;
+  return <div className={cn("demo-rise ms-auto w-fit max-w-[78%] md:max-w-[62%] rounded-[22px] rounded-ee-md bg-[#1a1714] px-4 py-2.5 text-[15px] leading-7 text-[#f7f2ea]", className)}>{children}</div>;
 }
 export function BotBubble({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("demo-rise w-fit max-w-[92%] rounded-[22px] rounded-es-md bg-[#fbf8f3] px-4 py-3 text-[15px] leading-7 shadow-[0_1px_0_rgba(26,23,20,.06)]", className)}>{children}</div>;
+  return <div className={cn("demo-rise w-fit max-w-[85%] md:max-w-[68%] rounded-[22px] rounded-es-md bg-[#fbf8f3] px-4 py-3 text-[15px] leading-7 shadow-[0_1px_0_rgba(26,23,20,.06)]", className)}>{children}</div>;
+}
+
+export function ActionCard({ children, className, title, icon: Icon }: { children: ReactNode; className?: string; title?: ReactNode; icon?: (p: { className?: string }) => ReactNode }) {
+  return (
+    <div className={cn("demo-rise w-full rounded-[22px] bg-[#fbf8f3] p-[14px] text-[15px] leading-7 ring-1 ring-[#1a1714]", className)}>
+      {title && <b className="mb-1 flex items-center gap-2 px-1 text-[15px]">{Icon && <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#1a1714] text-lime"><Icon className="size-3.5" /></span>}{title}</b>}
+      {children}
+    </div>
+  );
 }
 
 /** The ask: typed into the composer, then sent as a bubble. If the step is already past, it shows sent. */
