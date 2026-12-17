@@ -1,21 +1,18 @@
-// Editable content for the Jooya presentation (Ava, Dec 16). Change titles and links here; nothing else needs code.
+// Editable content for the Jooya presentation (Ava, Dec 17). Change titles and names here; nothing else needs code.
+import { PLAYS } from "@/demo/jooya/demo-play";
 
-/** Scenarios in the showcase picker. `placeholder: true` marks ones still waiting for their final content. */
-export const SCENARIOS: { id: string; title: string; src: string; placeholder?: boolean }[] = [
-  { id: "landing", title: "لندینگ جویا", src: "/jooya/new" },
-  { id: "app", title: "اپ جویا (حالت شروع)", src: "/jooya/stage/app" },
-  { id: "s1", title: "سناریو ۱ — عنوان را وارد کنید", src: "/jooya/stage/app", placeholder: true },
-  { id: "s2", title: "سناریو ۲ — عنوان را وارد کنید", src: "/jooya/stage/app", placeholder: true },
-  { id: "s3", title: "سناریو ۳ — عنوان را وارد کنید", src: "/jooya/stage/app", placeholder: true },
-];
+/** Played scenarios in the showcase: the real app, moving on its own like a screen recording. */
+export const SCENARIOS = Object.entries(PLAYS).map(([id, p]) => ({ id, title: p.title, src: `/jooya/stage/app?play=${id}` }));
 
-/** Closing slide. Replace the placeholders with real names. */
+/** Closing slide. */
 export const CREDITS = {
   product: "جویا",
-  team: ["نام عضو تیم", "نام عضو تیم", "نام عضو تیم"],
-  bootcamp: "عنوان بوت‌کمپ",
-  institute: "نام مؤسسه‌ی برگزارکننده",
-  mentors: ["نام منتور", "نام منتور"],
+  tagline: "دستیار شخصی شما برای کارهای روزمره",
+  team: ["فاطمه حیدری", "سعید مصفائی"],
+  course: "AI PLAYERS & SOLUTION BUILDERS",
+  organizer: "پرودمی",
+  mentor: "عادل سربلوک‌زاده هرندی",
+  when: "پاییز ۱۴۰۵",
 };
 
 /** Presentation length for the timer, in minutes. */

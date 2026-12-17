@@ -61,15 +61,16 @@ export default function JooyaLanding() {
 
       {/* 1. hero */}
       <section className="jy-soft relative overflow-hidden">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-6 pb-16 pt-12 sm:px-10 lg:grid-cols-[minmax(0,1fr)_560px] lg:pt-14">
-          <div className="flex min-w-0 flex-col gap-6">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-6 pb-16 pt-12 sm:px-10 lg:min-h-[calc(100dvh-65px)] lg:grid-cols-[minmax(0,1fr)_560px] lg:py-10">
+          <div className="flex min-w-0 flex-col gap-6 lg:gap-[2.6dvh]">
             <span className="flex w-fit items-center gap-2 rounded-full bg-[#1a1714]/[0.06] px-3.5 py-1.5 text-[13px]"><span className="size-2 rounded-full bg-[#8fbf1f]" />نسخه‌ی اولیه · قابل امتحان</span>
-            <h1 className="font-display text-[40px] leading-[1.25] sm:text-[54px]">از گفتن نیازتان<br />تا انجام کار،<br /><span className="bg-[linear-gradient(transparent_62%,var(--lime)_62%)]">با یک دستیار.</span></h1>
-            <p className="max-w-xl text-[18px] leading-9 text-[#4a423a]">جویا به سرویس‌های مختلف وصل می‌شود، اطلاعات را برایتان جمع و مقایسه می‌کند و قدم‌های بعدی را جلو می‌برد؛ با کنترل و تأیید خودتان.</p>
+            <h1 className="font-display text-[40px] leading-[1.25] sm:text-[54px] lg:text-[clamp(36px,6.4dvh,56px)]">از گفتن نیازتان<br />تا انجام کار،<br /><span className="bg-[linear-gradient(transparent_62%,var(--lime)_62%)]">با یک دستیار.</span></h1>
+            <p className="max-w-xl text-[18px] leading-9 text-[#4a423a] lg:text-[clamp(15px,2.3dvh,18px)] lg:leading-[1.9]">جویا به سرویس‌های مختلف وصل می‌شود، اطلاعات را برایتان جمع و مقایسه می‌کند و قدم‌های بعدی را جلو می‌برد؛ با کنترل و تأیید خودتان.</p>
             <ul className="flex flex-wrap gap-2 text-[13px]">{["بدون ثبت‌نام", "فارسی و بومی", "وصل به سرویس‌های ایرانی"].map((t) => <li key={t} className="flex items-center gap-1.5 rounded-full bg-[#fbf8f3] px-3 py-1.5 shadow-sm"><CheckIcon className="size-3.5 text-[#8fbf1f]" strokeWidth={3} />{t}</li>)}</ul>
             <JooyaSearch chips="shop" />
           </div>
-          <div className="flex flex-col items-center gap-2">
+          {/* the whole film and its caption fit the first screen with room below (Ava, Dec 17) */}
+          <div className="jf-fit flex flex-col items-center gap-2">
             <HeroFilm />
             <Link href={q(BIRTHDAY)} className="flex items-center gap-1 text-[12px] text-[#8a7d6d] hover:text-[#1a1714]">نمونه با داده‌ی فرضی · همین را در جویا بپرسید<ArrowLeftIcon className="size-3.5" /></Link>
           </div>

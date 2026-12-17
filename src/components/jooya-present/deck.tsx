@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpLeftIcon, ChevronDownIcon, LaptopIcon, PauseIcon, PlayIcon, PlugZapIcon, RotateCcwIcon, SmartphoneIcon, TabletIcon, TimerIcon, WorkflowIcon } from "lucide-react";
+import { ArrowUpLeftIcon, CheckIcon, ChevronDownIcon, HandIcon, LaptopIcon, LockIcon, PauseIcon, PlayIcon, PlugZapIcon, RotateCcwIcon, SlidersHorizontalIcon, SmartphoneIcon, TabletIcon, TimerIcon, WorkflowIcon, XIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { DeviceFrame } from "@/demo/device-frame";
 import type { Device } from "@/demo/types";
@@ -8,18 +8,17 @@ import { NeedsMap, NeedsToggle } from "./needs-map";
 import { CREDITS, SCENARIOS, TALK_MINUTES } from "./config";
 
 /**
- * Jooya presentation (Ava, Dec 16): one vertical story, each section a large slide. Intro → problem → solution →
- * the product itself → into the stand-alone demo → team. A thin progress bar follows the scroll.
+ * Jooya presentation (Ava, Dec 17): one vertical story; every scroll lands on one whole slide (snap). A thin vertical
+ * progress rail sits on the right with the current section's name beside it; slides keep the same margin on both
+ * sides, as wide as that rail. No small eyebrow titles on the slides. Content follows the landing after the review.
  */
 const SECTIONS = [
-  { id: "intro", label: "معرفی" },
-  { id: "problem", label: "مسئله" },
-  { id: "solution", label: "راهکار" },
-  { id: "showcase", label: "نمایش محصول" },
-  { id: "enter", label: "محیط نمایشی" },
-  { id: "team", label: "تیم" },
+  { id: "intro", label: "معرفی" }, { id: "problem", label: "مسئله" }, { id: "solution", label: "راهکار" },
+  { id: "why", label: "چرا جویا" }, { id: "showcase", label: "نمایش محصول" }, { id: "enter", label: "ورود" }, { id: "team", label: "تیم" },
 ];
 const STAGE = "/jooya/stage";
+// Side margin = rail inset + bar + gap + widest label + breathing room; the same on the left.
+const PAD = "px-6 lg:px-[168px]";
 
 export function JooyaDeck() {
   const [cur, setCur] = useState(0);
@@ -38,112 +37,120 @@ export function JooyaDeck() {
     window.addEventListener("keydown", key);
     return () => { io.disconnect(); window.removeEventListener("keydown", key); };
   }, [cur]);
+  const dark = SECTIONS[cur]?.id === "solution" || SECTIONS[cur]?.id === "why";
 
   return (
     <div className="h-dvh bg-[#f3ede3] text-[#1a1714]">
-      {/* progress */}
-      <nav aria-label="بخش‌های ارائه" className="fixed inset-x-0 top-0 z-50 flex gap-1 px-4 pt-3">
-        {SECTIONS.map((s, i) => (
-          <button key={s.id} type="button" onClick={() => document.getElementById(s.id)?.scrollIntoView({ behavior: "smooth" })} aria-current={i === cur ? "step" : undefined}
-            className="group relative h-4 flex-1" title={s.label}>
-            <span className={cn("absolute inset-x-0 top-1.5 h-[3px] rounded-full transition-colors", i < cur ? "bg-[#1a1714]/60" : i === cur ? "bg-lime" : "bg-[#1a1714]/12")} />
-            <span className={cn("absolute top-3 text-[11px] transition-opacity start-0", i === cur ? "opacity-70" : "opacity-0 group-hover:opacity-60")}>{s.label}</span>
-          </button>
-        ))}
+      <nav aria-label="بخش‌های ارائه" className={cn("fixed bottom-10 right-8 top-10 z-50 hidden gap-3 lg:flex", dark ? "text-[#f7f2ea]" : "text-[#1a1714]")}>
+        <span className="order-2 flex w-[3px] flex-col gap-1.5">
+          {SECTIONS.map((s, i) => (
+            <button key={s.id} type="button" title={s.label} aria-label={s.label} aria-current={i === cur ? "step" : undefined} onClick={() => document.getElementById(s.id)?.scrollIntoView({ behavior: "smooth" })}
+              className={cn("w-[3px] flex-1 rounded-full transition-colors", i === cur ? "bg-lime" : i < cur ? (dark ? "bg-white/50" : "bg-[#1a1714]/50") : dark ? "bg-white/15" : "bg-[#1a1714]/12")} />
+          ))}
+        </span>
+        <span key={cur} className="demo-rise order-1 w-[88px] pt-0 text-[12px] leading-none opacity-70">{SECTIONS[cur]?.label}</span>
       </nav>
 
-      <div ref={scroller} className="h-dvh snap-y snap-proximity overflow-y-auto scroll-smooth">
-        <Intro />
-        <Problem />
-        <Solution />
-        <Showcase />
-        <Enter />
-        <Team />
+      <div ref={scroller} className="h-dvh snap-y snap-mandatory overflow-y-auto">
+        <Intro /><Problem /><Solution /><Why /><Showcase /><Enter /><Team />
       </div>
     </div>
   );
 }
 
+/** One slide = one screen, with a safe band top and bottom so nothing sits on the edge. */
 function Slide({ id, children, className }: { id: string; children: React.ReactNode; className?: string }) {
-  return <section id={id} className={cn("relative flex min-h-dvh snap-start flex-col justify-center px-6 py-20 sm:px-14", className)}>{children}</section>;
+  return <section id={id} className={cn("relative flex h-dvh snap-start snap-always flex-col justify-center overflow-hidden py-[max(40px,7dvh)]", PAD, className)}>{children}</section>;
 }
+const H2 = "font-display text-[clamp(30px,5.4dvh,52px)] leading-[1.25]";
 
-/* 1 — intro: minimal; one line keeps typing everyday needs */
-const ASKS = ["یه کفش پیاده‌روی تا ۵ میلیون می‌خوام", "یخچال قدیمی‌ام را چند بفروشم؟", "کافه‌ی آرام نزدیک ونک", "دو شب شمال با خانواده"];
+/* 1 — intro: the promise, and a line that keeps typing real things Jooya does today */
+const ASKS = ["تولد سارا پنج‌شنبه‌ست؛ یه کادو و یه شام دنج نزدیک ونک", "یخچالم کهنه شده، می‌خوام بفروشمش", "یه کفش پیاده‌روی زنانه تا ۵ میلیون", "سرخ‌کن بدون روغن تا ۸ میلیون"];
 function Intro() {
   const [i, setI] = useState(0);
   const [n, setN] = useState(0);
   useEffect(() => {
     const full = ASKS[i];
-    const t = setTimeout(() => { if (n < full.length) setN(n + 1); else { setN(0); setI((i + 1) % ASKS.length); } }, n < full.length ? 55 : 1800);
+    const t = setTimeout(() => { if (n < full.length) setN(n + 1); else { setN(0); setI((i + 1) % ASKS.length); } }, n < full.length ? 50 : 1900);
     return () => clearTimeout(t);
   }, [i, n]);
   return (
-    <Slide id="intro" className="items-start">
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-10">
+    <Slide id="intro" className="jy-soft">
+      <div className="mx-auto flex w-full max-w-[1040px] flex-col gap-[4dvh]">
         <span className="flex items-center gap-3"><Logo /><span dir="ltr" className="text-[13px] font-bold tracking-[0.35em] text-[#8a7d6d]">JOOYA</span></span>
-        <h1 className="font-display text-[56px] leading-[1.15] sm:text-[88px]">جویا؛<br />دستیار شخصی شما</h1>
-        <p className="max-w-2xl text-[20px] leading-10 text-[#4a423a] sm:text-[24px]">نیازتان را بگویید؛ جویا سرویس‌های مناسب را پیدا می‌کند و انجام کارها را برایتان ساده‌تر می‌کند.</p>
-        <div className="flex w-full max-w-2xl items-center gap-3 border-b-2 border-[#1a1714] pb-3 text-[20px] sm:text-[24px]" aria-hidden>
-          <span className="text-[#8a7d6d]">«</span><span className="min-h-[1.5em]">{ASKS[i].slice(0, n)}</span><span className="h-7 w-[3px] animate-pulse bg-lime" /><span className="ms-auto flex size-11 items-center justify-center rounded-full bg-lime text-[18px]">↑</span>
+        <h1 className="font-display text-[clamp(40px,9dvh,92px)] leading-[1.15]">از گفتن نیازتان تا انجام کار،<br /><span className="bg-[linear-gradient(transparent_64%,var(--lime)_64%)]">با یک دستیار.</span></h1>
+        <p className="max-w-3xl text-[clamp(17px,2.6dvh,24px)] leading-[1.8] text-[#4a423a]">جویا دستیار شخصی برای کارهای روزمره است. به سرویس‌های ایرانی وصل می‌شود، اطلاعات را جمع و مقایسه می‌کند و قدم‌های بعدی را جلو می‌برد؛ با تأیید خود شما.</p>
+        <div className="flex w-full items-center gap-3 border-b-2 border-[#1a1714] pb-3 text-[clamp(17px,2.6dvh,24px)]" aria-hidden>
+          <span className="text-[#8a7d6d]">«</span><span className="min-h-[1.5em] truncate">{ASKS[i].slice(0, n)}</span><span className="h-7 w-[3px] shrink-0 animate-pulse bg-lime" /><span className="ms-auto flex size-11 shrink-0 items-center justify-center rounded-full bg-lime text-[18px]">↑</span>
         </div>
       </div>
-      <span className="absolute bottom-8 left-1/2 flex -translate-x-1/2 flex-col items-center gap-1 text-[12px] text-[#8a7d6d]">پایین بروید<ChevronDownIcon className="size-4 animate-bounce" /></span>
     </Slide>
   );
 }
 
-/* 2 — problem: human first, then the shift in products; the picture shows needs together, services apart */
+/* 2 — problem: three layers, and why now */
 function Problem() {
   return (
     <Slide id="problem" className="bg-[#fbf8f3]">
-      <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-        <div className="flex flex-col gap-6">
-          <span className="text-[14px] font-bold text-[#8a7d6d]">مسئله</span>
-          <h2 className="font-display text-[38px] leading-[1.25] sm:text-[50px]">نیازهای ما به هم وصل‌اند؛<br /><span className="text-[#8a7d6d]">سرویس‌هایشان نه.</span></h2>
-          <p className="max-w-xl text-[17px] leading-9 text-[#4a423a]">خرید، فروش، غذا، سفر، مسیر، سرگرمی و خدمات. برای هر کدام سراغ یک سرویس می‌رویم، جستجو و مقایسه می‌کنیم و مراحل را خودمان جلو می‌بریم. هم‌زمان محصولات به سمت تجربه‌های شخصی‌تر می‌روند و هوش مصنوعی از جواب دادن به سمت Agentهایی که کار انجام می‌دهند؛ ولی برای کاربر عادی، پیدا کردن و تنظیم این ابزارها هنوز ساده نیست.</p>
-          <ol className="mt-2 flex flex-col">
-            {["پراکندگی سرویس‌ها و ابزارها", "گسست اطلاعات و زمینه‌ی نیاز کاربر", "پیچیدگی جستجو، مقایسه و هماهنگی مراحل"].map((t, i) => (
-              <li key={t} className="flex items-baseline gap-5 border-t border-[#1a1714]/12 py-4"><span className="font-display text-[30px] text-[#c9bfae]">{["۱", "۲", "۳"][i]}</span><b className="text-[19px]">{t}</b></li>
+      <div className="grid w-full grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div className="flex flex-col gap-[3dvh]">
+          <h2 className={H2}>برای هر کار یک اپ؛<br /><span className="text-[#8a7d6d]">برای رسیدن به نتیجه، چند مرحله.</span></h2>
+          <ol className="flex flex-col">
+            {[["کدام سرویس؟", "برای هر کار باید بدانید سراغ کدام اپ بروید."], ["جمع کردن دستی", "قیمت، آگهی و مکان را از چند جا کنار هم می‌گذارید."], ["هماهنگی قدم‌ها", "کادو، جای شام، بعدش؛ قدم‌ها را خودتان به هم وصل می‌کنید."]].map(([t, d], i) => (
+              <li key={t} className="flex items-baseline gap-5 border-t border-[#1a1714]/12 py-[1.8dvh]"><span className="font-display text-[clamp(22px,3.4dvh,30px)] text-[#c9bfae]">{["۱", "۲", "۳"][i]}</span><span className="flex flex-col gap-0.5"><b className="text-[clamp(16px,2.4dvh,20px)]">{t}</b><span className="text-[clamp(13px,1.9dvh,16px)] leading-7 text-[#665c52]">{d}</span></span></li>
             ))}
           </ol>
+          <p className="max-w-xl rounded-[20px] bg-[#1a1714]/[0.05] p-4 text-[clamp(13px,1.9dvh,16px)] leading-8 text-[#4a423a]"><b className="text-[#1a1714]">چرا الان؟</b> ابزارهای هوشمند از جواب دادن به انجام کار رسیده‌اند؛ ولی وصل کردنشان به سرویس‌های ایرانی و کار روزمره، برای کاربر عادی هنوز ساده نیست.</p>
         </div>
-        <div className="flex flex-col items-center gap-2">
-          <NeedsMap joined={false} />
-          <span className="text-[12px] text-[#8a7d6d]">روی هر نیاز بروید تا مسیرش را ببینید.</span>
-        </div>
+        <NeedsMap joined={false} />
       </div>
     </Slide>
   );
 }
 
-/* 3 — solution: two current values, one horizon */
+/* 3 — solution: one conversation, three things it does, what works today */
 function Solution() {
   return (
     <Slide id="solution" className="bg-[#1a1714] text-[#f7f2ea]">
-      <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-        <div className="order-2 lg:order-1"><NeedsToggle dark /></div>
-        <div className="order-1 flex flex-col gap-8 lg:order-2">
-          <div className="flex flex-col gap-4">
-            <span className="text-[14px] font-bold text-[#b3a797]">راهکار</span>
-            <h2 className="font-display text-[38px] leading-[1.25] sm:text-[50px]">جویا؛ دستیار شخصی شما</h2>
-            <p className="max-w-xl text-[18px] leading-9 text-[#d8cfc2]">نیازتان را بگویید؛ جویا به سرویس‌های موردنیاز متصل می‌شود و انجام کارها را برایتان ساده‌تر می‌کند.</p>
-          </div>
-          <div className="grid grid-cols-1 gap-px overflow-hidden rounded-[28px] bg-white/10 sm:grid-cols-2">
-            <div className="flex flex-col gap-3 bg-[#1a1714] p-6"><PlugZapIcon className="size-7 text-lime" /><b className="text-[22px]">اتصال به سرویس‌ها</b><span className="text-[15px] leading-8 text-[#b3a797]">دسترسی یکپارچه به سرویس‌ها و ابزارها، بدون اینکه کاربر درگیر تنظیمات فنی و اتصال‌ها شود.</span></div>
-            <div className="flex flex-col gap-3 bg-[#1a1714] p-6"><WorkflowIcon className="size-7 text-lime" /><b className="text-[22px]">انجام کارها</b><span className="text-[15px] leading-8 text-[#b3a797]">فهم درخواست، جمع کردن اطلاعات از سرویس‌ها، ترکیب نتیجه‌ها و پیش بردن مراحل یک کار.</span></div>
-          </div>
-          <div className="flex items-start gap-4 rounded-[28px] border border-dashed border-white/25 p-6 text-[#b3a797]">
-            <span className="mt-1 shrink-0 rounded-full border border-white/25 px-3 py-1 text-[12px]">افق توسعه</span>
-            <span className="flex flex-col gap-1"><b className="text-[18px] text-[#d8cfc2]">شناخت تدریجی کاربر</b><span className="text-[15px] leading-8">حفظ تاریخچه و زمینه‌ی گفتگوها، شناخت ترجیحات و شخصی‌سازی در طول زمان. در نسخه‌ی فعلی نیست؛ مسیر بعدی ماست.</span></span>
+      <div className="grid w-full grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+        <div className="flex flex-col gap-[3dvh]">
+          <h2 className={H2}>یک گفتگو، چند سرویس،<br /><span className="text-lime">یک نتیجه.</span></h2>
+          <p className="max-w-xl text-[clamp(15px,2.2dvh,19px)] leading-[1.9] text-[#d8cfc2]">نیازتان را به زبان خودتان می‌گویید. جویا سرویس مناسب را انتخاب می‌کند، نتیجه‌ها را کنار هم می‌گذارد و کار را تا قدم آخر جلو می‌برد.</p>
+          <ul className="grid grid-cols-1 gap-px overflow-hidden rounded-[24px] bg-white/10 sm:grid-cols-3">
+            {[[PlugZapIcon, "وصل به سرویس‌ها", "بدون اینکه کاربر درگیر ابزار و تنظیمات شود."], [SlidersHorizontalIcon, "می‌پرسد و مقایسه می‌کند", "یک فرم کوچک به‌جای حدس؛ کنار هر گزینه دلیلش."], [WorkflowIcon, "کار را جلو می‌برد", "متن آگهی، برنامه‌ی چندکاره، سبد؛ تصمیم با شما."]].map(([I, t, d]) => { const Icon = I as typeof PlugZapIcon; return <li key={t as string} className="flex flex-col gap-2 bg-[#1a1714] p-[2.2dvh]"><Icon className="size-6 text-lime" /><b className="text-[clamp(15px,2.2dvh,18px)]">{t as string}</b><span className="text-[13px] leading-7 text-[#b3a797]">{d as string}</span></li>; })}
+          </ul>
+          <div className="flex flex-col gap-2.5">
+            <span className="text-[13px] text-[#b3a797]">همین امروز در جویا؛ نقطه‌ی شروع: خرید</span>
+            <span className="flex flex-wrap gap-2 text-[13px]">{["خرید و مقایسه از چند فروشگاه", "قیمت بازار و آگهی دیوار", "برنامه‌ریزی چند کار با هم", "مکان و مسیر روی نقشه", "تاریخچه و ترجیحات", "ربات بله"].map((t) => <span key={t} className="flex items-center gap-1.5 rounded-full bg-white/[0.07] px-3 py-1.5"><CheckIcon className="size-3.5 text-lime" strokeWidth={3} />{t}</span>)}</span>
           </div>
         </div>
+        <NeedsToggle dark />
       </div>
     </Slide>
   );
 }
 
-/* 4 — showcase: quiet stage, three device picks and the timer on top, scenarios in a small list bottom-right */
+/* 4 — why Jooya: a fair comparison, and trust */
+function Why() {
+  return (
+    <Slide id="why" className="bg-[#221d19] text-[#f7f2ea]">
+      <div className="grid w-full grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+        <div className="flex flex-col gap-[3dvh]">
+          <h2 className={H2}>فقط اطلاعات پیدا نمی‌کند؛<br /><span className="text-lime">مسیر رسیدن به نتیجه را ساده می‌کند.</span></h2>
+          <div className="overflow-hidden rounded-[24px] ring-1 ring-white/10 text-[clamp(13px,1.9dvh,15px)]">
+            <div className="grid grid-cols-2 bg-white/[0.04] text-[12px] font-bold"><span className="flex items-center gap-2 p-3.5 text-[#b3a797]"><XIcon className="size-4" />وقتی خودتان انجامش می‌دهید</span><span className="bg-lime/[0.12] p-3.5 text-lime">با جویا</span></div>
+            {[["باید بدانید سراغ کدام سرویس بروید", "به زبان خودتان می‌گویید"], ["نتیجه‌ها را از چند جا جمع می‌کنید", "یک‌جا، با منبع هر نتیجه"], ["خودتان مقایسه می‌کنید", "مقایسه با نیاز و بودجه، با دلیل"], ["قدم‌ها را دستی هماهنگ می‌کنید", "قدم بعد آماده است"]].map(([a, b]) => <div key={a} className="grid grid-cols-2 border-t border-white/10"><span className="p-3.5 text-[#b3a797]">{a}</span><span className="bg-lime/[0.06] p-3.5">{b}</span></div>)}
+          </div>
+        </div>
+        <ul className="flex flex-col gap-3">
+          {[[HandIcon, "تصمیم با شماست", "جویا پیدا و آماده می‌کند؛ خرید، رزرو و ثبت آگهی فقط با تأیید شما."], [CheckIcon, "واقعی و نمایشی جدا گفته می‌شود", "قیمت‌ها و آگهی‌ها واقعی‌اند؛ سبد و پرداخت در این نسخه نمایشی‌اند."], [LockIcon, "اطلاعات شما پیش خودتان", "تاریخچه و ترجیحات روی دستگاه کاربر است؛ «آنچه جویا از من می‌داند» با یک دکمه پاک می‌شود."], [SlidersHorizontalIcon, "فارسی و بومی", "«یخچالمو می‌خوام بفروشم» را می‌فهمد؛ قیمت به تومان، از بازار ایران."]].map(([I, t, d]) => { const Icon = I as typeof HandIcon; return <li key={t as string} className="flex gap-4 rounded-[22px] bg-white/[0.05] p-[2.2dvh]"><span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-lime text-[#1a1714]"><Icon className="size-5" /></span><span className="flex flex-col gap-1"><b className="text-[clamp(15px,2.2dvh,18px)]">{t as string}</b><span className="text-[13px] leading-7 text-[#b3a797]">{d as string}</span></span></li>; })}
+        </ul>
+      </div>
+    </Slide>
+  );
+}
+
+/* 5 — showcase: one control bar (device · scenario · timer, all one height), the device below with room around it */
 const DEVICES: { d: Device; label: string; Icon: typeof LaptopIcon }[] = [{ d: "desktop", label: "دسکتاپ", Icon: LaptopIcon }, { d: "tablet", label: "تبلت", Icon: TabletIcon }, { d: "mobile", label: "موبایل", Icon: SmartphoneIcon }];
 function Showcase() {
   const [device, setDevice] = useState<Device>("desktop");
@@ -151,33 +158,30 @@ function Showcase() {
   const [open, setOpen] = useState(false);
   const s = SCENARIOS.find((x) => x.id === sc) ?? SCENARIOS[0];
   return (
-    <section id="showcase" className="relative flex h-dvh snap-start flex-col bg-[#e9e2d6] px-4 pb-4 pt-10 sm:px-8">
-      <div className="flex items-center justify-center gap-3 py-2">
-        <div className="flex rounded-full bg-[#fbf8f3] p-1 shadow-sm" role="radiogroup" aria-label="دستگاه">
+    <section id="showcase" className={cn("relative flex h-dvh snap-start snap-always flex-col gap-5 bg-[#e9e2d6] py-[max(28px,4dvh)]", PAD)}>
+      <div className="relative z-20 mx-auto flex h-12 items-stretch gap-1 rounded-full bg-[#fbf8f3] p-1 shadow-[0_10px_30px_-18px_rgba(26,23,20,.5)] ring-1 ring-[#1a1714]/[0.06]">
+        <div className="flex" role="radiogroup" aria-label="دستگاه">
           {DEVICES.map(({ d, label, Icon }) => (
             <button key={d} type="button" role="radio" aria-checked={device === d} onClick={() => setDevice(d)} title={label}
-              className={cn("flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px]", device === d ? "bg-[#1a1714] text-[#f7f2ea]" : "text-[#665c52]")}><Icon className="size-4" /><span className="hidden sm:inline">{label}</span></button>
+              className={cn("flex items-center gap-1.5 rounded-full px-3.5 text-[13px] transition", device === d ? "bg-[#1a1714] text-[#f7f2ea]" : "text-[#665c52] hover:bg-[#1a1714]/5")}><Icon className="size-4" /><span className="hidden xl:inline">{label}</span></button>
           ))}
         </div>
+        <span className="my-2 w-px bg-[#1a1714]/10" />
+        <div className="relative">
+          <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="listbox" className="flex h-full min-w-[240px] items-center justify-between gap-3 rounded-full px-4 text-[13px] font-bold hover:bg-[#1a1714]/5">
+            <span className="truncate">{s.title}</span><ChevronDownIcon className={cn("size-4 shrink-0 transition", open && "rotate-180")} />
+          </button>
+          {open && (
+            <ul role="listbox" aria-label="سناریو" className="demo-rise absolute start-0 top-full mt-2 w-full overflow-hidden rounded-2xl bg-[#fbf8f3] p-1 text-[13px] shadow-lg ring-1 ring-[#1a1714]/10">
+              {SCENARIOS.map((x) => <li key={x.id}><button type="button" role="option" aria-selected={x.id === sc} onClick={() => { setSc(x.id); setOpen(false); }} className={cn("flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-start", x.id === sc ? "bg-lime font-bold" : "hover:bg-[#1a1714]/5")}>{x.title}{x.id === sc && <CheckIcon className="size-4" />}</button></li>)}
+            </ul>
+          )}
+        </div>
+        <span className="my-2 w-px bg-[#1a1714]/10" />
         <Timer />
       </div>
       <div className="min-h-0 flex-1">
         <DeviceFrame key={`${device}-${s.src}`} device={device} src={s.src} title={`جویا — ${s.title}`} url="khaneh-ara.ir/jooya" maxScale={1} />
-      </div>
-      {/* scenario list: small, bottom-right */}
-      <div className="absolute bottom-5 right-5 z-20" dir="rtl">
-        {open && (
-          <ul className="absolute bottom-full right-0 mb-2 w-[260px] overflow-hidden rounded-2xl bg-[#fbf8f3] py-1 text-[13px] shadow-lg ring-1 ring-[#1a1714]/10" role="listbox" aria-label="سناریوها">
-            {SCENARIOS.map((x) => (
-              <li key={x.id}><button type="button" role="option" aria-selected={x.id === sc} onClick={() => { setSc(x.id); setOpen(false); }}
-                className={cn("flex w-full items-center justify-between gap-2 px-3.5 py-2 text-start hover:bg-[#1a1714]/5", x.id === sc && "font-bold")}>
-                <span className="truncate">{x.title}</span>{x.placeholder && <span className="shrink-0 rounded-full bg-[#1a1714]/[0.07] px-2 py-0.5 text-[10px] text-[#8a7d6d]">بدون محتوا</span>}</button></li>
-            ))}
-          </ul>
-        )}
-        <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex items-center gap-2 rounded-full bg-[#1a1714] px-3.5 py-2 text-[12px] text-[#f7f2ea] shadow-md">
-          <span className="max-w-[180px] truncate">{s.title}</span><ChevronDownIcon className={cn("size-3.5 transition", open && "rotate-180")} />
-        </button>
       </div>
     </section>
   );
@@ -189,51 +193,50 @@ function Timer() {
   useEffect(() => { if (!run) return; const t = setInterval(() => setLeft((x) => Math.max(0, x - 1)), 1000); return () => clearInterval(t); }, [run]);
   const mm = String(Math.floor(left / 60)).padStart(2, "0"), ss = String(left % 60).padStart(2, "0");
   return (
-    <div className={cn("flex items-center gap-1 rounded-full bg-[#fbf8f3] py-1 pe-1 ps-3 text-[13px] shadow-sm", left < 60 && "text-[#b42318]")}>
+    <div className={cn("flex items-center gap-1 ps-3 text-[13px]", left < 60 && "text-[#b42318]")}>
       <TimerIcon className="size-4" /><b dir="ltr" className="w-12 text-center tabular-nums">{mm}:{ss}</b>
-      <button type="button" onClick={() => setRun((r) => !r)} aria-label={run ? "مکث تایمر" : "شروع تایمر"} className="flex size-7 items-center justify-center rounded-full hover:bg-[#1a1714]/5">{run ? <PauseIcon className="size-3.5" /> : <PlayIcon className="size-3.5" />}</button>
-      <button type="button" onClick={() => { setRun(false); setLeft(TALK_MINUTES * 60); }} aria-label="ریست تایمر" className="flex size-7 items-center justify-center rounded-full hover:bg-[#1a1714]/5"><RotateCcwIcon className="size-3.5" /></button>
+      <button type="button" onClick={() => setRun((r) => !r)} aria-label={run ? "مکث تایمر" : "شروع تایمر"} className="flex size-10 items-center justify-center rounded-full hover:bg-[#1a1714]/5">{run ? <PauseIcon className="size-4" /> : <PlayIcon className="size-4" />}</button>
+      <button type="button" onClick={() => { setRun(false); setLeft(TALK_MINUTES * 60); }} aria-label="ریست تایمر" className="flex size-10 items-center justify-center rounded-full hover:bg-[#1a1714]/5"><RotateCcwIcon className="size-4" /></button>
     </div>
   );
 }
 
-/* 5 — into the stand-alone demo */
+/* 6 — into the product */
 function Enter() {
   return (
     <Slide id="enter" className="items-center text-center">
-      <div className="flex max-w-3xl flex-col items-center gap-7">
+      <div className="flex max-w-3xl flex-col items-center gap-8">
         <Logo big />
-        <h2 className="font-display text-[44px] leading-[1.2] sm:text-[64px]">حالا جویا را<br />از نزدیک ببینیم.</h2>
-        <p className="text-[19px] leading-9 text-[#4a423a]">وارد محیط تعاملی جویا شوید و تجربه‌ی آن را در اندازه‌های مختلف ببینید.</p>
-        <a href={STAGE} target="_blank" rel="noopener" className="group flex items-center gap-3 rounded-full bg-[#1a1714] px-8 py-4 text-[18px] font-bold text-[#f7f2ea] transition hover:bg-[#2a2420]">ورود به محیط نمایشی جویا<ArrowUpLeftIcon className="size-5 transition group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" /></a>
+        <h2 className="font-display text-[clamp(38px,8dvh,68px)] leading-[1.2]">حالا جویا را<br />از نزدیک ببینیم.</h2>
+        <a href={STAGE} target="_blank" rel="noopener" className="group flex items-center gap-3 rounded-full bg-[#1a1714] px-9 py-4 text-[18px] font-bold text-[#f7f2ea] transition hover:bg-[#2a2420]">ورود به جویا<ArrowUpLeftIcon className="size-5 transition group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" /></a>
       </div>
     </Slide>
   );
 }
 
-/* 6 — closing: the link once more, then a small credits block */
+/* 7 — credits */
 function Team() {
   return (
     <Slide id="team" className="bg-[#fbf8f3]">
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-14">
-        <a href={STAGE} target="_blank" rel="noopener" className="flex flex-wrap items-center justify-between gap-4 rounded-[32px] bg-lime px-8 py-7">
-          <span className="flex flex-col gap-1"><span className="text-[13px] font-bold opacity-70">ورود به نسخه‌ی شبه‌لایو</span><b className="font-display text-[28px] sm:text-[36px]">جویا را خودتان امتحان کنید</b></span>
-          <span className="flex items-center gap-2 rounded-full bg-[#1a1714] px-5 py-3 text-[15px] font-bold text-[#f7f2ea]">باز کردن در تب جدید<ArrowUpLeftIcon className="size-4" /></span>
-        </a>
-        <dl className="grid grid-cols-1 gap-x-10 gap-y-6 text-[15px] sm:grid-cols-2 lg:grid-cols-4">
-          <Credit k="محصول" v={[CREDITS.product]} />
+      <div aria-hidden className="pointer-events-none absolute -top-40 end-[-10%] size-[620px] rounded-full bg-[radial-gradient(circle,rgb(200_245_96/0.28),transparent_65%)]" />
+      <div className="relative flex w-full flex-col gap-[6dvh]">
+        <div className="flex items-end justify-between gap-6 border-b border-[#1a1714]/15 pb-[4dvh]">
+          <span className="flex flex-col gap-3"><span className="flex items-center gap-4"><Logo big /><b className="font-display text-[clamp(48px,10dvh,104px)] leading-none">{CREDITS.product}</b></span><span className="text-[clamp(16px,2.4dvh,22px)] text-[#665c52]">{CREDITS.tagline}</span></span>
+          <span className="rounded-full bg-[#1a1714] px-4 py-2 text-[14px] text-[#f7f2ea]">{CREDITS.when}</span>
+        </div>
+        <dl className="grid grid-cols-1 gap-x-12 gap-y-[4dvh] sm:grid-cols-2 lg:grid-cols-4">
           <Credit k="تیم" v={CREDITS.team} />
-          <Credit k="بوت‌کمپ" v={[CREDITS.bootcamp, CREDITS.institute]} />
-          <Credit k="منتورها" v={CREDITS.mentors} />
+          <Credit k="منتور" v={[CREDITS.mentor]} />
+          <Credit k="دوره" v={[CREDITS.course]} ltr />
+          <Credit k="برگزارکننده" v={[CREDITS.organizer]} />
         </dl>
-        <span className="flex items-center gap-2 text-[12px] text-[#8a7d6d]"><Logo /> نسخه‌ی اولیه · سفارش و پرداخت در نسخه‌ی نمایشی واقعی نیستند.</span>
       </div>
     </Slide>
   );
 }
-function Credit({ k, v }: { k: string; v: string[] }) {
-  return <div className="flex flex-col gap-1.5 border-t border-[#1a1714]/15 pt-4"><dt className="text-[12px] font-bold text-[#8a7d6d]">{k}</dt>{v.map((x, i) => <dd key={i}>{x}</dd>)}</div>;
+function Credit({ k, v, ltr }: { k: string; v: string[]; ltr?: boolean }) {
+  return <div className="flex flex-col gap-2"><dt className="flex items-center gap-2 text-[12px] font-bold text-[#8a7d6d]"><span className="size-1.5 rounded-full bg-lime-deep" />{k}</dt>{v.map((x) => <dd key={x} dir={ltr ? "ltr" : undefined} className={cn("text-[clamp(17px,2.6dvh,24px)] font-bold leading-snug", ltr && "text-end text-[clamp(15px,2.2dvh,19px)] tracking-wide")}>{x}</dd>)}</div>;
 }
 function Logo({ big }: { big?: boolean }) {
-  return <span className={cn("flex items-center justify-center bg-[#1a1714] text-lime", big ? "size-16 rounded-[20px]" : "size-9 rounded-[12px]")}><svg viewBox="0 0 24 24" className={big ? "size-8" : "size-[18px]"} fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg></span>;
+  return <span className={cn("flex shrink-0 items-center justify-center bg-[#1a1714] text-lime", big ? "size-16 rounded-[20px]" : "size-9 rounded-[12px]")}><svg viewBox="0 0 24 24" className={big ? "size-8" : "size-[18px]"} fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg></span>;
 }

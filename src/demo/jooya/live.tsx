@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import type { Answer, FormField, Prefs } from "@/server/jooya/agent";
 import type { PlanAnswer } from "@/server/jooya/plan";
 import type { Turn } from "./store";
+import type { PlayStep } from "./demo-play";
 import { fa } from "../ui/bits";
 import { BotBubble, FollowScroll, UserBubble } from "../ui/chat";
 import { JooyaComposer, type Outgoing } from "./composer";
@@ -31,8 +32,37 @@ function asText(a?: Answer | "error") {
  * change topic, answer a follow-up form, speak or send a photo at any step. Only what helps is shown: what was
  * understood, the results, and next questions — not which service answered.
  */
-export function LiveThread({ initial, area, prefs, onChange, lead }: { initial: Turn[]; area: AreaInfo; prefs: Prefs; onChange: (turns: Turn[]) => void; lead?: React.ReactNode }) {
+export function LiveThread({ initial, area, prefs, onChange, lead, script }: { initial: Turn[]; area: AreaInfo; prefs: Prefs; onChange: (turns: Turn[]) => void; lead?: React.ReactNode; script?: PlayStep[] }) {
   const [turns, setTurns] = useState<Turn[]>(initial);
+  const [ghost, setGhost] = useState<string | null>(null);
+  // Played scenario (presentation): type, fill the form, show the answer, like a screen recording; then again.
+  useEffect(() => {
+    if (!script) return;
+    let dead = false;
+    const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    (async () => {
+      await sleep(900);
+      while (!dead) {
+        setTurns([]);
+        for (const st of script) {
+          if (dead) return;
+          if (st.preset) {
+            setTurns((ts) => ts.map((t, i) => (i === ts.length - 1 ? { ...t, filled: st.preset } : t)));
+            await sleep(1600);
+          } else {
+            for (let c = 1; c <= st.say.length && !dead; c++) { setGhost(st.say.slice(0, c)); await sleep(38); }
+            await sleep(600); setGhost(null);
+          }
+          setTurns((ts) => [...ts, { user: { text: st.say } }]);
+          await sleep(st.think ?? 2200);
+          setTurns((ts) => ts.map((t, i) => (i === ts.length - 1 ? { ...t, answer: st.answer } : t)));
+          await sleep(st.read ?? 4500);
+        }
+        await sleep(5000);
+      }
+    })();
+    return () => { dead = true; };
+  }, [script]);
   // Keep the conversation (history) whenever an answer lands or a purchase starts.
   const settledSig = turns.map((t) => (t.answer || t.buy ? 1 : 0)).join("");
   useEffect(() => { onChange(turns); }, [settledSig]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -41,7 +71,7 @@ export function LiveThread({ initial, area, prefs, onChange, lead }: { initial: 
 
   useEffect(() => {
     const i = turns.findIndex((t) => t.answer === undefined && !t.buy);
-    if (i < 0 || asked.current.has(i)) return;
+    if (script || i < 0 || asked.current.has(i)) return;
     asked.current.add(i);
     const messages = turns.slice(0, i + 1).flatMap((t, k) => [
       { role: "user" as const, text: t.user.text || "این را پیدا کن", ...(k === i && t.user.image ? { image: t.user.image } : {}) },
@@ -51,7 +81,7 @@ export function LiveThread({ initial, area, prefs, onChange, lead }: { initial: 
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((a: Answer) => setTurns((ts) => ts.map((t, k) => (k === i ? { ...t, answer: a } : t))))
       .catch(() => setTurns((ts) => ts.map((t, k) => (k === i ? { ...t, answer: "error" } : t))));
-  }, [turns, area, prefs]);
+  }, [turns, area, prefs, script]);
 
   const say = (m: Outgoing) => { if (!busy) setTurns((t) => [...t, { user: m }]); };
   const pick = (item: Item, pool: Item[], size?: string) => { if (!busy) setTurns((t) => [...t, { user: { text: `این را می‌خواهم: ${item.title}` }, buy: { item, pool, size } }]); };
@@ -59,12 +89,13 @@ export function LiveThread({ initial, area, prefs, onChange, lead }: { initial: 
     <div className="flex min-h-0 flex-1 flex-col">
       <FollowScroll dep={turns.map((t) => (t.answer ? 1 : 0)).join("")} className="px-4 md:px-8">
         <div className="mx-auto flex max-w-[1000px] flex-col gap-4 pb-6 pt-2">
+          {turns.length === 0 && <span className="flex min-h-[50dvh] flex-col items-center justify-center gap-2 text-center"><b className="font-display text-[34px] leading-tight md:text-[44px]">امروز دنبال چی هستی؟</b><span className="text-[14px] text-[#665c52]">به زبان خودت بگو</span></span>}
           {turns.map((t, i) => (t.buy
             ? <div key={i} className="flex flex-col gap-4"><UserBubble>{t.user.text}</UserBubble><BuyFlow first={t.buy.item} pool={t.buy.pool} size={t.buy.size} area={area} /></div>
             : <TurnView key={i} turn={t} latest={i === turns.length - 1} onSay={say} onPick={pick} />))}
         </div>
       </FollowScroll>
-      <div className="mx-auto w-full max-w-[820px] shrink-0 px-3 pb-4 md:px-8"><JooyaComposer onSend={say} busy={busy} placeholder="سؤال بعدی، یا هر چیز دیگری…" lead={lead} /></div>
+      <div className="mx-auto w-full max-w-[820px] shrink-0 px-3 pb-4 md:px-8"><JooyaComposer onSend={say} busy={busy || !!script} placeholder={turns.length ? "سؤال بعدی، یا هر چیز دیگری…" : "هر چی لازم داری بپرس…"} lead={lead} ghost={ghost} /></div>
     </div>
   );
 }
@@ -82,7 +113,7 @@ function TurnView({ turn, latest, onSay, onPick }: { turn: Turn; latest: boolean
       {turn.answer === "error" && <BotBubble>الان جواب نگرفتم. دوباره بپرسید یا کمی بعد امتحان کنید.</BotBubble>}
       {a && a.chips.length > 0 && <span className="flex flex-wrap gap-1.5">{a.chips.map((c) => <span key={c} className="demo-pop rounded-full bg-lime px-2.5 py-1 text-[12px] font-semibold">{c}</span>)}</span>}
       {a?.kind === "message" && <BotBubble>{a.text}</BotBubble>}
-      {a?.kind === "form" && <FormCard a={a} active={latest} onSubmit={(t) => onSay({ text: t })} />}
+      {a?.kind === "form" && <FormCard key={turn.filled ? "filled" : "open"} a={a} active={latest} preset={turn.filled} onSubmit={(t) => onSay({ text: t })} />}
       {a?.kind === "poem" && (
         <BotBubble className="w-full max-w-[640px]">
           <b className="mb-2 flex items-center gap-2"><BookOpenIcon className="size-4" />{a.title}</b>
@@ -234,10 +265,10 @@ function Card({ buy, href, onBuy, className, children }: { buy: boolean; href?: 
 }
 
 /** A follow-up the person fills in: brands grouped (with «other» → type it), a number with its unit, optional text. */
-export function FormCard({ a, active, onSubmit }: { a: Extract<Answer, { kind: "form" }>; active: boolean; onSubmit: (text: string) => void }) {
-  const [v, setV] = useState<Record<string, string>>({});
+export function FormCard({ a, active, onSubmit, preset }: { a: Extract<Answer, { kind: "form" }>; active: boolean; onSubmit: (text: string) => void; preset?: Record<string, string> }) {
+  const [v, setV] = useState<Record<string, string>>(preset ?? {});
   const [other, setOther] = useState(false);
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useState(!!preset);
   const ready = a.fields.every((f) => (f.type === "text" && f.optional) || (v[f.key] ?? "").trim());
   const submit = () => {
     const say: Record<string, (x: string) => string> = { brand: (x) => `برند: ${x}`, age: (x) => `${x} سال کار کرده`, size: (x) => `سایز ${x}`, budget: (x) => `بودجه ${x}`, people: (x) => `${x} نفر`, for: (x) => `برای ${x}`, after: (x) => `بعدش ${x}` };

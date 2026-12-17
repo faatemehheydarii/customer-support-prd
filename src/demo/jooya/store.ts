@@ -8,7 +8,7 @@ import type { Outgoing } from "./composer";
 // (localStorage). Nothing here goes to the server except the preferences sent with each question. The person sees
 // all of it in «آنچه جویا از من می‌داند» and can change or delete it.
 
-export type Turn = { user: Outgoing; answer?: Answer | "error"; buy?: { item: Item; pool: Item[]; size?: string } };
+export type Turn = { user: Outgoing; answer?: Answer | "error"; buy?: { item: Item; pool: Item[]; size?: string }; filled?: Record<string, string> };
 export type Cat = "shop" | "sell" | "food" | "place" | "travel" | "plan" | "poem" | "chat";
 export type Convo = { id: string; title: string; cat: Cat; pinned?: boolean; at: number; turns: Turn[] };
 export type Me = { signedIn: boolean; prefs: Prefs; areaIndex: number };

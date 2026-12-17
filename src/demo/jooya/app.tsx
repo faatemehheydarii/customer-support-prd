@@ -11,6 +11,7 @@ import { PLACES, TehranMap } from "../ui/map";
 import { TypeText } from "../ui/type-text";
 import { JOOYA_SCENARIOS, type Card, type JScenario } from "./data";
 import { LiveThread } from "./live";
+import { PLAYS, type PlayStep } from "./demo-play";
 import { AREAS, AreaChip, COORDS, Logo, Sidebar, type Sheet } from "./shell";
 import { Sheets } from "./sheets";
 import { catOf, store, titleOf, useJooya, type Convo, type Turn } from "./store";
@@ -23,25 +24,31 @@ export function JooyaApp() {
   const { me } = useJooya();
   const [convo, setConvo] = useState<Convo | null>(null);
   const [scripted, setScripted] = useState(false);
+  const [play, setPlay] = useState<PlayStep[] | undefined>();
   const [menu, setMenu] = useState(false);
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const area = AREAS[me.areaIndex] ?? AREAS[0];
-  const ask = (m: Outgoing) => { setScripted(false); setMenu(false); setConvo({ id: `c${Date.now().toString(36)}`, title: titleOf(m.text), cat: "chat", at: Date.now(), turns: [{ user: m }] }); };
+  const ask = (m: Outgoing) => { setPlay(undefined); setScripted(false); setMenu(false); setConvo({ id: `c${Date.now().toString(36)}`, title: titleOf(m.text), cat: "chat", at: Date.now(), turns: [{ user: m }] }); };
   useEffect(() => {
     if (!d.ready) return;
     const params = new URLSearchParams(window.location.search);
     const q = params.get("q");
     // ?s= plays a scripted sample (presentation, snapshot); otherwise the real app.
-    const t = setTimeout(() => { if (d.embedded || params.get("s")) setScripted(true); else { d.local.pause(); if (q) ask({ text: q }); } }, 0);
+    const p = PLAYS[params.get("play") ?? ""];
+    const t = setTimeout(() => {
+      if (p) { d.local.pause(); setPlay(p.steps); setConvo({ id: "play", title: p.title, cat: "chat", at: Date.now(), turns: [] }); }
+      else if (d.embedded || params.get("s")) setScripted(true);
+      else { d.local.pause(); if (q) ask({ text: q }); }
+    }, 0);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once when ready
   }, [d.ready, d.embedded]);
   if (!d.ready) return <div className="h-dvh bg-[#f3ede3]" />;
   const sc = d.scenario as JScenario;
-  const save = (turns: Turn[]) => { if (convo) store.upsert({ ...convo, turns, cat: catOf(turns), at: Date.now(), title: store.titleFor(convo.id) ?? convo.title }); };
+  const save = (turns: Turn[]) => { if (convo && !play) store.upsert({ ...convo, turns, cat: catOf(turns), at: Date.now(), title: store.titleFor(convo.id) ?? convo.title }); };
   return (
     <div className="flex h-dvh overflow-hidden bg-[#f3ede3] text-[#1a1714]">
-      <Sidebar open={menu} onClose={() => setMenu(false)} active={convo?.id ?? null} onNew={() => { setConvo(null); setScripted(false); setMenu(false); }} onOpen={(c) => { setScripted(false); setConvo(c); setMenu(false); }} onSheet={setSheet} />
+      <Sidebar open={menu} onClose={() => setMenu(false)} active={convo?.id ?? null} onNew={() => { setPlay(undefined); setConvo(null); setScripted(false); setMenu(false); }} onOpen={(c) => { setPlay(undefined); setScripted(false); setConvo(c); setMenu(false); }} onSheet={setSheet} />
       <main className="relative flex min-w-0 flex-1 flex-col">
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[radial-gradient(60%_100%_at_70%_0%,rgb(200_245_96/0.18),transparent_70%)]" />
         <header className="relative flex shrink-0 items-center gap-2 px-4 py-3 md:px-6 lg:hidden">
@@ -51,7 +58,7 @@ export function JooyaApp() {
         {scripted ? (
           <Thread key={sc.id} sc={sc} step={d.step} advance={d.advance} onAsk={ask} interactive={!d.embedded} />
         ) : convo ? (
-          <LiveThread key={convo.id} initial={convo.turns} area={{ name: area.split(" · ")[1], ...COORDS[area] }} prefs={me.prefs} onChange={save} lead={<AreaChip />} />
+          <LiveThread key={convo.id} initial={convo.turns} area={{ name: area.split(" · ")[1], ...COORDS[area] }} prefs={me.prefs} onChange={save} lead={<AreaChip />} script={play} />
         ) : (
           <Home onAsk={ask} />
         )}
