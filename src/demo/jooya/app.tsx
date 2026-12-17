@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowUpIcon, ChevronDownIcon, ClockIcon, ExternalLinkIcon, HistoryIcon, ImageIcon, LogInIcon, MapPinIcon, MenuIcon, MicIcon, PlusIcon, SearchIcon, SparklesIcon, TrainFrontIcon, UserRoundIcon, Volume2Icon, XIcon } from "lucide-react";
+import { ArrowUpIcon, ClockIcon, ExternalLinkIcon, ImageIcon, MenuIcon, MicIcon, SparklesIcon, TrainFrontIcon, Volume2Icon } from "@/components/icons/jooya-icons";
 import { cn } from "@/lib/utils";
 import { useAppDriver } from "../player";
 import type { Scenario } from "../types";
@@ -11,122 +11,75 @@ import { PLACES, TehranMap } from "../ui/map";
 import { TypeText } from "../ui/type-text";
 import { JOOYA_SCENARIOS, type Card, type JScenario } from "./data";
 import { LiveThread } from "./live";
+import { PLAYS, type PlayStep } from "./demo-play";
+import { AREAS, AreaChip, COORDS, Logo, Sidebar, type Sheet } from "./shell";
+import { Sheets } from "./sheets";
+import { catOf, store, titleOf, useJooya, type Convo, type Turn } from "./store";
 import { JooyaComposer, type Outgoing } from "./composer";
 
-const AREAS = ["تهران · شهرک غرب", "تهران · ونک", "تهران · تجریش", "تهران · تهرانپارس"];
-const COORDS: Record<string, { lat: number; lng: number }> = { "تهران · شهرک غرب": { lat: 35.7576, lng: 51.37 }, "تهران · ونک": { lat: 35.7575, lng: 51.41 }, "تهران · تجریش": { lat: 35.8044, lng: 51.4339 }, "تهران · تهرانپارس": { lat: 35.7385, lng: 51.547 } };
+const SUGGEST = ["کفش پیاده‌روی زنانه تا ۵ میلیون", "یخچالم کهنه شده، می‌خوام بفروشمش", "تولد دوستمه؛ یه کادو و یه رستوران خوب برای شام", "سرخ‌کن بدون روغن تا ۸ میلیون", "ویلا شمال برای آخر هفته", "کافه‌ی آرام نزدیک من"];
 
 export function JooyaApp() {
   const d = useAppDriver(JOOYA_SCENARIOS);
-  const [live, setLive] = useState<Outgoing | null>(null);
-  const [liveKey, setLiveKey] = useState(0);
-  const ask = (m: Outgoing) => { setLive(m); setLiveKey((k) => k + 1); };
-  const [user, setUser] = useState(false);
-  const [login, setLogin] = useState(false);
-  const [area, setArea] = useState(AREAS[0]);
+  const { me } = useJooya();
+  const [convo, setConvo] = useState<Convo | null>(null);
+  const [scripted, setScripted] = useState(false);
+  const [play, setPlay] = useState<PlayStep[] | undefined>();
   const [menu, setMenu] = useState(false);
+  const [sheet, setSheet] = useState<Sheet | null>(null);
+  const area = AREAS[me.areaIndex] ?? AREAS[0];
+  const ask = (m: Outgoing) => { setPlay(undefined); setScripted(false); setMenu(false); setConvo({ id: `c${Date.now().toString(36)}`, title: titleOf(m.text), cat: "chat", at: Date.now(), turns: [{ user: m }] }); };
   useEffect(() => {
-    if (!d.ready || d.embedded) return;
+    if (!d.ready) return;
     const params = new URLSearchParams(window.location.search);
     const q = params.get("q");
-    const t = setTimeout(() => { if (q) ask({ text: q }); else if (!params.get("s")) d.local.pause(); }, 0);
+    // ?s= plays a scripted sample (presentation, snapshot); otherwise the real app.
+    const p = PLAYS[params.get("play") ?? ""];
+    const t = setTimeout(() => {
+      if (p) { d.local.pause(); setPlay(p.steps); setConvo({ id: "play", title: p.title, cat: "chat", at: Date.now(), turns: [] }); }
+      else if (d.embedded || params.get("s")) setScripted(true);
+      else { d.local.pause(); if (q) ask({ text: q }); }
+    }, 0);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once when ready
   }, [d.ready, d.embedded]);
   if (!d.ready) return <div className="h-dvh bg-[#f3ede3]" />;
   const sc = d.scenario as JScenario;
-  const pick = (id: string) => { setLive(null); d.local.select(id); };
+  const save = (turns: Turn[]) => { if (convo && !play) store.upsert({ ...convo, turns, cat: catOf(turns), at: Date.now(), title: store.titleFor(convo.id) ?? convo.title }); };
   return (
     <div className="flex h-dvh overflow-hidden bg-[#f3ede3] text-[#1a1714]">
-      <Sidebar open={menu} onClose={() => setMenu(false)} user={user} onLogin={() => setLogin(true)} current={live ? null : sc.id} onPick={(id) => { pick(id); setMenu(false); }} />
-      <main className="flex min-w-0 flex-1 flex-col">
-        <header className="flex shrink-0 items-center gap-2 px-4 py-3 md:px-6">
-          <button type="button" onClick={() => setMenu(true)} aria-label="منو" className="flex size-10 items-center justify-center rounded-full hover:bg-[#1a1714]/5 lg:hidden"><MenuIcon className="size-5" /></button>
-          <Logo className="lg:hidden" />
-          <AreaPicker area={area} setArea={setArea} />
-          <span className="ms-auto" />
-          {user ? (
-            <span className="flex items-center gap-2 rounded-full bg-[#fbf8f3] py-1 pe-1 ps-3 text-[13px] shadow-sm">کاربر نمونه<span className="flex size-8 items-center justify-center rounded-full bg-lime"><UserRoundIcon className="size-4" /></span></span>
-          ) : (
-            <span className="flex items-center gap-2">
-              <span className="hidden rounded-full bg-[#1a1714]/[0.06] px-3 py-1.5 text-[12px] text-[#665c52] sm:inline">حالت مهمان</span>
-              <button type="button" onClick={() => setLogin(true)} className="flex items-center gap-1.5 rounded-full bg-[#1a1714] px-4 py-2 text-[13px] text-[#f7f2ea]"><LogInIcon className="size-4" />ورود</button>
-            </span>
-          )}
+      <Sidebar open={menu} onClose={() => setMenu(false)} active={convo?.id ?? null} onNew={() => { setPlay(undefined); setConvo(null); setScripted(false); setMenu(false); }} onOpen={(c) => { setPlay(undefined); setScripted(false); setConvo(c); setMenu(false); }} onSheet={setSheet} />
+      <main className="relative flex min-w-0 flex-1 flex-col">
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[radial-gradient(60%_100%_at_70%_0%,rgb(200_245_96/0.18),transparent_70%)]" />
+        <header className="relative flex shrink-0 items-center gap-2 px-4 py-3 md:px-6 lg:hidden">
+          <button type="button" onClick={() => setMenu(true)} aria-label="منو" className="flex size-10 items-center justify-center rounded-full hover:bg-[#1a1714]/5"><MenuIcon className="size-5" /></button>
+          <Logo />
         </header>
-        {live ? (
-          <LiveThread key={liveKey} first={live} area={{ name: area.split(" · ")[1], ...COORDS[area] }} />
-        ) : (
+        {scripted ? (
           <Thread key={sc.id} sc={sc} step={d.step} advance={d.advance} onAsk={ask} interactive={!d.embedded} />
+        ) : convo ? (
+          <LiveThread key={convo.id} initial={convo.turns} area={{ name: area.split(" · ")[1], ...COORDS[area] }} prefs={me.prefs} onChange={save} lead={<AreaChip />} script={play} />
+        ) : (
+          <Home onAsk={ask} />
         )}
       </main>
-      {login && <LoginSheet onClose={() => setLogin(false)} onDone={() => { setUser(true); setLogin(false); }} />}
+      <Sheets sheet={sheet} onClose={() => setSheet(null)} />
     </div>
   );
 }
 
-function Logo({ className }: { className?: string }) {
+/** The empty start: one question, the box, and shopping-first suggestions under it (Ava, Dec 16). */
+function Home({ onAsk }: { onAsk: (m: Outgoing) => void }) {
   return (
-    <span className={cn("flex items-center gap-2", className)}>
-      <span className="relative flex size-9 items-center justify-center rounded-[12px] bg-[#1a1714] text-lime"><SearchIcon className="size-[18px]" strokeWidth={2.6} /><span className="absolute -end-0.5 -top-0.5 size-2.5 rounded-full bg-lime ring-2 ring-[#f3ede3]" /></span>
-      <b className="font-display text-[24px] leading-none">جویا</b>
-    </span>
-  );
-}
-
-function Sidebar({ open, onClose, user, onLogin, current, onPick }: { open: boolean; onClose: () => void; user: boolean; onLogin: () => void; current: string | null; onPick: (id: string) => void }) {
-  return (
-    <>
-      {open && <button type="button" aria-label="بستن منو" onClick={onClose} className="fixed inset-0 z-40 bg-black/30 lg:hidden" />}
-      <aside className={cn("fixed inset-y-0 start-0 z-50 flex w-[272px] flex-col gap-4 bg-[#1a1714] p-4 text-[#f1eadf] transition-transform lg:static lg:translate-x-0", open ? "translate-x-0" : "translate-x-full lg:translate-x-0")}>
-        <div className="flex items-center justify-between"><span className="[&_b]:text-[#f7f2ea]"><Logo /></span><button type="button" onClick={onClose} aria-label="بستن" className="lg:hidden"><XIcon className="size-5" /></button></div>
-        <button type="button" onClick={() => onPick(JOOYA_SCENARIOS[0].id)} className="flex items-center gap-2 rounded-2xl bg-white/10 px-3 py-2.5 text-[14px] hover:bg-white/15"><PlusIcon className="size-4" />جستجوی تازه</button>
-        <div className="flex flex-col gap-1">
-          <span className="px-1 text-[12px] text-[#b3a797]">نمونه‌ها</span>
-          {JOOYA_SCENARIOS.map((s) => (
-            <button key={s.id} type="button" onClick={() => onPick(s.id)} className={cn("truncate rounded-xl px-3 py-2 text-start text-[13px]", current === s.id ? "bg-[#2f2924] text-lime" : "hover:bg-white/5")}>{s.title}</button>
-          ))}
-        </div>
-        <div className="mt-auto flex flex-col gap-1">
-          <span className="flex items-center gap-1.5 px-1 text-[12px] text-[#b3a797]"><HistoryIcon className="size-3.5" />تاریخچه</span>
-          {user ? (
-            ["بلیت قطار مشهد برای جمعه", "قیمت ایرفرایر فیلیپس", "داروخانه‌ی شبانه‌روزی ونک"].map((h) => <span key={h} className="truncate rounded-xl px-3 py-2 text-[13px] text-[#d9ccb8]">{h}</span>)
-          ) : (
-            <div className="rounded-2xl bg-white/5 p-3 text-[12px] leading-6 text-[#b3a797]">
-              بدون ورود هم می‌توانید جستجو کنید. برای نگه داشتن تاریخچه و ترجیح‌ها وارد شوید.
-              <button type="button" onClick={onLogin} className="mt-2 block rounded-full bg-lime px-3 py-1.5 font-bold text-[#1a1714]">ورود</button>
-            </div>
-          )}
-        </div>
-      </aside>
-    </>
-  );
-}
-
-function AreaPicker({ area, setArea }: { area: string; setArea: (a: string) => void }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <span className="relative">
-      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex items-center gap-1.5 rounded-full bg-[#fbf8f3] px-3 py-1.5 text-[13px] shadow-sm"><MapPinIcon className="size-4" /><span className="whitespace-nowrap"><span className="max-sm:hidden">{area}</span><span className="sm:hidden">{area.split(" · ")[1]}</span></span><ChevronDownIcon className="size-3.5" /></button>
-      {open && (
-        <span className="demo-rise absolute start-0 top-full z-30 mt-1 flex w-52 flex-col rounded-2xl bg-[#fbf8f3] p-1.5 shadow-lg">
-          {AREAS.map((a) => <button key={a} type="button" onClick={() => { setArea(a); setOpen(false); }} className={cn("rounded-xl px-3 py-2 text-start text-[13px]", a === area ? "bg-lime" : "hover:bg-[#1a1714]/5")}>{a}</button>)}
-        </span>
-      )}
-    </span>
-  );
-}
-
-function LoginSheet({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
-  const [code, setCode] = useState(false);
-  return (
-    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/40 sm:items-center" onClick={onClose}>
-      <div onClick={(e) => e.stopPropagation()} className="demo-sheet w-full max-w-[400px] rounded-t-[28px] bg-[#fbf8f3] p-6 sm:rounded-[28px]">
-        <b className="block text-[18px]">ورود به جویا</b>
-        <span className="mb-4 block text-[13px] text-[#665c52]">ورود نمایشی است؛ شماره‌ی واقعی گرفته نمی‌شود.</span>
-        <span dir="ltr" className="block rounded-2xl bg-[#f3ede3] px-4 py-3 text-right tracking-widest">0912 ••• 4567</span>
-        {code && <span dir="ltr" className="demo-rise mt-2 block rounded-2xl bg-[#f3ede3] px-4 py-3 text-center tracking-[0.5em]">• • • •</span>}
-        <button type="button" onClick={() => (code ? onDone() : setCode(true))} className="mt-4 w-full rounded-full bg-[#1a1714] py-3 font-bold text-[#f7f2ea]">{code ? "ورود" : "دریافت کد"}</button>
+    <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center gap-6 overflow-y-auto px-4 pb-8">
+      <span className="demo-rise flex flex-col items-center gap-2 text-center">
+        <b className="font-display text-[34px] leading-tight md:text-[44px]">امروز دنبال چی هستی؟</b>
+        <span className="max-w-md text-[14px] leading-7 text-[#665c52]">به زبان خودت بگو؛ جویا می‌پرسد، از سرویس‌ها جمع می‌کند و قدم بعد را آماده می‌کند.</span>
+      </span>
+      <div className="w-full max-w-[720px]"><JooyaComposer onSend={onAsk} autoFocus lead={<AreaChip />} /></div>
+      <div className="flex w-full max-w-[720px] flex-col gap-2">
+        <span className="px-1 text-[12px] text-[#8a7d6d]">از خرید شروع کنید، یا یکی از این‌ها:</span>
+        <span className="flex flex-wrap gap-2">{SUGGEST.map((s, i) => <button key={s} type="button" onClick={() => onAsk({ text: s })} className={cn("demo-rise rounded-full px-3.5 py-2 text-[13px] shadow-sm transition hover:-translate-y-0.5", i === 0 ? "bg-[#1a1714] text-[#f7f2ea]" : "bg-[#fbf8f3] hover:bg-white")} style={{ animationDelay: `${i * 60}ms` }}>{s}</button>)}</span>
       </div>
     </div>
   );

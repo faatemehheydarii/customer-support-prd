@@ -1,6 +1,6 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
-import { ArrowUpIcon, ImageIcon, MicIcon, XIcon } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ArrowUpIcon, ImageIcon, MicIcon, XIcon } from "@/components/icons/jooya-icons";
 import { cn } from "@/lib/utils";
 
 export type Outgoing = { text: string; image?: string };
@@ -9,13 +9,13 @@ export type Outgoing = { text: string; image?: string };
  * Jooya's one composer, the same on the empty screen and inside a conversation (Ava, Dec 14): a text box that grows
  * with the message, voice (the browser's own Persian speech-to-text, editable before sending) and a photo.
  */
-export function JooyaComposer({ onSend, busy, placeholder = "هر چی لازم داری بپرس…", autoFocus }: { onSend: (m: Outgoing) => void; busy?: boolean; placeholder?: string; autoFocus?: boolean }) {
+export function JooyaComposer({ onSend, busy, placeholder = "هر چی لازم داری بپرس…", autoFocus, lead, ghost }: { onSend: (m: Outgoing) => void; busy?: boolean; placeholder?: string; autoFocus?: boolean; lead?: ReactNode; ghost?: string | null }) {
   const [text, setText] = useState("");
   const [image, setImage] = useState<string | undefined>();
   const [rec, setRec] = useState<"off" | "on" | "none">("off");
   const box = useRef<HTMLTextAreaElement>(null);
   const file = useRef<HTMLInputElement>(null);
-  useEffect(() => { const el = box.current; if (!el) return; el.style.height = "0px"; el.style.height = `${Math.min(el.scrollHeight, 168)}px`; }, [text]);
+  useEffect(() => { const el = box.current; if (!el) return; el.style.height = "0px"; el.style.height = `${Math.min(el.scrollHeight, 168)}px`; }, [text, ghost]);
   const send = () => { const t = text.trim(); if ((!t && !image) || busy) return; onSend({ text: t, image }); setText(""); setImage(undefined); };
 
   const pick = (f: File) => {
@@ -54,18 +54,22 @@ export function JooyaComposer({ onSend, busy, placeholder = "هر چی لازم 
           <button type="button" onClick={() => setImage(undefined)} aria-label="حذف عکس" className="flex size-7 items-center justify-center rounded-full hover:bg-[#1a1714]/10"><XIcon className="size-4" /></button>
         </span>
       )}
-      <div className="flex items-end gap-1">
+      <div className="flex flex-col">
         <textarea
-          ref={box} value={text} rows={1} autoFocus={autoFocus} aria-label="پیام"
+          ref={box} value={ghost ?? text} readOnly={ghost != null} rows={1} autoFocus={autoFocus} aria-label="پیام"
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); } }}
           placeholder={rec === "on" ? "در حال شنیدن… حرف بزنید" : rec === "none" ? "این مرورگر تشخیص گفتار ندارد؛ لطفاً تایپ کنید" : placeholder}
-          className="max-h-[168px] min-h-[46px] flex-1 resize-none bg-transparent px-3 py-3 text-[15px] leading-6 outline-none placeholder:text-[#8a7d6d]"
+          className="max-h-[168px] min-h-[46px] w-full resize-none bg-transparent px-3 pb-1 pt-3 text-[15px] leading-6 outline-none placeholder:text-[#8a7d6d]"
         />
+        <div className="flex items-center gap-1">
+        {/* the area the answer is for, inside the box like the other tools (Ava, Dec 16) */}
+        <span className="flex min-w-0 flex-1 items-center">{lead}</span>
         <input ref={file} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) pick(f); e.target.value = ""; }} />
         <button type="button" onClick={() => file.current?.click()} aria-label="ارسال عکس" title="ارسال عکس" className="flex size-11 shrink-0 items-center justify-center rounded-full text-[#665c52] hover:bg-[#1a1714]/5"><ImageIcon className="size-5" /></button>
         <button type="button" onClick={listen} aria-label="جستجوی صوتی" title="جستجوی صوتی" className={cn("flex size-11 shrink-0 items-center justify-center rounded-full", rec === "on" ? "demo-tap bg-[#b42318] text-white" : "text-[#665c52] hover:bg-[#1a1714]/5")}><MicIcon className="size-5" /></button>
-        <button type="submit" disabled={busy || (!text.trim() && !image)} aria-label="ارسال" className={cn("flex size-11 shrink-0 items-center justify-center rounded-full transition-colors disabled:opacity-40", text.trim() || image ? "bg-lime text-[#1a1714]" : "bg-[#1a1714] text-[#f7f2ea]")}><ArrowUpIcon className="size-5" /></button>
+        <button type="submit" disabled={busy || (!text.trim() && !image)} aria-label="ارسال" className={cn("flex size-11 shrink-0 items-center justify-center rounded-full transition-colors disabled:opacity-40", text.trim() || image || ghost ? "bg-lime text-[#1a1714]" : "bg-[#1a1714] text-[#f7f2ea]")}><ArrowUpIcon className="size-5" /></button>
+        </div>
       </div>
     </form>
   );

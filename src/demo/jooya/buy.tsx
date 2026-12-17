@@ -1,10 +1,10 @@
 "use client";
 import { useState } from "react";
-import { ArrowUpLeftIcon, BadgeCheckIcon, CheckIcon, CreditCardIcon, LockIcon, MapPinIcon, ScaleIcon, ShoppingCartIcon, StarIcon, TruckIcon } from "lucide-react";
+import { ArrowUpLeftIcon, BadgeCheckIcon, CheckIcon, CreditCardIcon, LockIcon, MapPinIcon, ScaleIcon, ShoppingCartIcon, StarIcon, TruckIcon } from "@/components/icons/jooya-icons";
 import { cn } from "@/lib/utils";
 import type { Item } from "@/server/jooya/services";
 import { fa } from "../ui/bits";
-import { BotBubble } from "../ui/chat";
+import { ActionCard } from "../ui/chat";
 import { PinMap } from "./pin-map";
 import { NeshanMap } from "../ui/neshan";
 import type { AreaInfo } from "./live";
@@ -42,9 +42,9 @@ export function BuyFlow({ first, pool, size, area }: { first: Item; pool: Item[]
   const pay = () => { setPaying(true); setTimeout(() => { setPaying(false); setStep("done"); }, 1800); };
 
   return (
-    <div className="flex w-full max-w-[640px] flex-col gap-3">
+    <div className="flex w-full flex-col gap-3">
       {/* 1. ask first */}
-      <BotBubble className="w-full">
+      <ActionCard>
         <Mini item={item} />
         <p className="mt-3 text-[14px] leading-7">این را برایت بخرم؟ سبد، آدرس و ارسال را خودم جلو می‌برم و سفارش را تا رسیدن پیگیری می‌کنم. فقط پرداخت آخر با خودت است.</p>
         {step === "offer" && (
@@ -54,17 +54,17 @@ export function BuyFlow({ first, pool, size, area }: { first: Item; pool: Item[]
             {item.url && <a href={item.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 px-2 py-2 text-[13px] text-[#665c52] underline-offset-4 hover:underline">دیدن در {item.source}<ArrowUpLeftIcon className="size-4" /></a>}
           </span>
         )}
-      </BotBubble>
+      </ActionCard>
 
       {/* 2. compare (optional) */}
       {step === "compare" && (
-        <BotBubble className="demo-rise w-full">
+        <ActionCard>
           <b className="mb-2 block text-[14px]">در همین بازه‌ی قیمت:</b>
           <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${peers.length + 1}, minmax(0, 1fr))` }}>
             {[first, ...peers].map((x, i) => (
-              <div key={i} className={cn("flex flex-col gap-1.5 rounded-2xl bg-white p-2.5 text-[12px]", i === 0 && "ring-2 ring-[#1a1714]")}>
+              <div key={i} className={cn("flex flex-col gap-1.5 rounded-[8px] bg-white p-2.5 text-[12px]", i === 0 && "ring-2 ring-[#1a1714]")}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- image from the store */}
-                {x.image ? <img src={x.image} alt="" className="aspect-square w-full rounded-xl object-contain" /> : null}
+                {x.image ? <img src={x.image} alt="" className="aspect-square w-full rounded-[4px] object-contain" /> : null}
                 <b className="line-clamp-3 text-[12px] leading-5">{x.title}</b>
                 <b className="text-[14px]">{x.price ? toman(x.price) : "—"}</b>
                 <span className="text-[#665c52]">{x.source}{x.rating ? <span className="ms-1 inline-flex items-center gap-0.5"><StarIcon className="size-3 fill-current" />{fa(x.rating)}</span> : null}</span>
@@ -74,29 +74,29 @@ export function BuyFlow({ first, pool, size, area }: { first: Item; pool: Item[]
               </div>
             ))}
           </div>
-        </BotBubble>
+        </ActionCard>
       )}
 
       {/* 3. cart */}
       {reached("cart") && (
-        <BotBubble className="demo-rise w-full">
+        <ActionCard>
           <span className="flex items-center gap-2 text-[14px]"><span className="flex size-7 items-center justify-center rounded-full bg-lime"><CheckIcon className="size-4" /></span>به سبد خرید {item.source} اضافه شد{size ? ` · ${size}` : ""} · ۱ عدد</span>
           {step === "cart" && <span className="mt-3 flex"><Btn dark onClick={() => setStep("address")}><MapPinIcon className="size-4" />آدرس تحویل</Btn></span>}
-        </BotBubble>
+        </ActionCard>
       )}
 
       {/* 4. address on the map */}
       {reached("address") && (
-        <BotBubble className="demo-rise w-full">
+        <ActionCard>
           <b className="mb-2 block text-[14px]">کجا بفرستم؟</b>
           <span className="flex gap-2">
-            <input value={addr} onChange={(e) => setAddr(e.target.value)} disabled={step !== "address"} onKeyDown={(e) => { if (e.key === "Enter") find(); }} placeholder="محله، خیابان یا کوچه" className="min-w-0 flex-1 rounded-full bg-white px-4 py-2.5 text-[14px] outline-none ring-1 ring-[#1a1714]/20" aria-label="آدرس" />
+            <input value={addr} onChange={(e) => setAddr(e.target.value)} disabled={step !== "address"} onKeyDown={(e) => { if (e.key === "Enter") find(); }} placeholder="محله، خیابان یا کوچه" className="min-w-0 flex-1 rounded-[10px] bg-white px-4 py-2.5 text-[14px] outline-none ring-1 ring-[#1a1714]/20" aria-label="آدرس" />
             {step === "address" && <Btn onClick={find}>{finding ? "دارم پیدا می‌کنم…" : "روی نقشه"}</Btn>}
           </span>
           {missed && <span className="mt-2 block text-[12px] text-[#9a3412]">این آدرس را روی نقشه پیدا نکردم. اسم محله یا خیابان اصلی را بنویسید.</span>}
           {spot && (
             <>
-              <NeshanMap className="mt-3 h-[220px] w-full rounded-[22px]" pick center={{ lat: spot.lat, lng: spot.lng }} zoom={16} onCenter={step === "address" ? () => {} : undefined}
+              <NeshanMap className="mt-3 h-[220px] w-full rounded-[8px]" pick center={{ lat: spot.lat, lng: spot.lng }} zoom={16} onCenter={step === "address" ? () => {} : undefined}
                 fallback={<PinMap className="h-[220px] w-full" me={{ lat: area.lat, lng: area.lng }} points={[{ lat: spot.lat, lng: spot.lng, label: "تحویل اینجا" }]} active={0} />} />
               <span className="mt-1 block text-[11px] text-[#8a7d6d]">نقشه را بکشید تا سوزن روی در خانه بنشیند.</span>
               <span className="mt-2 flex items-start gap-2 text-[13px]"><MapPinIcon className="mt-0.5 size-4 shrink-0" />{spot.name}</span>
@@ -106,14 +106,14 @@ export function BuyFlow({ first, pool, size, area }: { first: Item; pool: Item[]
               {step === "address" && <span className="mt-3 flex"><Btn dark onClick={() => setStep("summary")}>تأیید آدرس</Btn></span>}
             </>
           )}
-        </BotBubble>
+        </ActionCard>
       )}
 
       {/* 5. summary: delivery and gateway picked by Jooya, only the payment left */}
       {reached("summary") && (
-        <BotBubble className="demo-rise w-full">
+        <ActionCard>
           <b className="mb-2 block text-[14px]">همه‌چیز آماده است. فقط پرداخت مانده:</b>
-          <dl className="flex flex-col gap-1.5 rounded-2xl bg-white p-3.5 text-[13px]">
+          <dl className="flex flex-col gap-1.5 rounded-[8px] bg-white p-3.5 text-[13px]">
             <Row k="کالا" v={toman(price)} />
             <Row k="ارسال" v={ship ? toman(ship) : "رایگان"} />
             <Row k="تحویل" v={`۲ تا ۳ روز کاری · ${spot?.name.split("،")[0] ?? area.name}`} />
@@ -121,25 +121,25 @@ export function BuyFlow({ first, pool, size, area }: { first: Item; pool: Item[]
             <div className="mt-1 flex justify-between border-t border-[#1a1714]/10 pt-2 text-[15px] font-black"><dt>جمع</dt><dd>{toman(price + ship)}</dd></div>
           </dl>
           {step === "summary" && <span className="mt-3 flex"><Btn lime onClick={() => setStep("pay")}><LockIcon className="size-4" />رفتن به پرداخت</Btn></span>}
-        </BotBubble>
+        </ActionCard>
       )}
 
       {/* 6. the one thing left to the person */}
       {step === "pay" && (
         <div className="demo-rise mx-auto flex w-full max-w-[420px] flex-col gap-2.5 rounded-[24px] bg-[#eef1f5] p-4 text-[#1f2937]">
-          <div className="flex items-center justify-between rounded-2xl bg-white p-3 shadow-sm">
-            <span className="flex items-center gap-2"><span className="flex size-8 items-center justify-center rounded-xl bg-[#f5c518]/90"><CreditCardIcon className="size-4" /></span><b className="text-[14px]">درگاه پرداخت</b></span>
+          <div className="flex items-center justify-between rounded-[8px] bg-white p-3 shadow-sm">
+            <span className="flex items-center gap-2"><span className="flex size-8 items-center justify-center rounded-[6px] bg-[#f5c518]/90"><CreditCardIcon className="size-4" /></span><b className="text-[14px]">درگاه پرداخت</b></span>
             <span className="rounded-full bg-[#fde8e8] px-2.5 py-1 text-[11px] font-bold text-[#b42318]">نمایشی · بدون پرداخت واقعی</span>
           </div>
-          <div className="flex items-center justify-between rounded-2xl bg-white p-3 text-[13px] shadow-sm"><span className="text-[#6b7280]">پذیرنده: جویا</span><b className="text-[16px]">{toman(price + ship)}</b></div>
-          <button type="button" onClick={pay} disabled={paying} className={cn("w-full rounded-xl py-3 text-[15px] font-bold text-white", paying ? "bg-[#16a34a]" : "bg-[#2563eb]")}>{paying ? "در حال پرداخت…" : "پرداخت"}</button>
+          <div className="flex items-center justify-between rounded-[8px] bg-white p-3 text-[13px] shadow-sm"><span className="text-[#6b7280]">پذیرنده: جویا</span><b className="text-[16px]">{toman(price + ship)}</b></div>
+          <button type="button" onClick={pay} disabled={paying} className={cn("w-full rounded-[8px] py-3 text-[15px] font-bold text-white", paying ? "bg-[#16a34a]" : "bg-[#2563eb]")}>{paying ? "در حال پرداخت…" : "پرداخت"}</button>
           <span className="text-center text-[11px] text-[#6b7280]">برای نمایش است. هیچ اطلاعات کارتی گرفته یا ذخیره نمی‌شود.</span>
         </div>
       )}
 
       {/* 7. ordered, and Jooya keeps tracking it */}
       {step === "done" && (
-        <BotBubble className="demo-rise w-full">
+        <ActionCard>
           <span className="flex items-center gap-3"><span className="demo-pop flex size-11 items-center justify-center rounded-full bg-lime"><BadgeCheckIcon className="size-6" /></span><span className="flex flex-col"><b className="text-[16px]">سفارشت ثبت شد</b><span className="text-[12px] text-[#665c52]">کد پیگیری <b dir="ltr">{order}</b> · {item.source} (نمایشی)</span></span></span>
           <ol className="mt-3 flex flex-col">
             {[["سفارش ثبت شد", "همین حالا", true], ["آماده‌سازی در انبار", track ? "در جریان" : "امروز", track], ["ارسال", "فردا", false], ["تحویل", "۲ تا ۳ روز کاری", false]].map(([t, w, d], i) => (
@@ -151,7 +151,7 @@ export function BuyFlow({ first, pool, size, area }: { first: Item; pool: Item[]
           </ol>
           {!track ? <span className="mt-1 flex"><Btn onClick={() => setTrack(true)}><TruckIcon className="size-4" />سفارشم کجاست؟</Btn></span>
             : <p className="demo-rise mt-1 text-[13px] leading-7">فروشنده سفارش را تأیید کرده و در حال بسته‌بندی است. وقتی تحویل پست شد کد رهگیری را همین‌جا می‌گذارم و اگر دیر شد خودم پیگیری می‌کنم.</p>}
-        </BotBubble>
+        </ActionCard>
       )}
     </div>
   );
@@ -166,7 +166,7 @@ function Mini({ item }: { item: Item }) {
   return (
     <span className="flex gap-3">
       {/* eslint-disable-next-line @next/next/no-img-element -- image from the store */}
-      {item.image ? <img src={item.image} alt="" className="size-16 shrink-0 rounded-2xl bg-white object-contain" /> : null}
+      {item.image ? <img src={item.image} alt="" className="size-16 shrink-0 rounded-[8px] bg-white object-contain" /> : null}
       <span className="flex min-w-0 flex-col gap-0.5"><b className="line-clamp-2 text-[14px] leading-6">{item.title}</b><span className="text-[13px]">{item.price ? toman(item.price) : ""} <span className="text-[12px] text-[#665c52]">· {item.source}</span></span></span>
     </span>
   );

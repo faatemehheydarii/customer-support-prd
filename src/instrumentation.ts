@@ -3,6 +3,8 @@
 // (DEMO_REFRESH=<new value>) → staff accounts from env → v3 hourly mock sync timer.
 export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
+  // Jooya's Bale bot: independent of the database; runs in the background.
+  if (process.env.BALE_BOT_TOKEN) void import("./server/boot/bale").then((m) => m.baleWebhook((x) => console.log(`[boot] ${x}`)));
   const url = process.env.DATABASE_URL;
   if (!url) { console.warn("[boot] DATABASE_URL is not set — skipping database setup"); return; }
   const log = (m: string) => console.log(`[boot] ${m}`);

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeftIcon, BookOpenIcon, MapIcon, PlaneIcon, RecycleIcon, SearchIcon, ShoppingBagIcon, UtensilsIcon } from "lucide-react";
+import { ArrowLeftIcon, BookOpenIcon, MapIcon, PlaneIcon, RecycleIcon, SearchIcon, ShoppingBagIcon, UtensilsIcon } from "@/components/icons/jooya-icons";
 import { DeviceShowcase } from "@/demo/showcase";
 import { SERVICE_GROUPS } from "@/demo/services";
 import { JooyaSearch } from "@/demo/jooya/search-box";

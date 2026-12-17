@@ -8,7 +8,7 @@ const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
 const T = (ms = 8000) => AbortSignal.timeout(ms);
 async function json<X>(r: Response): Promise<X> { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json() as Promise<X>; }
 
-export type Item = { title: string; sub?: string; price?: number | null; priceNote?: string; source: string; url?: string; image?: string; lat?: number; lng?: number; rating?: number | null; meta?: string[] };
+export type Item = { why?: string[]; title: string; sub?: string; price?: number | null; priceNote?: string; source: string; url?: string; image?: string; lat?: number; lng?: number; rating?: number | null; meta?: string[] };
 
 /* ---------- Digikala (digikala-mcp: /discovery/api/v2/search) ---------- */
 export async function digikala(q: string, max: number | null): Promise<Item[]> {
@@ -114,8 +114,14 @@ export async function snappfood(q: string, at: { lat: number; lng: number }): Pr
     out.push({ title: name, sub: it.title, price: p ? Math.round(p / k) : null, priceNote: "برای این غذا", source: "اسنپ‌فود", url: code ? `https://snappfood.ir/restaurant/menu/${code}` : "https://snappfood.ir", image: it.images?.[0]?.image ?? it.image ?? v.logo, rating: it.normalized_rating ? Math.round(it.normalized_rating * 5) / 10 : null, meta: v.deliveryFee ? [`ارسال ${v.deliveryFee.toLocaleString("fa-IR")} تومان`] : undefined });
     if (out.length >= 9) break;
   }
-  // No dish rows with a restaurant name: list the restaurants themselves.
-  if (!out.length) for (const v of vendors) { const name = v.title ?? v.name; if (name && v.is_open !== false) out.push({ title: name, source: "اسنپ‌فود", url: v.code ? `https://snappfood.ir/restaurant/menu/${v.code}` : "https://snappfood.ir", image: v.logo, rating: v.rating ?? null }); }
+  // Few dish rows (e.g. «پیتزا» once gave a single burger place): add the open restaurants the search named.
+  for (const v of vendors) {
+    if (out.length >= 9) break;
+    const name = v.title ?? v.name, code = v.code ?? v.vendorCode ?? "";
+    if (!name || seen.has(code || name) || v.is_open === false || v.isOpen === false) continue;
+    seen.add(code || name);
+    out.push({ title: name, source: "اسنپ‌فود", url: code ? `https://snappfood.ir/restaurant/menu/${code}` : "https://snappfood.ir", image: v.logo, rating: v.rating ?? null });
+  }
   return out;
 }
 
@@ -135,6 +141,14 @@ export async function jabama(text: string): Promise<{ items: Item[]; understood:
   return { items: [], understood: (parsed.titles ?? []).map((t) => t.title ?? "").filter(Boolean) };
 }
 
+/** «برای ۲ شب · هر شب حدود ۳٫۴ میلیون» — Persian digits and the per-night price beside the total. */
+export function nightsNote(total: number, nights?: number) {
+  if (!nights || nights < 1) return "برای این تاریخ";
+  const per = total / nights, n = nights.toLocaleString("fa-IR");
+  const p = per >= 1e6 ? `${(Math.round(per / 1e5) / 10).toLocaleString("fa-IR")} میلیون` : `${Math.round(per / 1e3).toLocaleString("fa-IR")} هزار`;
+  return nights === 1 ? "برای ۱ شب" : `برای ${n} شب · هر شب حدود ${p}`;
+}
+
 type JbItem = { code?: string | number; name?: string; type?: string; kind?: string; image?: string; images?: string[]; min_price?: number; location?: { city?: string; province?: string; cityFa?: string } | null; price?: { discountedPrice?: number; perNight?: number; isDefaultDate?: boolean; nights_count?: number }; rate_review?: { score?: number; count?: number } | null; capacity?: { base?: number } | null };
 async function jabamaList(body: Record<string, unknown>): Promise<Item[]> {
   const raw = await json<{ items?: JbItem[]; result?: { items?: JbItem[] } }>(await fetch("https://gw.jabama.com/api/taraaz/v4/search/merchandising/legacy-plp/all?platform=desktop&allowEmptyCity=true&hasUnitRoom=true&guarantees=false", { method: "POST", headers: { "User-Agent": UA, Accept: "application/json", "Content-Type": "application/json", Referer: "https://www.jabama.com/" }, body: JSON.stringify(body), signal: T(10000), cache: "no-store" }));
@@ -145,7 +159,7 @@ async function jabamaList(body: Record<string, unknown>): Promise<Item[]> {
     const kind = it.type ?? it.kind ?? "stay";
     return {
       title: it.name ?? "", sub: [it.location?.cityFa ?? it.location?.city, it.capacity?.base ? `تا ${it.capacity.base} نفر` : null].filter(Boolean).join(" · "),
-      price: rial ? Math.round(rial / 10) : null, priceNote: dated ? `برای ${it.price?.nights_count ?? ""} شب` : "هر شب، از",
+      price: rial ? Math.round(rial / 10) : null, priceNote: dated ? nightsNote(Math.round(rial! / 10), it.price?.nights_count) : "هر شب، از",
       source: "جاباما", url: it.code ? `https://www.jabama.com/stay/${kind}-${it.code}` : "https://www.jabama.com",
       image: it.image ?? it.images?.[0], rating: it.rate_review?.score ?? null,
     } as Item;
@@ -159,32 +173,4 @@ export async function hafez(): Promise<{ title: string; couplets: string[]; url:
   const groups = new Map<number | string, string[]>();
   (p.verses ?? []).forEach((v, i) => { const k = v.coupletIndex ?? `s${i}`; groups.set(k, [...(groups.get(k) ?? []), v.text ?? ""]); });
   return { title: p.fullTitle ?? "فال حافظ", couplets: [...groups.values()].map((h) => h.join(" / ")).slice(0, 7), url: `https://ganjoor.net${p.fullUrl ?? ""}` };
-}
-
-/* ---------- Probe: the shape (not the content) of what a service answers, to debug from the Iranian server ---------- */
-export async function probe(service: string, q: string): Promise<unknown> {
-  const shape = (v: unknown, depth = 0): unknown => {
-    if (Array.isArray(v)) return depth > 3 ? `array(${v.length})` : { array: v.length, first: shape(v[0], depth + 1) };
-    if (v && typeof v === "object") return depth > 5 ? "object" : Object.fromEntries(Object.entries(v).slice(0, 25).map(([k, x]) => [k, shape(x, depth + 1)]));
-    return typeof v === "number" || typeof v === "boolean" ? `${typeof v}:${v}` : typeof v;
-  };
-  const go = async (url: string | URL, init?: RequestInit) => {
-    const r = await fetch(url, { ...init, headers: { "User-Agent": UA, Accept: "application/json", ...(init?.body ? { "Content-Type": "application/json" } : {}), ...(init?.headers ?? {}) }, signal: T(10000), cache: "no-store" });
-    const text = await r.text();
-    let body: unknown = text.slice(0, 200);
-    try { body = shape(JSON.parse(text)); } catch {}
-    return { status: r.status, body };
-  };
-  if (service === "snappfood") {
-    const u = new URL("https://snappfood.ir/search/api/v5/search");
-    for (const [k, v] of Object.entries({ lat: "35.7576", long: "51.37", query: q, page: "0", page_size: "40", optionalClient: "PWA", client: "PWA", deviceType: "PWA", appVersion: "6.0.0" })) u.searchParams.set(k, v);
-    return go(u, { headers: { Referer: "https://snappfood.ir/" } });
-  }
-  if (service === "jabama") {
-    const parse = await go("https://gw.jabama.com/api/taraaz/v1/search/descriptive/legacy", { method: "POST", body: JSON.stringify({ requirement: q }), headers: { Referer: "https://www.jabama.com/" } });
-    const raw = await fetch("https://gw.jabama.com/api/taraaz/v1/search/descriptive/legacy", { method: "POST", headers: { "User-Agent": UA, "Content-Type": "application/json", Referer: "https://www.jabama.com/" }, body: JSON.stringify({ requirement: q }), signal: T(), cache: "no-store" }).then((r) => r.json()).catch(() => null);
-    const list = await go("https://gw.jabama.com/api/taraaz/v4/search/merchandising/legacy-plp/all?platform=desktop&allowEmptyCity=true&hasUnitRoom=true&guarantees=false", { method: "POST", body: JSON.stringify({ "page-size": 3, "page-number": 1 }), headers: { Referer: "https://www.jabama.com/" } });
-    return { parse, patch: raw?.search_patch ?? null, list };
-  }
-  return { error: "unknown service" };
 }

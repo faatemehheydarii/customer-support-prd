@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowUpIcon, ImageIcon, MicIcon } from "lucide-react";
+import { ArrowUpIcon, ImageIcon, MicIcon } from "@/components/icons/jooya-icons";
 
 const CHIPS = ["فست‌فود نزدیک من", "سفر شمال آخر هفته", "کت‌وشلوار رسمی", "مسیر مترو تا تجریش", "فال حافظ"];
 const SHOP_CHIPS = ["کفش پیاده‌روی زنانه تا ۵ میلیون", "یخچالم را چند بفروشم؟", "کافه‌ی آرام نزدیک ونک", "هدیه‌ی تولد تا ۲ میلیون"];

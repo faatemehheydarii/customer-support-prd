@@ -2,6 +2,9 @@ import "server-only";
 import { z } from "zod";
 import { budget, clean, isSell, nounOf, toLatin, ACCESSORY } from "./words";
 import { digikala, divar, geocode, hafez, jabama, places, snappfood, torob, type Item } from "./services";
+import { plan as planTurn, wantsPlan, type PlanAnswer, type PlanForm } from "./plan";
+import { reasons, type Prefs } from "./why";
+export type { Prefs };
 
 // Jooya's live agent (Ava, Dec 14). One turn: read the conversation (and a photo, if any), decide what the person
 // wants, ask once with a real form when something essential is missing, then call the right Iranian service.
@@ -14,6 +17,7 @@ export type FormField =
   | { key: string; type: "number"; label: string; unit: string; min: number; max: number }
   | { key: string; type: "text"; label: string; optional: boolean };
 export type Answer =
+  | PlanAnswer | PlanForm
   | { kind: "form"; topic: "sell" | "product"; cta: string; chips: string[]; title: string; fields: FormField[] }
   | { kind: "results"; chips: string[]; title: string; items: Item[]; map?: { points: { lat: number; lng: number; label: string }[]; me?: { lat: number; lng: number }; line?: { lat: number; lng: number }[] }; range?: { low: number; mid: number; high: number; n: number }; next: string[] }
   | { kind: "poem"; chips: string[]; title: string; couplets: string[]; url: string; next: string[] }
@@ -114,13 +118,14 @@ const relevant = (items: Item[], noun: string | null | undefined, q: string) => 
 };
 const settled = async <X,>(p: Promise<X>) => p.then((v) => ({ ok: true as const, v })).catch(() => ({ ok: false as const }));
 
-export async function agent(msgs: Msg[], area: Area): Promise<Answer> {
+export async function agent(msgs: Msg[], area: Area, prefs: Prefs = {}): Promise<Answer> {
   const last = msgs[msgs.length - 1];
   if (last?.image && !process.env.MODEL_API_KEY) {
     return { kind: "message", chips: ["عکس"], text: "عکس را گرفتم، ولی الان نمی‌توانم عکس را بخوانم. اسم یا مدل کالا را بنویسید تا قیمتش را پیدا کنم.", next: [] };
   }
   const sold = msgs.some((m) => m.role === "assistant" && (m.text.startsWith("[form:sell]") || m.text.startsWith("[sell]")));
   if (sold && /متن آگهی|آگهی(ش)? ?(رو|را)? ?(بنویس|بذار|بزار|ثبت|کن)|ثبت (در|تو) دیوار|آگهیش کن/.test(last?.text ?? "")) return listing(msgs);
+  if (!last.image && wantsPlan(msgs)) return planTurn(msgs, { lat: area.lat, lng: area.lng }, area.name);
   const asked = msgs[msgs.length - 2];
   const afterProductForm = asked?.role === "assistant" && asked.text.startsWith("[form:product]");
   const plan = afterProductForm ? rulePlan(msgs) : (await llmPlan(msgs, area)) ?? rulePlan(msgs);
@@ -170,8 +175,9 @@ export async function agent(msgs: Msg[], area: Area): Promise<Answer> {
       const cap = plan.budgetMax && plan.budgetMax < 5000 ? plan.budgetMax * 1000 : plan.budgetMax;
       const all = r.ok ? r.v : [];
       const under = all.filter((x) => !cap || !x.price || x.price <= cap);
-      const items = under.length ? under : all;
-      if (items.length) return { kind: "results", chips, title: `رستوران‌های باز که به ${area.name} می‌فرستند`, items, next: ["ارزون‌ترش رو بگو", "پیتزا چی؟", "کافه‌های نزدیکم کجان؟"] };
+      const items = reasons(under.length ? under : all, { max: cap, priority: prefs.priority });
+      const over = cap && !under.length && all.length > 0;
+      if (items.length) return { kind: "results", chips, title: over ? `در بودجه‌ی ${million(cap ?? 0)} تومان چیزی پیدا نشد؛ این‌ها نزدیک‌ترین قیمت‌ها هستند` : `رستوران‌های باز که به ${area.name} می‌فرستند`, items, next: ["ارزون‌ترش رو بگو", "پیتزا چی؟", "کافه‌های نزدیکم کجان؟"] };
       // No delivery answer: show the places on the map that serve it, so the person still has somewhere to go.
       const near = await settled(places(dish, me, 3));
       if (!near.ok || !near.v.length) return { kind: "results", chips, title: "الان رستوران بازی با این مشخصات پیدا نکردم", items: [], next: ["فست فود چی؟", "کافه‌های نزدیکم کجان؟"] };
@@ -185,7 +191,7 @@ export async function agent(msgs: Msg[], area: Area): Promise<Answer> {
       if (!got.ok) return fail(chips);
       const head = kind.split(/\s/)[0];
       const named = got.v.filter((x) => x.title.includes(head));
-      const r = { ok: true as const, v: named.length >= 3 ? named : got.v };
+      const r = { ok: true as const, v: reasons(named.length >= 3 ? named : got.v, { from: at }) };
       return { kind: "results", chips, title: r.v.length ? `${kind} ${plan.near ? `نزدیک ${plan.near}` : `نزدیک ${area.name}`}` : `${kind} در این محدوده پیدا نشد`, items: r.v, map: { me: plan.near ? undefined : me, points: r.v.filter((x) => x.lat).map((x) => ({ lat: x.lat!, lng: x.lng!, label: x.title })) }, next: [`${kind} دیگه‌ای دورتر`, "مسیرش رو نشون بده"] };
     }
     case "route": {
@@ -205,7 +211,7 @@ export async function agent(msgs: Msg[], area: Area): Promise<Answer> {
     case "travel": {
       const r = await settled(jabama(plan.query || last.text));
       if (!r.ok) return fail(chips);
-      return { kind: "results", chips: r.v.understood.length ? r.v.understood.slice(0, 5) : chips, title: r.v.items.length ? "اقامتگاه‌های پیشنهادی" : "اقامتگاهی با این مشخصات پیدا نشد", items: r.v.items, next: ["ارزون‌ترها رو بگو", "ویلای استخردار چی؟"] };
+      return { kind: "results", chips: r.v.understood.length ? r.v.understood.slice(0, 5) : chips, title: r.v.items.length ? "اقامتگاه‌های پیشنهادی" : "اقامتگاهی با این مشخصات پیدا نشد", items: reasons(r.v.items, { priority: prefs.priority }), next: ["ارزون‌ترها رو بگو", "ویلای استخردار چی؟"] };
     }
     case "product": {
       const thread = msgs.filter((m) => m.role === "user").map((m) => m.text).join(" ");
@@ -217,7 +223,8 @@ export async function agent(msgs: Msg[], area: Area): Promise<Answer> {
         // Shoes and clothes need the kind, who it is for and the size before any card is worth showing.
         const kind = WEAR[wear].kinds.flatMap((g) => g.options).find((o) => thread.includes(o)) ?? KIND_WORDS.find((w) => thread.includes(w));
         const who = GENDER.find((g) => thread.includes(g) || thread.includes(g.replace("انه", "ونه")));
-        const size = toLatin(thread).match(/سایز\s*(\d{2})/)?.[1];
+        const saved = wear === "کفش" ? prefs.shoeSize : prefs.clothSize;
+        const size = toLatin(thread).match(/سایز\s*(\d{2})/)?.[1] ?? (saved ? String(saved) : undefined);
         if (!kind || !who) {
           return {
             kind: "form", topic: "product", cta: "پیدا کن", chips: [wear, ...(max ? [`تا ${million(max)}`] : [])],
@@ -242,7 +249,7 @@ export async function agent(msgs: Msg[], area: Area): Promise<Answer> {
       const names = plan.brand ? brandNames(plan.brand) : [];
       const branded = names.length ? fit.filter((x) => names.some((n) => x.title.toLowerCase().includes(n))) : fit;
       const other = picked.includes("زنانه") ? /مردانه|بچگانه|پسرانه|دخترانه/ : picked.includes("مردانه") ? /زنانه|بچگانه|پسرانه|دخترانه/ : picked.includes("بچگانه") ? /مردانه|زنانه/ : null;
-      const items = (branded.length ? branded : fit).filter((x) => !other || !other.test(x.title)).slice(0, 9);
+      const items = reasons((branded.length ? branded : fit).filter((x) => !other || !other.test(x.title)), { max, priority: prefs.priority }).slice(0, 9);
       const missedBrand = names.length > 0 && branded.length === 0 && items.length > 0;
       return { kind: "results", chips: picked.length ? picked.slice(0, 5) : chips, title: !items.length ? "نتیجه‌ی مرتبطی پیدا نشد" : missedBrand ? `${plan.brand} در این بودجه پیدا نشد؛ نزدیک‌ترین گزینه‌ها` : "قیمت‌ها در فروشگاه‌ها", items, next: ["ارزون‌ترین کدومه؟", "فروشگاه حضوری نزدیکم داره؟"] };
     }

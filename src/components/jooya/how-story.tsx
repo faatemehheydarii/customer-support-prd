@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { CheckIcon, ImageIcon, LockIcon, MicIcon, SearchIcon } from "lucide-react";
+import { CheckIcon, ImageIcon, LockIcon, MicIcon, SearchIcon } from "@/components/icons/jooya-icons";
 import { cn } from "@/lib/utils";
 
 /** «جویا چطور کار می‌کند»: a scroll story; on desktop the picture stays pinned and follows the step (as on Khaneh-Ara). */
@@ -9,7 +9,7 @@ const STEPS = [
   { n: "۲", title: "جویا به سرویس‌ها وصل می‌شود", text: "فروشگاه‌ها، نقشه، آگهی‌ها، اقامتگاه‌ها و بقیه. شما نه اپ نصب می‌کنید، نه چیزی تنظیم می‌کنید؛ اتصال‌ها کار جویاست." },
   { n: "۳", title: "جمع می‌کند، مقایسه می‌کند، کار را جلو می‌برد", text: "گزینه‌ها را کنار هم می‌گذارد، با منبع و قیمت. بعد اگر بخواهید قدم‌ها را جلو می‌برد: سبد، آدرس، ارسال. هر قدم حساس، مثل پرداخت، با تأیید خود شماست." },
 ];
-const SERVICES = ["دیجی‌کالا", "ترب", "بلد", "دیوار", "جاباما", "اسنپ‌فود", "گنجور", "دیجی‌استایل"];
+const SERVICES = ["دیجی‌کالا", "ترب", "بلد", "دیوار", "جاباما", "اسنپ‌فود", "گنجور", "نشان"];
 
 export function HowStory() {
   const [active, setActive] = useState(0);
@@ -20,7 +20,7 @@ export function HowStory() {
     return () => io.disconnect();
   }, []);
   return (
-    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
+    <div className="mt-10 grid grid-cols-1 gap-8 lg:mt-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20">
       <div className="flex flex-col">
         {STEPS.map((s, i) => (
           <div key={s.n} data-i={i} ref={(el) => { refs.current[i] = el; }} className="flex flex-col gap-3 py-8 lg:min-h-[62vh] lg:justify-center">
@@ -31,8 +31,9 @@ export function HowStory() {
           </div>
         ))}
       </div>
-      <div className="hidden lg:block">
-        <div className="sticky top-[18vh]"><Picture i={active} /></div>
+      {/* the picture starts level with the first step and then stays centred beside whichever step is in view */}
+      <div className="hidden lg:block lg:pt-[max(0px,calc(31vh-210px))]">
+        <div className="sticky top-[calc(50vh-210px)]"><Picture i={active} /></div>
       </div>
     </div>
   );

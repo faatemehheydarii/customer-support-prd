@@ -61,7 +61,7 @@ export function NeshanMap({ pins = [], me, lines = [], active, onPin, pick, onCe
       if (!live || !ol || !box.current) { if (live) setOk(false); return; }
       try {
         const m = new ol.Map({
-          mapType: "neshan", target: box.current, key, poi: true, traffic: false,
+          mapType: "neshan", target: box.current, key, poi: false, traffic: false,
           view: new ol.View({ center: ol.proj.fromLonLat([51.389, 35.6892]), zoom: 12 }),
         });
         const src = new ol.source.Vector();
@@ -73,6 +73,13 @@ export function NeshanMap({ pins = [], me, lines = [], active, onPin, pick, onCe
         });
         map.current = m; layer.current = src;
         setOk(true);
+        // Tiles refused (wrong key, domain not allowed, quota): go back to the drawn map instead of a blank square.
+        let bad = 0, good = 0;
+        m.getLayers().forEach((l: OL) => {
+          const s = l.getSource?.();
+          s?.on?.("tileloaderror", () => { bad += 1; if (bad >= 4 && good === 0 && live) setOk(false); });
+          s?.on?.("tileloadend", () => { good += 1; });
+        });
       } catch { setOk(false); }
     })();
     return () => { live = false; map.current?.setTarget(undefined); map.current = null; };
