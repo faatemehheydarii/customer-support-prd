@@ -179,12 +179,12 @@ export async function bundleTurn(msgs: Msg[]): Promise<BundleAnswer | BundleForm
   const priority = ["دوربین", "باتری", "قیمت"].find((p) => last.includes(p)) ?? "دوربین";
   const money = budgetOf(first) ?? Number(toLatin(first).match(/(\d+)\s*میلیون/)?.[1] ?? 0) * 1e6;
   if (!money) return { kind: "message", chips: ["پکیج"], text: "کل بودجه را بگویید (مثلاً ۶۰ میلیون) تا پکیج را بچینم.", next: [] };
-  const includesSale = /با پول فروش|با فروش|روی هم|با احتساب/.test(first);
   const old = oldPhone(first);
   const est = old ? await estimate(old) : null;
   const sale = old && est ? { title: old.name, price: est.price, tag: "تخمین" as const, n: est.n } : undefined;
-  // «۶۰ میلیون با پول فروش گوشی قبلی» = 60 in total; otherwise the sale adds to it
-  const pot = includesSale ? money : money + (sale?.price ?? 0);
+  // the stated money is cash; the old phone's estimated sale price adds to it (Ava, Dec 17)
+  const includesSale = !!sale;
+  const pot = money + (sale?.price ?? 0);
   const reserve = priority === "قیمت" ? 3_000_000 : 5_500_000;
   const p = await pickPhone(pot - reserve, priority);
   if ("down" in p) return { kind: "message", chips: ["پکیج"], text: "اتصال ما به دیجی‌کالا و ترب همین الان جواب نداد و در دست بررسی است. بدون قیمت زنده پکیج نمی‌چینم؛ چند دقیقه‌ی دیگر دوباره بپرسید.", next: [] };
@@ -197,7 +197,7 @@ export async function bundleTurn(msgs: Msg[]): Promise<BundleAnswer | BundleForm
   }
   const out = finish(rows, pot, includesSale, sale, priority, "");
   if (!sale && old) out.note = `قیمت ${old.name} را از دیوار مطمئن درنیاوردم؛ بودجه را همان ${mil(money)} گرفتم.`;
-  if (sale) out.note = includesSale ? `${mil(money)} کل بودجه است، شامل حدود ${mil(sale.price)} از فروش ${sale.title} (تخمین از ${fa(sale.n ?? 0)} آگهی دیوار، نه قیمت قطعی).` : `بودجه: ${mil(money)} شما + حدود ${mil(sale.price)} از فروش ${sale.title} (تخمین از ${fa(sale.n ?? 0)} آگهی دیوار).`;
+  if (sale) out.note = `بودجه‌ی کل: ${mil(money)} نقد + حدود ${mil(sale.price)} از فروش ${sale.title} = حدود ${mil(pot)}. قیمت فروش تخمین از ${fa(sale.n ?? 0)} آگهی دیوار است، نه قیمت قطعی.`;
   const missing = rows.filter((r) => !r.item).map((r) => r.label);
   if (missing.length) out.note = `${out.note ?? ""} ${missing.join(" و ")} مخصوص این مدل را الان پیدا نکردم.`.trim();
   return out;
