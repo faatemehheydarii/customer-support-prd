@@ -123,7 +123,7 @@ export function BuyFlow({ first, pool, size, area }: { first: Item; pool: Item[]
               {/* spaced from the address row; without map tiles, a plain address card instead of an empty sketch (Ava, Dec 17) */}
               <div className="mt-4">
                 <NeshanMap className="h-[220px] w-full rounded-[12px]" pick center={{ lat: spot.lat, lng: spot.lng }} zoom={16} onCenter={step === "address" ? () => {} : undefined}
-                  fallback={<div className="flex h-[120px] w-full items-center gap-3 rounded-[12px] bg-[#f3ede3] p-4"><span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#1a1714] text-lime"><MapPinIcon className="size-5" /></span><span className="flex flex-col gap-1 text-[13px] leading-6"><b>{spot.name}</b><span className="text-[#665c52]">نقشه الان بار نشد؛ آدرس از نشان پیدا شده و همین برای ارسال کافی است.</span></span></div>} />
+                  fallback={<div className="flex h-[120px] w-full items-center gap-3 rounded-[12px] bg-[#f3ede3] p-4"><span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#1a1714] text-lime"><MapPinIcon className="size-5" /></span><span className="flex flex-col gap-1 text-[13px] leading-6"><b>{spot.name}</b><span className="text-[#665c52]">نقشه الان بارگذاری نشد؛ آدرس از نشان پیدا شده و همین برای ارسال کافی است.</span></span></div>} />
               </div>
               <span className="mt-2 block text-[11px] text-[#8a7d6d]">اگر نقشه دیده می‌شود، آن را بکشید تا سوزن روی در خانه بنشیند.</span>
               <span className="mt-2 flex items-start gap-2 text-[13px]"><MapPinIcon className="mt-0.5 size-4 shrink-0" />{spot.name}</span>

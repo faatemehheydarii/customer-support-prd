@@ -31,7 +31,7 @@ function SketchPins({ points, me, line, active, onPick, className }: { points: P
         </button>
       ))}
       {/* inset 12 inside a 26 corner: a pill (14) keeps the curves concentric */}
-      <span className="absolute bottom-3 left-3 rounded-[14px] bg-white/85 px-3 py-1 text-[11px] text-[#665c52]">نقشه الان بار نشد؛ جای نقطه‌ها نسبت به هم درست است</span>
+      <span className="absolute bottom-3 left-3 rounded-[14px] bg-white/85 px-3 py-1 text-[11px] text-[#665c52]">نقشه الان بارگذاری نشد؛ جای نقطه‌ها نسبت به هم درست است</span>
     </div>
   );
 }
