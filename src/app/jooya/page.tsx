@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { JooyaLogo } from "@/components/jooya/logo";
 import Link from "next/link";
-import { ArrowLeftIcon, BookOpenIcon, MapIcon, PlaneIcon, RecycleIcon, SearchIcon, ShoppingBagIcon, UtensilsIcon } from "@/components/icons/jooya-icons";
+import { ArrowLeftIcon, BookOpenIcon, MapIcon, PlaneIcon, RecycleIcon, ShoppingBagIcon, UtensilsIcon } from "@/components/icons/jooya-icons";
 import { DeviceShowcase } from "@/demo/showcase";
 import { SERVICE_GROUPS } from "@/demo/services";
 import { JooyaSearch } from "@/demo/jooya/search-box";
@@ -25,7 +26,7 @@ export default function JooyaLanding() {
     <div className="min-h-dvh bg-[#f3ede3] text-[#1a1714]">
       <header className="sticky top-0 z-30 border-b border-[#1a1714]/10 bg-[#f3ede3]/90 backdrop-blur">
         <nav className="mx-auto flex max-w-6xl items-center gap-6 px-6 py-3.5 sm:px-10">
-          <Link href="/jooya" className="flex items-center gap-2"><span className="flex size-9 items-center justify-center rounded-[12px] bg-[#1a1714] text-lime"><SearchIcon className="size-[18px]" strokeWidth={2.6} /></span><b className="font-display text-[26px] leading-none">جویا</b></Link>
+          <Link href="/jooya" aria-label="جویا" className="flex items-center"><JooyaLogo height={44} /></Link>
           <span className="hidden gap-5 text-[14px] text-[#665c52] md:flex"><a href="#what">چه کار می‌کند</a><a href="#services">سرویس‌ها</a><a href="#story">از کجا آمد</a></span>
           <Link href="/jooya/app" className="ms-auto flex items-center gap-2 rounded-full bg-[#1a1714] px-5 py-2.5 text-[14px] font-bold text-[#f7f2ea]">شروع جستجو<ArrowLeftIcon className="size-4" /></Link>
         </nav>

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { ShoppingCartIcon, ArrowUpLeftIcon, BedDoubleIcon, BookOpenIcon, CakeIcon, CheckIcon, CoffeeIcon, CopyIcon, GiftIcon, MapPinIcon, ShoppingBagIcon, StarIcon, TagIcon, TicketIcon, UtensilsIcon } from "@/components/icons/jooya-icons";
+import { ShoppingCartIcon, ArrowUpLeftIcon, BedDoubleIcon, CalendarIcon, MapIcon, PlugZapIcon, RecycleIcon, ShoppingBagIcon, TicketIcon, BookOpenIcon, CakeIcon, CheckIcon, CoffeeIcon, CopyIcon, GiftIcon, StarIcon, TagIcon, ThumbsUpIcon, UtensilsIcon } from "@/components/icons/jooya-icons";
 import { cn } from "@/lib/utils";
 import type { Answer, FormField, Prefs } from "@/server/jooya/agent";
 import type { PlanAnswer } from "@/server/jooya/plan";
@@ -125,10 +125,43 @@ function TurnView({ turn, latest, onSay, onPick }: { turn: Turn; latest: boolean
       {a?.kind === "listing" && <ListingCard a={a} />}
       {a?.kind === "plan" && <PlanView a={a} onPick={(it, pool) => onPick(it, pool)} />}
       {a?.kind === "results" && <Results a={a} onPick={(it) => onPick(it, a.items, a.chips.find((c) => c.startsWith("سایز")))} />}
+      {a && latest && (a.kind === "listing" || a.kind === "plan" || a.kind === "poem" || (a.kind === "results" && a.items.length > 0)) && <Feedback about={`${turn.user.text ?? ""} → ${a.kind}`} />}
       {a && "next" in a && a.next.length > 0 && latest && (
         <span className="flex flex-wrap gap-1.5">{a.next.map((n) => <button key={n} type="button" onClick={() => onSay({ text: n })} className="rounded-full border border-[#1a1714]/15 bg-[#fbf8f3] px-3 py-1.5 text-[13px] hover:bg-white">{n}</button>)}</span>
       )}
     </>
+  );
+}
+
+/** At the end of an answer: was this useful? A thumb, and an optional note either way (Ava, Dec 17). */
+function Feedback({ about }: { about: string }) {
+  const [vote, setVote] = useState<"up" | "down" | null>(null);
+  const [note, setNote] = useState("");
+  const [sent, setSent] = useState(false);
+  const send = (v: "up" | "down", n: string) => {
+    fetch("/api/jooya/feedback", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ vote: v, note: n.slice(0, 600), about: about.slice(0, 300) }) }).catch(() => {});
+  };
+  if (sent) return <span className="demo-rise text-[13px] text-[#665c52]">ممنون؛ نظرتان ثبت شد.</span>;
+  return (
+    <div className="flex w-full max-w-[640px] flex-col gap-2 rounded-[18px] bg-[#fbf8f3] p-3 ring-1 ring-[#1a1714]/[0.08]">
+      <span className="flex items-center gap-2 text-[13px]">
+        <span className="me-auto text-[#665c52]">این جواب به کارتان آمد؟</span>
+        {(["up", "down"] as const).map((v) => (
+          <button key={v} type="button" aria-pressed={vote === v} aria-label={v === "up" ? "بله، به کارم آمد" : "نه، به کارم نیامد"} onClick={() => { setVote(v); send(v, ""); }}
+            className={cn("flex size-9 items-center justify-center rounded-full", vote === v ? "bg-[#1a1714] text-lime" : "hover:bg-[#1a1714]/[0.07]")}>
+            <ThumbsUpIcon className={cn("size-[18px]", v === "down" && "rotate-180")} />
+          </button>
+        ))}
+      </span>
+      {vote && (
+        <form className="demo-rise flex flex-col gap-2" onSubmit={(e) => { e.preventDefault(); if (note.trim()) send(vote, note.trim()); setSent(true); }}>
+          <label className="flex flex-col gap-1 text-[12px] text-[#665c52]">{vote === "down" ? "چه چیزی درست نبود؟ (اختیاری)" : "اگر دوست دارید بیشتر بگویید (اختیاری)"}
+            <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} className="resize-none rounded-[10px] bg-white px-3 py-2 text-[14px] text-[#1a1714] outline-none ring-1 ring-[#1a1714]/15 focus:ring-[#1a1714]/40" />
+          </label>
+          <button type="submit" className="self-end rounded-full bg-[#1a1714] px-4 py-2 text-[13px] font-bold text-[#f7f2ea]">ثبت</button>
+        </form>
+      )}
+    </div>
   );
 }
 
@@ -184,23 +217,27 @@ function Why({ it }: { it: Item }) {
   return <span className="flex flex-wrap gap-1">{it.why.map((w) => <span key={w} className="flex items-center gap-1 rounded-full bg-lime/60 px-2 py-0.5 text-[11px] font-semibold text-[#1a1714]"><CheckIcon className="size-3" strokeWidth={3} />{w}</span>)}</span>;
 }
 
-const PART_ICON = { gift: GiftIcon, food: UtensilsIcon, after: CoffeeIcon };
+const PART_ICON = { gift: GiftIcon, food: UtensilsIcon, after: CoffeeIcon, route: MapIcon, stay: BedDoubleIcon, see: TicketIcon, day: CalendarIcon, budget: TagIcon, sell: RecycleIcon, buy: ShoppingBagIcon };
 /** A plan for several needs at once (Ava, Dec 16): one short part per need, all on one map. */
 function PlanView({ a, onPick }: { a: PlanAnswer; onPick: (it: Item, pool: Item[]) => void }) {
   return (
     <div className="flex flex-col gap-3">
-      <BotBubble><b className="flex items-center gap-2"><CakeIcon className="size-4" />{a.title}</b><span className="text-[13px] text-[#665c52]">هر بخش را جدا عوض کنید؛ رزرو و خرید فقط با تأیید خودتان.</span></BotBubble>
+      {a.notice && (
+        // a service is down (Ava, Dec 17): say so plainly, say what still works, keep going with the rest
+        <div role="status" className="demo-rise flex gap-3 rounded-[18px] bg-[#fff4d6] p-3.5 text-[14px] leading-7 text-[#5b4300] ring-1 ring-[#e9c46a]/60"><PlugZapIcon className="mt-1 size-5 shrink-0" /><span>{a.notice}</span></div>
+      )}
+      <BotBubble><b className="flex items-center gap-2">{a.parts.some((p) => p.key === "gift") ? <CakeIcon className="size-4" /> : (() => { const H = PART_ICON[a.parts[0]?.key ?? "route"]; return <H className="size-4" />; })()}{a.title}</b><span className="text-[13px] leading-7 text-[#665c52]">{a.intro ?? "هر بخش را جدا عوض کنید؛ رزرو و خرید فقط با تأیید خودتان."}</span></BotBubble>
       <ol className="grid grid-cols-1 gap-3 lg:grid-cols-3">
         {a.parts.map((p, k) => {
           const I = PART_ICON[p.key];
           return (
-            <li key={p.key} className="demo-rise flex flex-col gap-2 rounded-[22px] bg-[#fbf8f3] p-3 ring-1 ring-[#1a1714]" style={{ animationDelay: `${k * 120}ms` }}>
+            <li key={`${p.key}-${k}`} className={cn("demo-rise flex flex-col gap-2 rounded-[22px] bg-[#fbf8f3] p-3 ring-1 ring-[#1a1714]", (p.key === "budget" || (a.parts.length < 3 && k === a.parts.length - 1 && a.parts.length % 3 !== 0)) && "lg:col-span-full", p.key === "budget" && "jy-tint ring-[#1a1714]/15")} style={{ animationDelay: `${k * 120}ms` }}>
               <span className="flex items-center gap-2"><span className="flex size-8 items-center justify-center rounded-full bg-[#1a1714] text-lime"><I className="size-4" /></span><b className="text-[14px]">{p.title}</b></span>
-              {p.note && <span className="text-[12px] text-[#665c52]">{p.note}</span>}
-              {p.items.length === 0 && <span className="rounded-[10px] bg-[#1a1714]/[0.05] p-3 text-[13px] text-[#665c52]">الان چیزی پیدا نکردم. با کلمه‌ی دیگری بپرسید.</span>}
+              {p.note && <span className={cn("leading-6 text-[#665c52]", p.key === "budget" ? "text-[13px]" : "text-[12px]")}>{p.note}</span>}
+              {p.items.length === 0 && p.key !== "budget" && <span className="rounded-[10px] bg-[#1a1714]/[0.05] p-3 text-[13px] text-[#665c52]">الان چیزی پیدا نکردم. با کلمه‌ی دیگری بپرسید.</span>}
               <ul className="flex flex-col gap-2">
                 {p.items.map((it, i) => {
-                  const buy = p.key === "gift" && !!it.price && SHOPS.test(it.source);
+                  const buy = (p.key === "gift" || p.key === "buy") && !!it.price && SHOPS.test(it.source);
                   return (
                     <li key={`${it.url}-${i}`}>
                       <Card buy={buy} href={it.url} onBuy={() => onPick(it, p.items)} className="flex w-full gap-2.5 rounded-[10px] bg-white/70 p-2 text-start hover:ring-1 hover:ring-[#1a1714]/20">
@@ -208,7 +245,7 @@ function PlanView({ a, onPick }: { a: PlanAnswer; onPick: (it: Item, pool: Item[
                         {it.image ? <img src={it.image} alt="" className="size-14 shrink-0 rounded-[4px] bg-white object-contain" /> : null}
                         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                           <b className="line-clamp-2 text-[13px] leading-6">{it.title}</b>
-                          {it.price ? <span className="text-[13px] font-bold">{fa(it.price)} تومان</span> : it.sub ? <span className="line-clamp-1 text-[11px] text-[#665c52]">{it.sub}</span> : null}
+                          {it.price ? <span className="text-[13px] font-bold">{fa(it.price)} تومان{it.priceNote && <span className="font-normal text-[#665c52]"> · {it.priceNote}</span>}</span> : it.sub ? <span className="line-clamp-1 text-[11px] text-[#665c52]">{it.sub}</span> : null}
                           <Why it={it} />
                           <span className="text-[11px] text-[#8a7d6d]">{it.source}</span>
                         </span>
@@ -342,19 +379,14 @@ const toEn = (x: string) => x.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶�
  * Waiting (Ava, Dec 14): a small lens glides back and forth over everyday things — food, places, shopping, stays,
  * tickets. Says «searching across your everyday needs» without words about machinery.
  */
-const THINGS = [UtensilsIcon, MapPinIcon, ShoppingBagIcon, BedDoubleIcon, TicketIcon];
 const LINES = ["دارم می‌گردم", "دارم مقایسه می‌کنم", "تقریباً آماده است"];
 function Seeking() {
   const [i, setI] = useState(0);
   useEffect(() => { const t = setInterval(() => setI((x) => Math.min(x + 1, LINES.length - 1)), 2600); return () => clearInterval(t); }, []);
   return (
     <div role="status" aria-label="در حال جستجو" className="demo-rise flex w-fit items-center gap-4 rounded-[22px] rounded-es-md bg-[#fbf8f3] px-4 py-3 shadow-[0_1px_0_rgba(26,23,20,.06)]">
-      <span className="jy-seek relative flex h-9 items-center gap-2.5 px-1" aria-hidden>
-        {THINGS.map((I, k) => <I key={k} className="jy-thing size-[18px]" strokeWidth={1.8} />)}
-        <span className="jy-lens absolute top-1/2 size-8 -translate-y-1/2 rounded-full border-[2.5px] border-[#1a1714] bg-lime/35">
-          <span className="absolute start-auto left-1/2 top-1/2 -mt-[1.5px] h-[3px] w-[10px] rounded-full bg-[#1a1714]" style={{ transformOrigin: "0 50%", transform: "rotate(135deg) translateX(14px)" }} />
-        </span>
-      </span>
+      {/* the brand's loading loop: the dot inside the J (Ava, Dec 17) */}
+      <video src="/jooya/loading.mp4" autoPlay loop muted playsInline aria-hidden className="size-10 shrink-0 rounded-[12px] bg-[#2a1e16] object-cover" />
       <span key={i} className="demo-rise text-[14px] text-[#665c52]">{LINES[i]}…</span>
     </div>
   );

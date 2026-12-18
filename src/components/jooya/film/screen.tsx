@@ -1,4 +1,5 @@
-import { ArrowUpIcon, CheckIcon, ImageIcon, MicIcon, SearchIcon } from "@/components/icons/jooya-icons";
+import { ArrowUpIcon, CheckIcon, ImageIcon, MicIcon } from "@/components/icons/jooya-icons";
+import { JooyaLogo } from "@/components/jooya/logo";
 import { cn } from "@/lib/utils";
 import { clamp, p } from "./time";
 
@@ -19,7 +20,7 @@ export function Screen({ sc, u }: { sc: Sc; u: number }) {
   const fade = 1 - p(u, 15200, 15800);
   return (
     <div className="flex size-full flex-col text-[#1a1714]" style={{ opacity: fade }}>
-      <div className="flex items-center gap-1.5 px-4 pb-2 pt-10"><span className="flex size-6 items-center justify-center rounded-[8px] bg-[#1a1714] text-lime"><SearchIcon className="size-3.5" strokeWidth={2.2} /></span><b className="font-display text-[15px]">جویا</b><span className="ms-auto rounded-full bg-[#fbf8f3] px-2 py-0.5 text-[9px] text-[#665c52]">ونک</span></div>
+      <div className="flex items-center gap-1.5 px-4 pb-2 pt-10"><JooyaLogo height={26} /><span className="ms-auto rounded-full bg-[#fbf8f3] px-2 py-0.5 text-[9px] text-[#665c52]">ونک</span></div>
       <div className="relative flex min-h-0 flex-1 flex-col gap-2 overflow-hidden px-3 text-[11px] leading-[1.7]">
         {!sent && <span className="m-auto flex flex-col items-center gap-0.5 text-center"><b className="font-display text-[18px]">امروز دنبال چی هستی؟</b><span className="text-[10px] text-[#8a7d6d]">به زبان خودت بگو</span></span>}
         {sent && <span className="ms-auto max-w-[86%] rounded-[16px] rounded-ee-[5px] bg-[#1a1714] px-3 py-2 text-[#f7f2ea]" style={show(u, 3150)}>{ask}</span>}

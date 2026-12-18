@@ -8,8 +8,8 @@ import { reasons } from "./why";
 // something for after — is asked about once in one form, then answered as a short plan with one part per need,
 // each from the service that fits (Digikala/Torob for the gift, Balad for places). Nothing is booked or paid.
 
-export type PlanPart = { key: "gift" | "food" | "after"; title: string; note?: string; items: Item[] };
-export type PlanAnswer = { kind: "plan"; chips: string[]; title: string; parts: PlanPart[]; map?: { me: { lat: number; lng: number }; points: { lat: number; lng: number; label: string }[] }; next: string[] };
+export type PlanPart = { key: "gift" | "food" | "after" | "route" | "stay" | "see" | "day" | "budget" | "sell" | "buy"; title: string; note?: string; items: Item[] };
+export type PlanAnswer = { kind: "plan"; chips: string[]; title: string; intro?: string; notice?: string; parts: PlanPart[]; map?: { me: { lat: number; lng: number }; points: { lat: number; lng: number; label: string }[] }; next: string[] };
 
 const OCCASION = /تولد|سالگرد|مهمونی|مهمانی|دورهمی|جشن|قرار|ولنتاین|روز مادر|روز پدر/;
 const NEED = { gift: /کادو|هدیه|سوپرایز/, food: /رستوران|شام|ناهار|غذا بخوریم|بیرون بریم/, after: /بعدش|بعد از (شام|اون|آن)|کافه|برنامه|تفریح|بگردیم|خوش بگذره/ };
@@ -83,9 +83,12 @@ export async function plan(msgs: Msg[], at: { lat: number; lng: number }, areaNa
     parts.push({ key: "after", title: `بعدش: ${after ?? "کافه"}${hub ? ` نزدیک ${hub.title}` : ""}`, items: reasons((near ?? []).slice(0, 3), { from: hub ? { lat: hub.lat!, lng: hub.lng! } : at }) });
   }
   const points = parts.flatMap((p) => p.items).filter((x) => x.lat && x.lng).map((x) => ({ lat: x.lat!, lng: x.lng!, label: x.title }));
+  // When a service did not answer, say it plainly, keep what worked, and say what can still be asked (Ava, Dec 17).
+  const down = [needs.includes("gift") && dk === null && tb === null ? "فروشگاه‌ها (دیجی‌کالا و ترب)" : null, needs.includes("food") && food === null ? "بلد (رستوران‌ها و کافه‌ها)" : null].filter(Boolean);
+  const notice = down.length ? `اتصال ما به ${down.join(" و ")} همین الان جواب نداد و در دست بررسی است. بقیه‌ی برنامه را چیدم؛ چند دقیقه‌ی دیگر دوباره بپرسید تا آن بخش را هم کامل کنم. تا آن موقع خرید، فروش در دیوار، مسیر و فال حافظ در دسترس است.` : undefined;
   return {
     kind: "plan", chips: [occasion, interest, cuisine, after].filter(Boolean) as string[], title: `برنامه‌ی ${occasion}`,
-    parts, map: points.length ? { me: at, points } : undefined,
+    notice, parts, map: points.length ? { me: at, points } : undefined,
     // Follow-ups that the normal search answers on its own.
     next: [
       ...(needs.includes("gift") ? [`${giftWords} ارزان‌تر${max ? ` تا ${(Math.round(max / 2e5) / 10).toLocaleString("fa-IR")} میلیون` : ""}`] : []),

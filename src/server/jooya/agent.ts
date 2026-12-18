@@ -4,6 +4,7 @@ import { budget, clean, isSell, nounOf, toLatin, ACCESSORY } from "./words";
 import { digikala, divar, geocode, hafez, jabama, places, snappfood, torob, type Item } from "./services";
 import { plan as planTurn, wantsPlan, type PlanAnswer, type PlanForm } from "./plan";
 import { reasons, type Prefs } from "./why";
+import { upgradeTurn, wantsUpgrade } from "./upgrade";
 export type { Prefs };
 
 // Jooya's live agent (Ava, Dec 14). One turn: read the conversation (and a photo, if any), decide what the person
@@ -52,7 +53,7 @@ async function llmPlan(msgs: Msg[], area: Area): Promise<Plan | null> {
   const sys = [
     "You read a Persian conversation with Jooya, a conversational search engine for everyday needs in Iran. Decide what the LAST user turn wants, using earlier turns only for context (the person may switch topic at any time). Reply with JSON only.",
     'Schema: {"domain":"product|sell|food|place|route|travel|poem|chat","query":string,"category"?:string,"budgetMax"?:number,"brand"?:string,"ageYears"?:number,"near"?:string,"from"?:string,"to"?:string,"reply"?:string,"chips":string[]}',
-    "product = wants to buy or compare prices of a product (query: the product words only, e.g. «یخچال ساید بای ساید ال‌جی»). sell = wants to sell something they own second-hand (category = the item, brand, ageYears in years). food = any dish, meal or restaurant food to eat or order, even when only the dish is named (برگر، پیتزا، ساندویچ، کباب، سوشی، جوجه) — query: the dish or kind. place = find physical places near them or near a named place (category: the kind of place in Persian, e.g. «سینما», «کفش فروشی», «داروخانه»; near: a named place if given). route = going from one place to another, optionally looking for places on the way (from, to, category). travel = trip, stay, villa or hotel (query: the full Persian request). poem = Hafez fortune or poetry. chat = anything else (reply: one short, warm Persian sentence about what can be done for it; never introduce yourself or use a name).",
+    "product = wants to buy or compare prices of a product (query: the product words only, e.g. «یخچال ساید بای ساید ال‌جی»). sell = wants to sell something they own second-hand (category = the item, brand, ageYears in years). food = any dish, meal or restaurant food to eat or order, even when only the dish is named (برگر، پیتزا، ساندویچ، کباب، سوشی، جوجه) — query: the dish or kind. place = find physical places near them or near a named place (category: the kind of place in Persian, e.g. «سینما», «کفش فروشی», «داروخانه»; near: a named place if given). route = going from one place to another, optionally looking for places on the way (from, to, category). travel = trip, stay, villa or hotel (query: the full Persian request). poem = Hafez fortune or poetry. chat = anything else (reply: one short, honest Persian sentence: what Jooya can or cannot do for it; never claim to know anything about the user, their accounts, orders or requests; never introduce yourself or use a name).",
     "budgetMax in Toman (۶۰ میلیون = 60000000, ۵۰۰ هزار = 500000). chips: 2-5 very short Persian tags of what you understood (e.g. «سینما», «نزدیک شهرک غرب»). Only what the person said; never invent brands, ages or budgets.",
     `The person's area is ${area.name}. If they attached a photo, identify the product in it and use domain product with query = the product name/type in Persian.`,
   ].join("\n");
@@ -71,6 +72,7 @@ async function llmPlan(msgs: Msg[], area: Area): Promise<Plan | null> {
   } catch { return null; }
 }
 
+const MONEY = /وام|قسط|اقساط|بانک|بیمه|حساب بانکی|کارت به کارت|انتقال پول|سهام|بورس|کریپتو|مالیات|چک برگشتی|اعتبار خرید/;
 const APPLIANCE = /یخچال|فریزر|لباسشویی|ظرفشویی|اجاق|گاز|تلویزیون|کولر|جاروبرقی|مایکروویو|ماکروویو|بخاری|لوازم خانگی/;
 const PLACE_KINDS = ["سینما", "داروخانه", "بیمارستان", "کافه", "رستوران", "پمپ بنزین", "بانک", "عابر بانک", "کتاب فروشی", "کتابفروشی", "کفش فروشی", "کفش‌فروشی", "لباس فروشی", "نانوایی", "سوپرمارکت", "پارک", "باشگاه", "آرایشگاه", "تعمیرگاه", "مترو", "هتل", "موزه", "شیرینی فروشی", "میوه فروشی", "قنادی", "پیتزا فروشی", "فروشگاه"];
 
@@ -126,6 +128,7 @@ export async function agent(msgs: Msg[], area: Area, prefs: Prefs = {}): Promise
   }
   const sold = msgs.some((m) => m.role === "assistant" && (m.text.startsWith("[form:sell]") || m.text.startsWith("[sell]")));
   if (sold && /متن آگهی|آگهی(ش)? ?(رو|را)? ?(بنویس|بذار|بزار|ثبت|کن)|ثبت (در|تو) دیوار|آگهیش کن/.test(last?.text ?? "")) return listing(msgs);
+  if (!last.image && wantsUpgrade(msgs)) return upgradeTurn(msgs);
   if (!last.image && wantsPlan(msgs)) return planTurn(msgs, { lat: area.lat, lng: area.lng }, area.name);
   const asked = msgs[msgs.length - 2];
   const afterProductForm = asked?.role === "assistant" && asked.text.startsWith("[form:product]");
@@ -268,6 +271,10 @@ export async function agent(msgs: Msg[], area: Area, prefs: Prefs = {}): Promise
       return { kind: "results", chips: picked.length ? picked.slice(0, 5) : chips, title: !items.length ? "نتیجه‌ی مرتبطی پیدا نشد" : missedBrand ? `${plan.brand} در این بودجه پیدا نشد؛ نزدیک‌ترین گزینه‌ها` : "قیمت‌ها در فروشگاه‌ها", items, next: ["ارزون‌ترین کدومه؟", "فروشگاه حضوری نزدیکم داره؟"] };
     }
     default:
+      // Money matters (loans, banks, insurance…) are out of reach: say so plainly, never invent account facts,
+      // and offer only what is related, not random suggestions (Saeed, Dec 17).
+      if (MONEY.test(last.text)) return { kind: "message", chips: [], text: "کارهای مالی مثل وام، بانک، بیمه یا حساب‌ها هنوز از دست جویا برنمی‌آید و جویا به هیچ حساب یا پرونده‌ای از شما دسترسی ندارد. اگر برای خرید قسطی یا یک خرید بزرگ دنبال قیمت هستید، می‌توانم قیمت‌ها را در فروشگاه‌ها مقایسه کنم.", next: ["قیمت یخچال تا ۶۰ میلیون", "گوشی تا ۴۰ میلیون"] };
+      if (plan.reply) return { kind: "message", chips, text: plan.reply, next: [] };
       return { kind: "message", chips, text: plan.reply ?? "می‌توانم برایتان کالا و قیمت پیدا کنم، غذا و رستوران، جاهای نزدیک (سینما، داروخانه، فروشگاه)، مسیر، سفر و اقامت، یا فال حافظ بگیرم. چه چیزی لازم دارید؟", next: ["سینماهای نزدیک من", "یخچال تا ۶۰ میلیون", "فال حافظ"] };
   }
 }

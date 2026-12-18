@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { CheckIcon, ImageIcon, LockIcon, MicIcon, SearchIcon } from "@/components/icons/jooya-icons";
+import { JooyaSymbol } from "@/components/jooya/logo";
+import { CheckIcon, ImageIcon, LockIcon, MicIcon } from "@/components/icons/jooya-icons";
 import { cn } from "@/lib/utils";
 
 /** «جویا چطور کار می‌کند»: a scroll story; on desktop the picture stays pinned and follows the step (as on Khaneh-Ara). */
@@ -52,7 +53,7 @@ function Picture({ i }: { i: number }) {
         )}
         {i === 1 && (
           <div className="relative mx-auto aspect-square w-[320px]">
-            <span className="absolute left-1/2 top-1/2 z-10 flex size-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-[24px] bg-lime text-[#1a1714] shadow-[0_0_60px_rgba(200,245,96,.35)]"><SearchIcon className="size-9" strokeWidth={2.6} /></span>
+            <span className="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 rounded-[24px] shadow-[0_0_60px_rgba(200,245,96,.35)]"><JooyaSymbol size={80} tile /></span>
             {SERVICES.map((s, k) => {
               const a = (k / SERVICES.length) * Math.PI * 2;
               return (

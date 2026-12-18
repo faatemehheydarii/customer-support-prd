@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { BrainIcon, CakeIcon, ChevronDownIcon, LogInIcon, LogOutIcon, MapPinIcon, MessageCircleIcon, MoreHorizontalIcon, PanelRightCloseIcon, PanelRightOpenIcon, PencilIcon, PinIcon, PlaneIcon, RecycleIcon, ScrollTextIcon, SearchIcon, SettingsIcon, ShoppingBagIcon, SlidersHorizontalIcon, SquarePenIcon, Trash2Icon, UserRoundIcon, UtensilsIcon, XIcon } from "@/components/icons/jooya-icons";
+import { JooyaLogo } from "@/components/jooya/logo";
+import { BrainIcon, CakeIcon, ChevronDownIcon, LogInIcon, LogOutIcon, MapPinIcon, MessageCircleIcon, MoreHorizontalIcon, PanelRightCloseIcon, PanelRightOpenIcon, PencilIcon, PinIcon, PlaneIcon, RecycleIcon, ScrollTextIcon, SettingsIcon, ShoppingBagIcon, SlidersHorizontalIcon, SquarePenIcon, Trash2Icon, UserRoundIcon, UtensilsIcon, XIcon } from "@/components/icons/jooya-icons";
 import { cn } from "@/lib/utils";
 import { groups, isOpen, store, useJooya, type Cat, type Convo } from "./store";
 
@@ -14,10 +15,7 @@ const CAT_ICON: Record<Cat, typeof ShoppingBagIcon> = { shop: ShoppingBagIcon, s
 
 export function Logo({ className, dark }: { className?: string; dark?: boolean }) {
   return (
-    <span className={cn("flex items-center gap-2", className)}>
-      <span className="relative flex size-9 shrink-0 items-center justify-center rounded-[12px] bg-[#1a1714] text-lime ring-1 ring-white/10"><SearchIcon className="size-[18px]" strokeWidth={2.6} /></span>
-      <b className={cn("font-display text-[24px] leading-none", dark && "text-[#f7f2ea]")}>جویا</b>
-    </span>
+    <span className={cn("flex items-center", className)}><JooyaLogo height={40} tone={dark ? "dark" : "light"} /></span>
   );
 }
 
