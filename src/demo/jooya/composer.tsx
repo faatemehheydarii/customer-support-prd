@@ -46,20 +46,31 @@ export function JooyaComposer({ onSend, busy, placeholder = "هر چی لازم 
     if (!Ctor) { setRec("none"); setTimeout(() => setRec("off"), 3500); return; }
     said.current = text ? `${text} ` : "";
     want.current = true;
+    // Each session's text is rebuilt from ALL of its results every time (never appended), so a result the browser
+    // repeats is not written twice; Android Chrome also re-sends the whole sentence so far as a new result, which is
+    // folded into the previous one (Saeed, Dec 17: the same words came out several times).
+    const android = /Android/i.test(navigator.userAgent);
     const begin = () => {
       try {
-        const r = new Ctor(); r.lang = "fa-IR"; r.interimResults = true; r.continuous = true;
-        let live = "";
+        const r = new Ctor(); r.lang = "fa-IR"; r.interimResults = true; r.continuous = !android;
+        let session = "";
         r.onresult = (e) => {
-          live = "";
-          for (let i = e.resultIndex; i < e.results.length; i++) {
-            const t = e.results[i][0].transcript;
-            if (e.results[i].isFinal) said.current += `${t.trim()} `; else live += t;
+          const finals: string[] = [];
+          let live = "";
+          for (let i = 0; i < e.results.length; i++) {
+            const t = e.results[i][0].transcript.trim();
+            if (!t) continue;
+            if (!e.results[i].isFinal) { live = t; continue; }
+            const prev = finals[finals.length - 1];
+            if (prev && (t.startsWith(prev) || prev.startsWith(t))) finals[finals.length - 1] = t.length >= prev.length ? t : prev;
+            else if (!finals.includes(t)) finals.push(t);
           }
-          setText((said.current + live).replace(/\s+/g, " ").trimStart());
+          session = finals.join(" ");
+          const tail = live && !session.endsWith(live) ? (live.startsWith(session) ? live.slice(session.length) : ` ${live}`) : "";
+          setText(`${said.current}${session}${tail}`.replace(/\s+/g, " ").trimStart());
         };
         r.onerror = (e) => { if (e.error === "not-allowed" || e.error === "service-not-allowed") { want.current = false; setRec("off"); } };
-        r.onend = () => { if (want.current) begin(); else setRec("off"); };
+        r.onend = () => { if (session) said.current += `${session} `; session = ""; if (want.current) begin(); else setRec("off"); };
         recog.current = r; r.start();
       } catch { want.current = false; setRec("off"); }
     };

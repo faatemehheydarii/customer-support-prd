@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { JooyaLogo, JooyaSymbol } from "@/components/jooya/logo";
 import Link from "next/link";
 import { ArrowLeftIcon, BookOpenIcon, BrainIcon, CakeIcon, CheckIcon, ChevronDownIcon, CoffeeIcon, DatabaseIcon, GiftIcon, HandIcon, LockIcon, MapPinIcon, MessageSquareTextIcon, PlaneIcon, RecycleIcon, SearchIcon, ShieldCheckIcon, ShoppingBagIcon, SlidersHorizontalIcon, TicketIcon, UtensilsIcon, WrenchIcon, XIcon } from "@/components/icons/jooya-icons";
 import { HeroFilm } from "@/components/jooya/hero-film";
+import { StageLinks } from "@/components/jooya/stage-links";
 import { HScroll } from "@/components/jooya/hscroll";
 import { HowStory } from "@/components/jooya/how-story";
 import { JooyaSearch } from "@/demo/jooya/search-box";
@@ -58,9 +60,10 @@ const SAMPLES = [
 export default function JooyaLanding() {
   return (
     <div className="min-h-dvh bg-[#f3ede3] text-[#1a1714]">
+      <StageLinks />
       <header className="sticky top-0 z-40 border-b border-[#1a1714]/10 bg-[#f3ede3]/85 backdrop-blur">
         <nav className="mx-auto flex max-w-6xl items-center gap-7 px-6 py-3 sm:px-10">
-          <Link href="/jooya/new" className="flex items-center gap-2"><span className="flex size-9 items-center justify-center rounded-[12px] bg-[#1a1714] text-lime"><SearchIcon className="size-[18px]" strokeWidth={2.6} /></span><b className="font-display text-[24px] leading-none">جویا</b></Link>
+          <Link href="/jooya/new" aria-label="جویا" className="flex items-center"><JooyaLogo height={44} /></Link>
           <span className="hidden gap-6 text-[14px] text-[#665c52] md:flex"><a href="#how" className="hover:text-[#1a1714]">چطور کار می‌کند</a><a href="#can" className="hover:text-[#1a1714]">چه کارهایی</a><a href="#trust" className="hover:text-[#1a1714]">شفافیت</a><a href="#faq" className="hover:text-[#1a1714]">سؤال‌ها</a></span>
           <Link href="/jooya/app" className="ms-auto flex items-center gap-2 rounded-full bg-[#1a1714] px-5 py-2.5 text-[14px] font-bold text-[#f7f2ea]">شروع با جویا<ArrowLeftIcon className="size-4" /></Link>
         </nav>
@@ -302,7 +305,7 @@ export default function JooyaLanding() {
 
       <footer className="border-t border-[#1a1714]/10">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-6 py-8 text-[13px] text-[#665c52] sm:flex-row sm:items-center sm:px-10">
-          <span className="flex items-center gap-2"><span className="flex size-7 items-center justify-center rounded-[9px] bg-[#1a1714] text-lime"><SearchIcon className="size-3.5" strokeWidth={2.8} /></span><b className="text-[#1a1714]">جویا</b> · نسخه‌ی اولیه</span>
+          <span className="flex items-center gap-2"><JooyaSymbol size={28} tile /><b className="text-[#1a1714]">جویا</b> · نسخه‌ی اولیه</span>
           <span className="flex items-center gap-1.5 sm:ms-auto"><BookOpenIcon className="size-4" />قیمت‌ها از خود سرویس‌ها خوانده می‌شوند. سفارش و پرداخت در این نسخه نمایشی‌اند.</span>
         </div>
       </footer>

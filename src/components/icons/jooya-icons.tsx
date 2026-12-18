@@ -75,3 +75,5 @@ export const MenuIcon = icon(<><path d="M4 7h16M4 12h16M4 17h16"/></>); // drawn
 export const XIcon = icon(<><path d="M6 6l12 12M18 6L6 18"/></>); // drawn in the set's style: the set has no plain version
 export const PlayIcon = icon(<><path d="M8 5.5v13l10.5-6.5z"/></>); // drawn in the set's style: the set has no plain version
 export const PauseIcon = icon(<><path d="M9 5v14M15 5v14"/></>); // drawn in the set's style: the set has no plain version
+export const ThumbsUpIcon = icon(<><path d="M7.5 10.5V20.25H5.25C4.422 20.25 3.75 19.578 3.75 18.75V12C3.75 11.172 4.422 10.5 5.25 10.5H7.5Z" /> <path d="M7.5 10.5L11.25 3.75C12.493 3.75 13.5 4.757 13.5 6V9H18.33C19.538 9 20.448 10.097 20.226 11.284L19.07 17.459C18.804 18.878 17.565 19.9 16.122 19.9L7.5 20.25" /></>);
+export const CalendarIcon = icon(<><rect x="3.75" y="5.25" width="16.5" height="15" rx="3" /> <path d="M3.75 9.75H20.25" /> <path d="M8.25 3.25V6.75" /> <path d="M15.75 3.25V6.75" /></>);

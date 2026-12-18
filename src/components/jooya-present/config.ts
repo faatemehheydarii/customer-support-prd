@@ -2,7 +2,7 @@
 import { PLAYS } from "@/demo/jooya/demo-play";
 
 /** Played scenarios in the showcase: the real app, moving on its own like a screen recording. */
-export const SCENARIOS = Object.entries(PLAYS).map(([id, p]) => ({ id, title: p.title, src: `/jooya/stage/app?play=${id}` }));
+export const SCENARIOS = Object.entries(PLAYS).map(([id, p]) => ({ id, title: p.title, src: `/jooya/new?in=stage&play=${id}` }));
 
 /** Closing slide. */
 export const CREDITS = {

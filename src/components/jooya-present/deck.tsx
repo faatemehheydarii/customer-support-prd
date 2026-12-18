@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { JooyaLogo, JooyaSymbol } from "@/components/jooya/logo";
 import { ArrowUpLeftIcon, CheckIcon, ChevronDownIcon, HandIcon, LaptopIcon, LockIcon, PauseIcon, PlayIcon, PlugZapIcon, RotateCcwIcon, SlidersHorizontalIcon, SmartphoneIcon, TabletIcon, TimerIcon, WorkflowIcon, XIcon } from "@/components/icons/jooya-icons";
 import { cn } from "@/lib/utils";
 import { DeviceFrame } from "@/demo/device-frame";
@@ -42,6 +43,7 @@ export function JooyaDeck() {
 
   return (
     <div className="h-dvh bg-[#f3ede3] text-[#1a1714]">
+      <Opening />
       <nav aria-label="بخش‌های ارائه" className={cn("fixed bottom-10 right-8 top-10 z-50 hidden gap-6 lg:flex", dark ? "text-[#f7f2ea]" : "text-[#1a1714]")}>
         <span className="order-1 flex w-[3px] flex-col gap-1.5">
           {SECTIONS.map((s, i) => (
@@ -78,7 +80,7 @@ function Intro() {
   return (
     <Slide id="intro" className="jy-soft">
       <div className="mx-auto flex w-full max-w-[1040px] flex-col gap-[4dvh]">
-        <span className="flex items-center gap-3"><Logo /><span dir="ltr" className="text-[13px] font-bold tracking-[0.35em] text-[#8a7d6d]">JOOYA</span></span>
+        <JooyaLogo height={56} />
         <h1 className="font-display text-[clamp(40px,9dvh,92px)] leading-[1.15]">از گفتن نیازتان تا انجام کار،<br /><span className="bg-[linear-gradient(transparent_64%,var(--lime)_64%)]">با یک دستیار.</span></h1>
         <p className="max-w-3xl text-[clamp(17px,2.6dvh,24px)] leading-[1.8] text-[#4a423a]">جویا دستیار شخصی برای کارهای روزمره است. به سرویس‌های ایرانی وصل می‌شود، اطلاعات را جمع و مقایسه می‌کند و قدم‌های بعدی را جلو می‌برد؛ با تأیید خود شما.</p>
         <div className="flex w-full items-center gap-3 border-b-2 border-[#1a1714] pb-3 text-[clamp(17px,2.6dvh,24px)]" aria-hidden>
@@ -202,12 +204,43 @@ function Timer() {
   );
 }
 
+/**
+ * Opening (Ava, Dec 17): the logo motion plays full screen over the first slide, with its sound when the browser
+ * allows, then dissolves into slide 1. Browsers block sound until a click, so if autoplay with sound is refused the
+ * first frame waits behind one «شروع» button. Skip with the button or Esc; ?intro=0 opens the deck without it.
+ */
+function Opening() {
+  const [state, setState] = useState<"wait" | "play" | "fade" | "done">("wait");
+  const v = useRef<HTMLVideoElement>(null);
+  const end = () => { setState("fade"); setTimeout(() => setState("done"), 900); };
+  useEffect(() => {
+    if (new URLSearchParams(location.search).get("intro") === "0") { const t = setTimeout(() => setState("done"), 0); return () => clearTimeout(t); }
+    const el = v.current;
+    if (!el) return;
+    el.play().then(() => setState("play")).catch(() => {});
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") end(); };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, []);
+  if (state === "done") return null;
+  return (
+    <div className={cn("fixed inset-0 z-[100] flex items-center justify-center bg-[#2a1e16] transition-opacity duration-[900ms]", state === "fade" && "pointer-events-none opacity-0")}>
+      <video ref={v} src="/jooya/intro.mp4" playsInline preload="auto" onEnded={end} className="size-full object-contain" />
+      {state === "wait" && (
+        <button type="button" onClick={() => { const el = v.current; if (!el) return; el.muted = false; el.play().then(() => setState("play")).catch(() => { el.muted = true; el.play().then(() => setState("play")).catch(end); }); }}
+          className="absolute bottom-[12dvh] rounded-full bg-lime px-8 py-3.5 text-[17px] font-bold text-[#1a1714]">شروع ارائه</button>
+      )}
+      <button type="button" onClick={end} className="absolute bottom-6 left-6 rounded-full px-4 py-2 text-[13px] text-[#f3eee4]/60 hover:text-[#f3eee4]">رد کردن</button>
+    </div>
+  );
+}
+
 /* 6 — into the product */
 function Enter() {
   return (
     <Slide id="enter" className="items-center text-center">
       <div className="flex max-w-3xl flex-col items-center gap-8">
-        <Logo big />
+        <JooyaSymbol size={64} tile />
         <h2 className="font-display text-[clamp(38px,8dvh,68px)] leading-[1.2]">حالا جویا را<br />از نزدیک ببینیم.</h2>
         <a href={STAGE} target="_blank" rel="noopener" className="group flex items-center gap-3 rounded-full bg-[#1a1714] px-9 py-4 text-[18px] font-bold text-[#f7f2ea] transition hover:bg-[#2a2420]">ورود به جویا<ArrowUpLeftIcon className="size-5 transition group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" /></a>
       </div>
@@ -222,7 +255,7 @@ function Team() {
       <div aria-hidden className="pointer-events-none absolute -top-40 end-[-10%] size-[620px] rounded-full bg-[radial-gradient(circle,rgb(200_245_96/0.28),transparent_65%)]" />
       <div className="relative flex w-full flex-col gap-[6dvh]">
         <div className="flex items-end justify-between gap-6 border-b border-[#1a1714]/15 pb-[4dvh]">
-          <span className="flex flex-col gap-3"><span className="flex items-center gap-4"><Logo big /><b className="font-display text-[clamp(48px,10dvh,104px)] leading-none">{CREDITS.product}</b></span><span className="text-[clamp(16px,2.4dvh,22px)] text-[#665c52]">{CREDITS.tagline}</span></span>
+          <span className="flex flex-col gap-3"><JooyaLogo height={88} label={CREDITS.product} /><span className="text-[clamp(16px,2.4dvh,22px)] text-[#665c52]">{CREDITS.tagline}</span></span>
           <span className="rounded-full bg-[#1a1714] px-4 py-2 text-[14px] text-[#f7f2ea]">{CREDITS.when}</span>
         </div>
         <dl className="grid grid-cols-1 gap-x-12 gap-y-[4dvh] sm:grid-cols-2 lg:flex lg:justify-between">
@@ -237,7 +270,4 @@ function Team() {
 }
 function Credit({ k, v, ltr }: { k: string; v: string[]; ltr?: boolean }) {
   return <div className="flex flex-col gap-2"><dt className="flex items-center gap-2 text-[12px] font-bold text-[#8a7d6d]"><span className="size-1.5 rounded-full bg-lime-deep" />{k}</dt>{v.map((x) => <dd key={x} dir={ltr ? "ltr" : undefined} className={cn("text-[clamp(17px,2.6dvh,24px)] font-bold leading-snug", ltr && "text-end text-[clamp(15px,2.2dvh,19px)] tracking-wide lg:whitespace-nowrap")}>{x}</dd>)}</div>;
-}
-function Logo({ big }: { big?: boolean }) {
-  return <span className={cn("flex shrink-0 items-center justify-center bg-[#1a1714] text-lime", big ? "size-16 rounded-[20px]" : "size-9 rounded-[12px]")}><svg viewBox="0 0 24 24" className={big ? "size-8" : "size-[18px]"} fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg></span>;
 }
