@@ -19,9 +19,8 @@ function SketchPins({ points, me, line, active, onPick, className }: { points: P
   n += padLat; s -= padLat; e += padLng; w -= padLng;
   const x = (lng: number) => ((lng - w) / (e - w)) * 100, y = (lat: number) => ((n - lat) / (n - s)) * 100;
   return (
-    <div className={cn("relative overflow-hidden rounded-[26px] bg-[#ece3d4]", className)}>
+    <div className={cn("relative overflow-hidden rounded-[26px] bg-[#ece3d4] bg-[radial-gradient(circle,rgb(26_23_20/0.07)_1px,transparent_1.2px)] [background-size:14px_14px]", className)}>
       <svg className="absolute inset-0 size-full" preserveAspectRatio="none" viewBox="0 0 100 100" aria-hidden>
-        {[10, 20, 30, 40, 50, 60, 70, 80, 90].map((g) => <g key={g} stroke="#ddd0bb" strokeWidth=".25"><line x1={g} y1="0" x2={g} y2="100" /><line x1="0" y1={g} x2="100" y2={g} /></g>)}
         {line && line.length > 1 && <polyline points={line.map((p) => `${x(p.lng)},${y(p.lat)}`).join(" ")} fill="none" stroke="#1a1714" strokeWidth=".9" strokeDasharray="2 1.4" strokeLinecap="round" />}
       </svg>
       {me && <span className="absolute size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-[#1d4f91] shadow" style={{ left: `${x(me.lng)}%`, top: `${y(me.lat)}%` }} title="شما" />}
@@ -31,7 +30,8 @@ function SketchPins({ points, me, line, active, onPick, className }: { points: P
           <span className="truncate">{p.label}</span>
         </button>
       ))}
-      <span className="absolute bottom-2 left-2 rounded bg-white/75 px-1.5 text-[10px] text-[#665c52]">موقعیت‌ها به نسبت هم · نقشه‌ی دقیق در بلد</span>
+      {/* inset 12 inside a 26 corner: a pill (14) keeps the curves concentric */}
+      <span className="absolute bottom-3 left-3 rounded-[14px] bg-white/85 px-3 py-1 text-[11px] text-[#665c52]">نقشه الان بار نشد؛ جای نقطه‌ها نسبت به هم درست است</span>
     </div>
   );
 }
