@@ -80,6 +80,9 @@ export function NeshanMap({ pins = [], me, lines = [], active, onPin, pick, onCe
           s?.on?.("tileloaderror", () => { bad += 1; if (bad >= 4 && good === 0 && live) setOk(false); });
           s?.on?.("tileloadend", () => { good += 1; });
         });
+        // Tiles that never arrive (blocked network, e.g. outside Iran) look like a blank map: after a few seconds with
+        // no tile at all, show the drawn map instead (Ava, Dec 17).
+        setTimeout(() => { if (good === 0 && live) setOk(false); }, 5000);
       } catch { setOk(false); }
     })();
     return () => { live = false; map.current?.setTarget(undefined); map.current = null; };
