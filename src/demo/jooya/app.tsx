@@ -21,7 +21,7 @@ const SUGGEST = ["کفش پیاده‌روی زنانه تا ۵ میلیون", "
 
 export function JooyaApp() {
   const d = useAppDriver(JOOYA_SCENARIOS);
-  const { me } = useJooya();
+  const { me, convos } = useJooya();
   const [convo, setConvo] = useState<Convo | null>(null);
   const [scripted, setScripted] = useState(false);
   const [play, setPlay] = useState<PlayStep[] | undefined>();
@@ -41,12 +41,22 @@ export function JooyaApp() {
     const t = setTimeout(() => {
       if (p) { d.local.pause(); setPlay(p.steps); setConvo({ id: "play", title: p.title, cat: "chat", at: Date.now(), turns: [] }); }
       else if (d.embedded || params.get("s")) setScripted(true);
-      else { d.local.pause(); if (q) ask({ text: q }); }
+      else {
+        d.local.pause();
+        if (q) ask({ text: q });
+        else {
+          // switching the device on the stage reloads the app: reopen the conversation that was on screen (Ava, Dec 17)
+          const open = (() => { try { return sessionStorage.getItem("jooya:open"); } catch { return null; } })();
+          const c = open ? convos.find((x) => x.id === open) : undefined;
+          if (c) setConvo({ ...c, turns: c.turns.map((t, i) => (i === c.turns.length - 1 && t.answer === undefined ? { ...t, answer: "error" as const } : t)) });
+        }
+      }
     }, 0);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once when ready
   }, [d.ready, d.embedded]);
   if (!d.ready) return <div className="h-dvh bg-[#f3ede3]" />;
+  try { if (convo && !play) sessionStorage.setItem("jooya:open", convo.id); else if (!convo) sessionStorage.removeItem("jooya:open"); } catch { /* private mode */ }
   const sc = d.scenario as JScenario;
   const save = (turns: Turn[]) => { if (convo && !play) store.upsert({ ...convo, turns, cat: catOf(turns), at: Date.now(), title: store.titleFor(convo.id) ?? convo.title }); };
   return (

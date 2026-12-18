@@ -194,7 +194,7 @@ function Showcase() {
         <Timer />
       </div>
       <div className="min-h-0 flex-1">
-        <DeviceFrame key={`${device}-${src}`} device={device} src={src} title={inApp ? `جویا — ${s.title}` : "لندینگ جویا"} url="khaneh-ara.ir/jooya" maxScale={1} />
+        <DeviceFrame key={src} device={device} src={src} title={inApp ? `جویا — ${s.title}` : "لندینگ جویا"} url="khaneh-ara.ir/jooya" maxScale={1} />
       </div>
     </section>
   );
