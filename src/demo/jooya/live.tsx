@@ -36,6 +36,8 @@ function asText(a?: Answer | "error") {
  */
 export function LiveThread({ initial, area, prefs, onChange, lead, script }: { initial: Turn[]; area: AreaInfo; prefs: Prefs; onChange: (turns: Turn[]) => void; lead?: React.ReactNode; script?: PlayStep[] }) {
   const [turns, setTurns] = useState<Turn[]>(initial);
+  // warm the loading loop so the J is already moving the first time Jooya searches
+  useEffect(() => { fetch("/jooya/loading.mp4").catch(() => {}); }, []);
   const [ghost, setGhost] = useState<string | null>(null);
   // Played scenario (presentation): type, fill the form, show the answer, like a screen recording; then again.
   useEffect(() => {
@@ -441,7 +443,7 @@ function Seeking() {
   return (
     <div role="status" aria-label="در حال جستجو" className="demo-rise flex w-fit items-center gap-4 rounded-[22px] rounded-es-md bg-[#fbf8f3] px-4 py-3 shadow-[0_1px_0_rgba(26,23,20,.06)]">
       {/* the brand's loading loop: the dot inside the J (Ava, Dec 17) */}
-      <video src="/jooya/loading.mp4" autoPlay loop muted playsInline aria-hidden className="size-10 shrink-0 rounded-[12px] bg-[#2a1e16] object-cover" />
+      <video src="/jooya/loading.mp4" poster="/jooya/loading-poster.png" preload="auto" autoPlay loop muted playsInline aria-hidden className="size-10 shrink-0 rounded-[12px] bg-[#2a1e16] bg-[url(/jooya/loading-poster.png)] bg-cover object-cover" />
       <span key={i} className="demo-rise text-[14px] text-[#665c52]">{LINES[i]}…</span>
     </div>
   );
