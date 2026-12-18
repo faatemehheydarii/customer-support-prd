@@ -17,6 +17,23 @@ type Step = "offer" | "compare" | "cart" | "address" | "summary" | "pay" | "done
  * fills the cart, takes the address on the map, picks delivery and the gateway itself, and leaves only the final
  * payment to the person. Then it keeps the order and its tracking. Demo: no real cart, order or payment.
  */
+/** What is in the basket, shown again before paying (Ava, Dec 17). The basket is Jooya's own demo basket: the
+ * shop's real cart needs the person's shop account, so the shop page is one tap away instead. */
+function Basket({ item, price, size, compact }: { item: Item; price: number; size?: string; compact?: boolean }) {
+  return (
+    <div className={cn("flex items-center gap-3 rounded-[12px] bg-white p-3 ring-1 ring-[#1a1714]/[0.06]", compact ? "mb-2" : "mt-3")}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- image from the shop */}
+      {item.image ? <img src={item.image} alt="" className="size-14 shrink-0 rounded-[6px] object-contain" /> : <span className="flex size-14 shrink-0 items-center justify-center rounded-[6px] bg-[#f3ede3]"><ShoppingCartIcon className="size-5" /></span>}
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5 text-[13px]">
+        <b className="line-clamp-2 leading-6">{item.title}</b>
+        <span className="text-[#665c52]">{item.source}{size ? `، ${size}` : ""}، تعداد: ۱</span>
+        <b>{toman(price)}</b>
+      </span>
+      {!compact && item.url && <a href={item.url} target="_blank" rel="noreferrer" className="flex shrink-0 items-center gap-1 self-end rounded-full px-2 py-1 text-[12px] text-[#665c52] underline-offset-4 hover:underline">صفحه‌ی کالا<ArrowUpLeftIcon className="size-3.5" /></a>}
+    </div>
+  );
+}
+
 export function BuyFlow({ first, pool, size, area }: { first: Item; pool: Item[]; size?: string; area: AreaInfo }) {
   const [item, setItem] = useState(first);
   const [step, setStep] = useState<Step>("offer");
@@ -86,7 +103,9 @@ export function BuyFlow({ first, pool, size, area }: { first: Item; pool: Item[]
       {/* 3. cart */}
       {reached("cart") && (
         <ActionCard>
-          <span className="flex items-center gap-2 text-[14px]"><span className="flex size-7 items-center justify-center rounded-full bg-lime"><CheckIcon className="size-4" /></span>به سبد خرید {item.source} اضافه شد{size ? ` · ${size}` : ""} · ۱ عدد</span>
+          <span className="flex items-center gap-2 text-[14px]"><span className="flex size-7 items-center justify-center rounded-full bg-lime"><CheckIcon className="size-4" /></span>به سبد خرید اضافه شد</span>
+          <Basket item={item} price={price} size={size} />
+          <span className="mt-2 block text-[11px] leading-5 text-[#8a7d6d]">این سبد جویاست و برای نمایش است. افزودن مستقیم به سبد {item.source} وقتی ممکن می‌شود که فروشگاه با جویا همکاری کند.</span>
           {step === "cart" && <span className="mt-3 flex"><Btn dark onClick={() => setStep("address")}><MapPinIcon className="size-4" />آدرس تحویل</Btn></span>}
         </ActionCard>
       )}
@@ -119,11 +138,12 @@ export function BuyFlow({ first, pool, size, area }: { first: Item; pool: Item[]
       {reached("summary") && (
         <ActionCard>
           <b className="mb-2 block text-[14px]">همه‌چیز آماده است. فقط پرداخت مانده:</b>
+          <Basket item={item} price={price} size={size} compact />
           <dl className="flex flex-col gap-1.5 rounded-[8px] bg-white p-3.5 text-[13px]">
-            <Row k="کالا" v={toman(price)} />
+            <Row k="قیمت کالا" v={toman(price)} />
             <Row k="ارسال" v={ship ? toman(ship) : "رایگان"} />
             <Row k="تحویل" v={`۲ تا ۳ روز کاری · ${spot?.name.split("،")[0] ?? area.name}`} />
-            <Row k="درگاه" v="پی‌پینگ (در نسخه‌ی واقعی) · انتخاب خودکار، بدون کارمزد برای شما" />
+            <Row k="درگاه" v="زرین‌پال، آزمایشی (بدون پرداخت واقعی)" />
             <div className="mt-1 flex justify-between border-t border-[#1a1714]/10 pt-2 text-[15px] font-black"><dt>جمع</dt><dd>{toman(price + ship)}</dd></div>
           </dl>
           {step === "summary" && <span className="mt-3 flex"><Btn lime onClick={() => setStep("pay")}><LockIcon className="size-4" />رفتن به پرداخت</Btn></span>}
@@ -137,7 +157,11 @@ export function BuyFlow({ first, pool, size, area }: { first: Item; pool: Item[]
             <span className="flex items-center gap-2"><span className="flex size-8 items-center justify-center rounded-[6px] bg-[#f5c518]/90"><CreditCardIcon className="size-4" /></span><b className="text-[14px]">درگاه پرداخت</b></span>
             <span className="rounded-full bg-[#fde8e8] px-2.5 py-1 text-[11px] font-bold text-[#b42318]">آزمایشی · بدون پرداخت واقعی</span>
           </div>
-          <div className="flex items-center justify-between rounded-[8px] bg-white p-3 text-[13px] shadow-sm"><span className="text-[#6b7280]">پذیرنده: جویا</span><b className="text-[16px]">{toman(price + ship)}</b></div>
+          <div className="flex flex-col gap-1 rounded-[8px] bg-white p-3 text-[13px] shadow-sm">
+            <span className="flex justify-between gap-3"><span className="line-clamp-1 text-[#374151]">{item.title}</span><span className="shrink-0">تعداد: ۱</span></span>
+            {ship > 0 && <span className="flex justify-between text-[#6b7280]"><span>ارسال</span><span>{toman(ship)}</span></span>}
+            <span className="flex justify-between border-t border-[#e5e7eb] pt-1.5"><span className="text-[#6b7280]">پذیرنده: جویا</span><b className="text-[16px]">{toman(price + ship)}</b></span>
+          </div>
           <button type="button" onClick={pay} disabled={paying} className={cn("w-full rounded-[8px] py-3 text-[15px] font-bold text-white", paying ? "bg-[#16a34a]" : "bg-[#2563eb]")}>{paying ? "در حال پرداخت…" : "پرداخت"}</button>
           <span className="text-center text-[11px] text-[#6b7280]">به درگاه آزمایشی زرین‌پال می‌روید؛ هیچ پولی جابه‌جا نمی‌شود و جویا اطلاعات کارت نمی‌بیند.</span>
         </div>
