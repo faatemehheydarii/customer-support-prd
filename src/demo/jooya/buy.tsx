@@ -39,7 +39,13 @@ export function BuyFlow({ first, pool, size, area }: { first: Item; pool: Item[]
     setFinding(false);
     if (r?.lat) setSpot(r); else setMissed(true);
   };
-  const pay = () => { setPaying(true); setTimeout(() => { setPaying(false); setStep("done"); }, 1800); };
+  // Zarinpal sandbox when it is set up on the server (real gateway screens, no real money); otherwise the on-page demo.
+  const pay = async () => {
+    setPaying(true);
+    const r = await fetch("/api/jooya/pay", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ amount: price + ship, title: item.title.slice(0, 100) }) }).then((x) => (x.ok ? x.json() : null)).catch(() => null);
+    if (r?.url) { window.location.assign(r.url); return; }
+    setTimeout(() => { setPaying(false); setStep("done"); }, 1800);
+  };
 
   return (
     <div className="flex w-full flex-col gap-3">
@@ -129,11 +135,11 @@ export function BuyFlow({ first, pool, size, area }: { first: Item; pool: Item[]
         <div className="demo-rise mx-auto flex w-full max-w-[420px] flex-col gap-2.5 rounded-[24px] bg-[#eef1f5] p-4 text-[#1f2937]">
           <div className="flex items-center justify-between rounded-[8px] bg-white p-3 shadow-sm">
             <span className="flex items-center gap-2"><span className="flex size-8 items-center justify-center rounded-[6px] bg-[#f5c518]/90"><CreditCardIcon className="size-4" /></span><b className="text-[14px]">درگاه پرداخت</b></span>
-            <span className="rounded-full bg-[#fde8e8] px-2.5 py-1 text-[11px] font-bold text-[#b42318]">نمایشی · بدون پرداخت واقعی</span>
+            <span className="rounded-full bg-[#fde8e8] px-2.5 py-1 text-[11px] font-bold text-[#b42318]">آزمایشی · بدون پرداخت واقعی</span>
           </div>
           <div className="flex items-center justify-between rounded-[8px] bg-white p-3 text-[13px] shadow-sm"><span className="text-[#6b7280]">پذیرنده: جویا</span><b className="text-[16px]">{toman(price + ship)}</b></div>
           <button type="button" onClick={pay} disabled={paying} className={cn("w-full rounded-[8px] py-3 text-[15px] font-bold text-white", paying ? "bg-[#16a34a]" : "bg-[#2563eb]")}>{paying ? "در حال پرداخت…" : "پرداخت"}</button>
-          <span className="text-center text-[11px] text-[#6b7280]">برای نمایش است. هیچ اطلاعات کارتی گرفته یا ذخیره نمی‌شود.</span>
+          <span className="text-center text-[11px] text-[#6b7280]">به درگاه آزمایشی زرین‌پال می‌روید؛ هیچ پولی جابه‌جا نمی‌شود و جویا اطلاعات کارت نمی‌بیند.</span>
         </div>
       )}
 

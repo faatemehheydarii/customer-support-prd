@@ -122,8 +122,35 @@ const relevant = (items: Item[], noun: string | null | undefined, q: string) => 
 };
 const settled = async <X,>(p: Promise<X>) => p.then((v) => ({ ok: true as const, v })).catch(() => ({ ok: false as const }));
 
-export async function agent(msgs: Msg[], area: Area, prefs: Prefs = {}): Promise<Answer> {
+const MORE = /(۳|3|سه)\s*(تا|تای)?\s*(پیشنهاد|گزینه|مورد)?\s*(ی)?\s*دیگه|پیشنهاد(های)? دیگه|گزینه(های)? دیگه|بیشتر نشون/;
+/**
+ * «۳ پیشنهاد دیگه» (Ava, Dec 17): ask the previous question again, leave out everything already shown, return the
+ * next three. Works for list answers (shopping, food, places).
+ */
+async function more(msgs: Msg[], area: Area, prefs: Prefs): Promise<Answer> {
+  const key = (t: string) => t.trim().slice(0, 140);
+  const seen = new Set<string>();
+  // walk back over earlier «more» rounds to the question that started the list
+  let at = msgs.length - 1;
+  for (;;) {
+    let i = at - 1;
+    while (i >= 0 && !(msgs[i].role === "assistant" && /^\[(results|sell)\]/.test(msgs[i].text))) i--;
+    if (i < 1) return { kind: "message", chips: [], text: "اول بگویید دنبال چه هستید تا چند پیشنهاد بیاورم.", next: [] };
+    msgs[i].text.split(":").slice(1).join(":").split("،").map(key).filter(Boolean).forEach((t) => seen.add(t));
+    at = i;
+    if (!(msgs[i - 1].role === "user" && MORE.test(msgs[i - 1].text))) break;
+    at = i - 1;
+  }
+  const again = await agent(msgs.slice(0, at), area, prefs, seen);
+  if (again.kind !== "results") return again;
+  const fresh = again.items.filter((x) => !seen.has(key(x.title))).slice(0, 3);
+  if (!fresh.length) return { kind: "message", chips: again.chips, text: "گزینه‌ی تازه‌ی دیگری پیدا نکردم؛ همان‌هایی که دیدید بهترین نتیجه‌ها بودند. با کلمه‌ی دیگری بپرسید یا بودجه را عوض کنید.", next: [] };
+  return { ...again, title: "۳ پیشنهاد دیگر", items: fresh, range: undefined, next: ["۳ پیشنهاد دیگه", ...again.next.filter((n) => !MORE.test(n)).slice(0, 1)] };
+}
+
+export async function agent(msgs: Msg[], area: Area, prefs: Prefs = {}, skip?: Set<string>): Promise<Answer> {
   const last = msgs[msgs.length - 1];
+  if (!skip && last?.role === "user" && MORE.test(last.text) && last.text.length < 40) return more(msgs, area, prefs);
   if (last?.image && !process.env.MODEL_API_KEY) {
     return { kind: "message", chips: ["عکس"], text: "عکس را گرفتم، ولی الان نمی‌توانم عکس را بخوانم. اسم یا مدل کالا را بنویسید تا قیمتش را پیدا کنم.", next: [] };
   }
@@ -263,14 +290,14 @@ export async function agent(msgs: Msg[], area: Area, prefs: Prefs = {}): Promise
       const other = picked.includes("زنانه") ? /مردانه|بچگانه|پسرانه|دخترانه/ : picked.includes("مردانه") ? /زنانه|بچگانه|پسرانه|دخترانه/ : picked.includes("بچگانه") ? /مردانه|زنانه/ : null;
       // Without a budget, keep one price band: drop items far from the middle of what came back, so a 12M fridge
       // does not sit next to a 54M one (Ava, Dec 17). After a sale in this chat, centre on that sale's price.
-      const pool = (branded.length ? branded : fit).filter((x) => !other || !other.test(x.title));
+      const pool = (branded.length ? branded : fit).filter((x) => (!other || !other.test(x.title)) && !skip?.has(x.title.trim().slice(0, 140)));
       const prices = pool.map((x) => x.price).filter((p): p is number => !!p).sort((a, b) => a - b);
       const sold = Number(toLatin([...msgs].reverse().find((m) => m.role === "assistant" && /\[listing\]|قیمت پیشنهادی/.test(m.text))?.text.match(/(\d[\d,]{5,})/)?.[1]?.replace(/,/g, "") ?? "")) || 0;
       const mid = sold || prices[Math.floor(prices.length / 2)] || 0;
       const band = !max && mid && prices.length >= 4 ? pool.filter((x) => !x.price || (x.price >= mid * 0.65 && x.price <= mid * 1.5)) : pool;
       const items = reasons(band.length >= 3 ? band : pool, { max, priority: prefs.priority }).slice(0, 9);
       const missedBrand = names.length > 0 && branded.length === 0 && items.length > 0;
-      return { kind: "results", chips: picked.length ? picked.slice(0, 5) : chips, title: !items.length ? "نتیجه‌ی مرتبطی پیدا نشد" : missedBrand ? `${plan.brand} در این بودجه پیدا نشد؛ نزدیک‌ترین گزینه‌ها` : "قیمت‌ها در فروشگاه‌ها", items, next: ["ارزون‌ترین کدومه؟", "فروشگاه حضوری نزدیکم داره؟"] };
+      return { kind: "results", chips: picked.length ? picked.slice(0, 5) : chips, title: !items.length ? "نتیجه‌ی مرتبطی پیدا نشد" : missedBrand ? `${plan.brand} در این بودجه پیدا نشد؛ نزدیک‌ترین گزینه‌ها` : "قیمت‌ها در فروشگاه‌ها", items, next: ["۳ پیشنهاد دیگه", "ارزون‌ترین کدومه؟", "فروشگاه حضوری نزدیکم داره؟"] };
     }
     default:
       // Money matters (loans, banks, insurance…) are out of reach: say so plainly, never invent account facts,

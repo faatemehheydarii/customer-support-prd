@@ -23,7 +23,7 @@ function asText(a?: Answer | "error") {
   if (a.kind === "form") return `[form:${a.topic}] ${a.title} ${a.fields.map((f) => f.label).join("، ")}`;
   if (a.kind === "listing") return `[listing] ${a.adTitle}`;
   if (a.kind === "bundle") return bundleText(a);
-  if (a.kind === "results") return `${a.chips.includes("دیوار") ? "[sell]" : "[results]"} ${a.title}: ${a.items.slice(0, 5).map((i) => i.title).join("، ")}`;
+  if (a.kind === "results") return `${a.chips.includes("دیوار") ? "[sell]" : "[results]"} ${a.title}: ${a.items.slice(0, 9).map((i) => i.title.slice(0, 140)).join("، ")}`;
   if (a.kind === "poem") return `[poem] ${a.title}`;
   if (a.kind === "plan") return `[plan] ${a.title}: ${a.parts.map((p) => `${p.title} (${p.items.map((i) => i.title).join("، ")})`).join(" · ")}`;
   return a.text;
@@ -307,7 +307,13 @@ function BundleView({ a, onSay }: { a: Extract<Answer, { kind: "bundle" }>; onSa
         <span className="flex justify-between font-bold"><span>{short ? "کسری" : "باقی‌مانده"}</span><span>{fa(Math.abs(a.left))} تومان</span></span>
         {a.reason && <span className="mt-1 leading-6 text-[#665c52]">{a.reason}</span>}
       </div>
-      <span className="text-[12px] text-[#8a7d6d]">خرید و ثبت آگهی فقط با تأیید خودتان و در سایت خود فروشگاه و دیوار انجام می‌شود.</span>
+      {a.rows.filter((r) => r.item?.url).length > 1 && (
+        // one tap opens every shop page; each item still goes into that shop's own cart by the person (Dec 17)
+        <button type="button" onClick={() => a.rows.forEach((r) => r.item?.url && window.open(r.item.url, "_blank", "noopener"))} className="flex w-fit items-center gap-2 self-end rounded-full bg-[#1a1714] px-4 py-2.5 text-[13px] font-bold text-[#f7f2ea]">
+          باز کردن همه در فروشگاه‌ها<ArrowUpLeftIcon className="size-4" />
+        </button>
+      )}
+      <span className="text-[12px] leading-6 text-[#8a7d6d]">هر کالا در تب خودش باز می‌شود و افزودن به سبد را در سایت فروشگاه خودتان می‌زنید؛ اگر مرورگر پرسید، اجازه‌ی باز شدن چند پنجره را بدهید. خرید و ثبت آگهی فقط با تأیید خودتان انجام می‌شود.</span>
     </ActionCard>
   );
 }
