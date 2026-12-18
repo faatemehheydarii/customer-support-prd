@@ -159,7 +159,16 @@ function Showcase() {
   const [device, setDevice] = useState<Device>("desktop");
   const [sc, setSc] = useState(SCENARIOS[0].id);
   const [open, setOpen] = useState(false);
+  // First the real landing inside the device; its «start» buttons switch to the recorded scenario. After that,
+  // picking a scenario plays it straight away; «لندینگ جویا» in the list goes back to the landing (Ava, Dec 17).
+  const [inApp, setInApp] = useState(false);
+  useEffect(() => {
+    const on = (e: MessageEvent) => { if (e.origin === window.location.origin && e.data?.jooya === "enter") setInApp(true); };
+    window.addEventListener("message", on);
+    return () => window.removeEventListener("message", on);
+  }, []);
   const s = SCENARIOS.find((x) => x.id === sc) ?? SCENARIOS[0];
+  const src = inApp ? `/jooya/stage/app?play=${s.id}` : `/jooya/new?in=stage&play=${s.id}`;
   return (
     <section id="showcase" className={cn("relative flex h-dvh snap-start flex-col gap-5 bg-[#e9e2d6] py-[max(28px,4dvh)]", PAD)}>
       <div className="relative z-20 mx-auto flex h-12 items-stretch gap-1 rounded-full bg-[#fbf8f3] p-1 shadow-[0_10px_30px_-18px_rgba(26,23,20,.5)] ring-1 ring-[#1a1714]/[0.06]">
@@ -172,11 +181,12 @@ function Showcase() {
         <span className="my-2 w-px bg-[#1a1714]/10" />
         <div className="relative">
           <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="listbox" className="flex h-full min-w-[240px] items-center justify-between gap-3 rounded-full px-4 text-[13px] font-bold hover:bg-[#1a1714]/5">
-            <span className="truncate">{s.title}</span><ChevronDownIcon className={cn("size-4 shrink-0 transition", open && "rotate-180")} />
+            <span className="truncate">{inApp ? s.title : "لندینگ جویا"}</span><ChevronDownIcon className={cn("size-4 shrink-0 transition", open && "rotate-180")} />
           </button>
           {open && (
             <ul role="listbox" aria-label="سناریو" className="demo-rise absolute start-0 top-full mt-2 w-full overflow-hidden rounded-2xl bg-[#fbf8f3] p-1 text-[13px] shadow-lg ring-1 ring-[#1a1714]/10">
-              {SCENARIOS.map((x) => <li key={x.id}><button type="button" role="option" aria-selected={x.id === sc} onClick={() => { setSc(x.id); setOpen(false); }} className={cn("flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-start", x.id === sc ? "bg-lime font-bold" : "hover:bg-[#1a1714]/5")}>{x.title}{x.id === sc && <CheckIcon className="size-4" />}</button></li>)}
+              <li><button type="button" role="option" aria-selected={!inApp} onClick={() => { setInApp(false); setOpen(false); }} className={cn("flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-start", !inApp ? "bg-lime font-bold" : "hover:bg-[#1a1714]/5")}>لندینگ جویا{!inApp && <CheckIcon className="size-4" />}</button></li>
+              {SCENARIOS.map((x) => <li key={x.id}><button type="button" role="option" aria-selected={inApp && x.id === sc} onClick={() => { setSc(x.id); setInApp(true); setOpen(false); }} className={cn("flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-start", inApp && x.id === sc ? "bg-lime font-bold" : "hover:bg-[#1a1714]/5")}>{x.title}{inApp && x.id === sc && <CheckIcon className="size-4" />}</button></li>)}
             </ul>
           )}
         </div>
@@ -184,7 +194,7 @@ function Showcase() {
         <Timer />
       </div>
       <div className="min-h-0 flex-1">
-        <DeviceFrame key={`${device}-${s.src}`} device={device} src={s.src} title={`جویا — ${s.title}`} url="khaneh-ara.ir/jooya" maxScale={1} />
+        <DeviceFrame key={src} device={device} src={src} title={inApp ? `جویا — ${s.title}` : "لندینگ جویا"} url="khaneh-ara.ir/jooya" maxScale={1} />
       </div>
     </section>
   );

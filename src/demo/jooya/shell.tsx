@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { JooyaLogo } from "@/components/jooya/logo";
+import { JooyaLogo, JooyaSymbol } from "@/components/jooya/logo";
 import { BrainIcon, CakeIcon, ChevronDownIcon, LogInIcon, LogOutIcon, MapPinIcon, MessageCircleIcon, MoreHorizontalIcon, PanelRightCloseIcon, PanelRightOpenIcon, PencilIcon, PinIcon, PlaneIcon, RecycleIcon, ScrollTextIcon, SettingsIcon, ShoppingBagIcon, SlidersHorizontalIcon, SquarePenIcon, Trash2Icon, UserRoundIcon, UtensilsIcon, XIcon } from "@/components/icons/jooya-icons";
 import { cn } from "@/lib/utils";
 import { groups, isOpen, store, useJooya, type Cat, type Convo } from "./store";
@@ -29,10 +29,14 @@ export function Sidebar({ open, onClose, active, onNew, onOpen, onSheet }: { ope
   return (
     <>
       {open && <button type="button" aria-label="بستن منو" onClick={onClose} className="fixed inset-0 z-40 bg-black/30 lg:hidden" />}
-      <aside className={cn("fixed inset-y-0 start-0 z-50 flex w-[280px] flex-col bg-[#1a1714] text-[#f1eadf] transition-[transform,width] duration-200 lg:static lg:translate-x-0", open ? "translate-x-0" : "translate-x-full lg:translate-x-0", rail && "lg:w-[68px]")}>
+      {/* on phones the menu slides in from the left, where its button is (Ava, Dec 17); on desktop it is the side column */}
+      <aside className={cn("fixed inset-y-0 end-0 z-50 flex w-[280px] flex-col bg-[#1a1714] text-[#f1eadf] transition-[transform,width] duration-200 lg:static lg:translate-x-0", open ? "translate-x-0" : "-translate-x-full lg:translate-x-0", rail && "lg:w-[68px]")}>
         <div className={cn("flex items-center justify-between p-3", rail && "lg:flex-col lg:gap-3")}>
           <span className={cn(rail && "lg:hidden")}><Logo dark /></span>
-          <button type="button" onClick={() => setSlim((x) => !x)} aria-label={rail ? "باز کردن پنل" : "جمع کردن پنل"} title={rail ? "باز کردن پنل" : "جمع کردن پنل"} className="hidden size-10 items-center justify-center rounded-xl text-[#b3a797] hover:bg-white/10 hover:text-[#f7f2ea] lg:flex">{rail ? <PanelRightOpenIcon className="size-5" /> : <PanelRightCloseIcon className="size-5" />}</button>
+          <button type="button" onClick={() => setSlim((x) => !x)} aria-label={rail ? "باز کردن پنل" : "جمع کردن پنل"} title={rail ? "باز کردن پنل" : "جمع کردن پنل"} className="group hidden size-10 items-center justify-center rounded-xl text-[#b3a797] hover:bg-white/10 hover:text-[#f7f2ea] lg:flex">
+            {/* collapsed: the J mark, turning into «open panel» on hover, as in ChatGPT (Ava, Dec 17) */}
+            {rail ? <><JooyaSymbol size={30} tone="dark" className="group-hover:hidden group-focus-visible:hidden" /><PanelRightOpenIcon className="hidden size-5 group-hover:block group-focus-visible:block" /></> : <PanelRightCloseIcon className="size-5" />}
+          </button>
           <button type="button" onClick={onClose} aria-label="بستن" className="flex size-10 items-center justify-center lg:hidden"><XIcon className="size-5" /></button>
         </div>
         <div className="px-3">

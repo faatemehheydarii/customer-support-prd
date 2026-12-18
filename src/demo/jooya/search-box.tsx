@@ -2,7 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { stageTarget } from "@/components/jooya/stage-links";
+import { enterApp, stageTarget } from "@/components/jooya/stage-links";
 import { ArrowUpIcon, ImageIcon, MicIcon } from "@/components/icons/jooya-icons";
 
 const CHIPS = ["فست‌فود نزدیک من", "سفر شمال آخر هفته", "کت‌وشلوار رسمی", "مسیر مترو تا تجریش", "فال حافظ"];
@@ -12,7 +12,7 @@ const SHOP_CHIPS = ["کفش پیاده‌روی زنانه تا ۵ میلیون"
 export function JooyaSearch({ chips = "all", dark = false }: { chips?: "all" | "shop"; dark?: boolean } = {}) {
   const [q, setQ] = useState("");
   const router = useRouter();
-  const go = (v: string) => { const st = stageTarget(); if (st) { window.location.assign(st); return; } router.push(v.trim() ? `/jooya/app?q=${encodeURIComponent(v.trim())}` : "/jooya/app"); };
+  const go = (v: string) => { const st = stageTarget(); if (st) { enterApp(st); return; } router.push(v.trim() ? `/jooya/app?q=${encodeURIComponent(v.trim())}` : "/jooya/app"); };
   const chipRow = <div className="flex flex-wrap gap-2">{(chips === "shop" ? SHOP_CHIPS : CHIPS).map((c) => <button key={c} type="button" onClick={() => go(c)} className={dark ? "rounded-full bg-white/10 px-3.5 py-1.5 text-[13px] text-[#f7f2ea] hover:bg-white/15" : "rounded-full bg-[#1a1714]/[0.06] px-3.5 py-1.5 text-[13px] hover:bg-[#1a1714]/10"}>{c}</button>)}</div>;
   // On the closing call to action the whole box is one link into the app (Ava, Dec 17): no dead text field, no side buttons.
   if (dark) return (
