@@ -29,10 +29,13 @@ export function JooyaApp() {
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const area = AREAS[me.areaIndex] ?? AREAS[0];
   const ask = (m: Outgoing) => { setPlay(undefined); setScripted(false); setMenu(false); setConvo({ id: `c${Date.now().toString(36)}`, title: titleOf(m.text), cat: "chat", at: Date.now(), turns: [{ user: m }] }); };
+  const [paidInfo, setPaidInfo] = useState<{ ok: boolean; ref: string; amount: number } | null>(null);
   useEffect(() => {
     if (!d.ready) return;
     const params = new URLSearchParams(window.location.search);
     const q = params.get("q");
+    const paid = params.get("paid");
+    if (paid) setTimeout(() => setPaidInfo(paid === "1" ? { ok: true, ref: params.get("ref") ?? "", amount: Number(params.get("amount") ?? 0) } : { ok: false, ref: "", amount: 0 }), 0);
     // ?s= plays a scripted sample (presentation, snapshot); otherwise the real app.
     const p = PLAYS[params.get("play") ?? ""];
     const t = setTimeout(() => {
@@ -50,6 +53,17 @@ export function JooyaApp() {
     <div className="flex h-dvh overflow-hidden bg-[#f3ede3] text-[#1a1714]">
       <Sidebar open={menu} onClose={() => setMenu(false)} active={convo?.id ?? null} onNew={() => { setPlay(undefined); setConvo(null); setScripted(false); setMenu(false); }} onOpen={(c) => { setPlay(undefined); setScripted(false); setConvo(c); setMenu(false); }} onSheet={setSheet} />
       <main className="relative flex min-w-0 flex-1 flex-col">
+        {paidInfo && (
+          // back from the Zarinpal sandbox gateway
+          <div role="status" className="demo-rise absolute inset-x-3 top-20 z-30 mx-auto flex max-w-[520px] items-start gap-3 rounded-[20px] bg-[#fbf8f3] p-4 shadow-[0_16px_40px_-20px_rgba(26,23,20,.5)] ring-1 ring-[#1a1714]/10">
+            <span className={paidInfo.ok ? "mt-1 size-3 shrink-0 rounded-full bg-lime" : "mt-1 size-3 shrink-0 rounded-full bg-[#e9c46a]"} />
+            <span className="flex flex-1 flex-col gap-1 text-[14px] leading-7">
+              <b>{paidInfo.ok ? "پرداخت آزمایشی انجام شد" : "پرداخت انجام نشد"}</b>
+              <span className="text-[13px] text-[#665c52]">{paidInfo.ok ? `${paidInfo.amount ? `${paidInfo.amount.toLocaleString("fa-IR")} تومان · ` : ""}کد پیگیری زرین‌پال: ${paidInfo.ref || "—"} · درگاه آزمایشی، بدون پرداخت واقعی` : "از درگاه برگشتید و پولی کم نشد. هر وقت خواستید دوباره امتحان کنید."}</span>
+            </span>
+            <button type="button" onClick={() => setPaidInfo(null)} aria-label="بستن" className="rounded-full px-2 text-[18px] leading-none text-[#665c52] hover:bg-[#1a1714]/5">×</button>
+          </div>
+        )}
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[radial-gradient(60%_100%_at_70%_0%,rgb(200_245_96/0.18),transparent_70%)]" />
         <header className="relative flex shrink-0 items-center gap-2 px-4 py-3 md:px-6 lg:hidden">
           <Logo />
