@@ -8,6 +8,22 @@ export type PlayStep = { say: string; preset?: Record<string, string>; answer: A
 const BIRTHDAY = "تولد سارا پنج‌شنبه‌ست؛ یه کادو تا ۲ میلیون و یه شام دنج نزدیک ونک، بعدش هم یه جای خوب";
 const P = (t: string, lat: number, lng: number, sub: string, rating: number, why: string[] = []) => ({ title: t, sub, source: "بلد", url: "https://balad.ir", lat, lng, rating, why });
 
+// Bundle sample rows («نمونه»): one budget, several things.
+type Row = { title: string; price: number; source: string; url: string } | null;
+const S24: Row = { title: "گوشی سامسونگ گلکسی S24 FE، ۲۵۶ گیگ", price: 51_900_000, source: "دیجی‌کالا", url: "https://digikala.com" };
+const P9: Row = { title: "گوشی گوگل پیکسل ۹، ۱۲۸ گیگ", price: 59_100_000, source: "ترب", url: "https://torob.com" };
+const CASE24: Row = { title: "قاب سیلیکونی گلکسی S24 FE", price: 850_000, source: "دیجی‌کالا", url: "https://digikala.com" };
+const GLASS24: Row = { title: "گلس فول گلکسی S24 FE", price: 350_000, source: "ترب", url: "https://torob.com" };
+const CASEP9: Row = { title: "قاب ضدضربه پیکسل ۹", price: 950_000, source: "ترب", url: "https://torob.com" };
+const GLASSP9: Row = { title: "گلس فول پیکسل ۹", price: 400_000, source: "ترب", url: "https://torob.com" };
+const BUDS: Row = { title: "هندزفری بی‌سیم سامسونگ Galaxy Buds FE", price: 4_900_000, source: "دیجی‌کالا", url: "https://digikala.com" };
+const QCY: Row = { title: "هندزفری بی‌سیم کیو سی وای T13", price: 1_650_000, source: "ترب", url: "https://torob.com" };
+const B = (items: Row[], title: string, reason: string, next: string[]): Answer => {
+  const rows = (["phone", "case", "glass", "buds"] as const).map((key, i) => ({ key, label: { phone: "گوشی", case: "قاب", glass: "گلس", buds: "هندزفری بی‌سیم" }[key], item: items[i], tag: "نمونه" as const }));
+  const total = rows.reduce((s, r) => s + (r.item?.price ?? 0), 0);
+  return { kind: "bundle", chips: ["پکیج گوشی", "دوربین", "بودجه ۶۰ میلیون"], title, budget: 60_000_000, includesSale: true, sale: { title: "آیفون ۱۱", price: 18_000_000, tag: "تخمین", n: 27 }, rows, total, left: 60_000_000 - total, reason, note: "۶۰ میلیون کل بودجه است، شامل حدود ۱۸ میلیون از فروش آیفون ۱۱ (تخمین از ۲۷ آگهی دیوار، نه قیمت قطعی).", next };
+};
+
 export const PLAYS: Record<string, { title: string; steps: PlayStep[] }> = {
   birthday: {
     title: "برنامه‌ی تولد: کادو، شام و بعدش",
@@ -210,6 +226,20 @@ export const PLAYS: Record<string, { title: string; steps: PlayStep[] }> = {
         say: "دوباره رستوران‌ها رو امتحان کن", think: 2600, read: 8000,
         answer: { kind: "message", chips: ["رستوران", "ونک"], text: "هنوز وصل نشده. به‌جای اینکه حدس بزنم، فقط چیزی را می‌گویم که مطمئنم: نقشه‌ی نشان کار می‌کند و می‌توانم مسیر ونک تا هر رستورانی که در نظر دارید را بگویم. اسم رستوران را بگویید، یا چند دقیقه‌ی دیگر دوباره بپرسید.", next: ["مسیر تا رستوران نایب ونک", "فال حافظ"] },
       },
+    ],
+  },
+
+  bundle: {
+    title: "گوشی نو با همه‌چیزش، با یک بودجه",
+    steps: [
+      {
+        say: "می‌خوام گوشیمو عوض کنم. کل بودجه‌م ۶۰ میلیونه، با پول فروش گوشی قبلیم. قاب و گلس و یه هندزفری بی‌سیم هم می‌خوام. گوشیم آیفون ۱۱ـه، سالمه.", think: 1800,
+        answer: { kind: "form", topic: "bundle", cta: "پکیج را بچین", chips: ["گوشی", "قاب", "گلس", "هندزفری", "فروش گوشی قبلی"], title: "برای گوشی جدید کدام مهم‌تر است؟", fields: [{ key: "priority", type: "choice", label: "اولویت گوشی", groups: [{ title: "", options: ["دوربین", "باتری", "قیمت"] }], other: false }] },
+      },
+      { say: "اولویت گوشی: دوربین", preset: { priority: "دوربین" }, think: 4200, read: 11000, answer: B([S24, CASE24, GLASS24, BUDS], "پکیج شما، در یک بودجه", "قاب و گلس مخصوص گلکسی S24 FE انتخاب شده‌اند.", ["هندزفری ارزون‌تر", "یه گوشی با دوربین بهتر", "متن آگهی گوشی قبلیم رو بنویس"]) },
+      { say: "هندزفری ارزون‌تر", think: 2200, read: 8000, answer: B([S24, CASE24, GLASS24, QCY], "پکیج شما، در یک بودجه", "فقط هندزفری عوض شد؛ بقیه همان قبلی است و جمع دوباره حساب شد.", ["یه گوشی با دوربین بهتر", "متن آگهی گوشی قبلیم رو بنویس"]) },
+      { say: "یه گوشی با دوربین بهتر", think: 3000, read: 10000, answer: B([P9, CASEP9, GLASSP9, QCY], "۴ میلیون کم داریم", "گوشی را عوض کردم و قاب و گلس را هم مخصوص پیکسل ۹ گرفتم. با این گوشی بودجه نمی‌رسد؛ یکی از این دو راه:", ["گوشی یه مدل پایین‌تر", "هندزفری رو فعلاً حذف کن"]) },
+      { say: "هندزفری رو فعلاً حذف کن", think: 1800, read: 9000, answer: B([P9, CASEP9, GLASSP9, null], "پکیج شما، در یک بودجه", "هندزفری را برداشتم؛ بقیه‌ی ردیف‌ها همان قبلی است.", ["هندزفری ارزون‌تر", "متن آگهی گوشی قبلیم رو بنویس"]) },
     ],
   },
 };

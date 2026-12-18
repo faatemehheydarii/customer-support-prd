@@ -5,6 +5,7 @@ import { digikala, divar, geocode, hafez, jabama, places, snappfood, torob, type
 import { plan as planTurn, wantsPlan, type PlanAnswer, type PlanForm } from "./plan";
 import { reasons, type Prefs } from "./why";
 import { upgradeTurn, wantsUpgrade } from "./upgrade";
+import { bundleTurn, wantsBundle, type BundleAnswer, type BundleForm } from "./bundle";
 export type { Prefs };
 
 // Jooya's live agent (Ava, Dec 14). One turn: read the conversation (and a photo, if any), decide what the person
@@ -18,7 +19,7 @@ export type FormField =
   | { key: string; type: "number"; label: string; unit: string; min: number; max: number }
   | { key: string; type: "text"; label: string; optional: boolean };
 export type Answer =
-  | PlanAnswer | PlanForm
+  | PlanAnswer | PlanForm | BundleAnswer | BundleForm
   | { kind: "form"; topic: "sell" | "product"; cta: string; chips: string[]; title: string; fields: FormField[] }
   | { kind: "results"; chips: string[]; title: string; items: Item[]; map?: { points: { lat: number; lng: number; label: string }[]; me?: { lat: number; lng: number }; line?: { lat: number; lng: number }[] }; range?: { low: number; mid: number; high: number; n: number }; next: string[] }
   | { kind: "poem"; chips: string[]; title: string; couplets: string[]; url: string; next: string[] }
@@ -128,6 +129,7 @@ export async function agent(msgs: Msg[], area: Area, prefs: Prefs = {}): Promise
   }
   const sold = msgs.some((m) => m.role === "assistant" && (m.text.startsWith("[form:sell]") || m.text.startsWith("[sell]")));
   if (sold && /متن آگهی|آگهی(ش)? ?(رو|را)? ?(بنویس|بذار|بزار|ثبت|کن)|ثبت (در|تو) دیوار|آگهیش کن/.test(last?.text ?? "")) return listing(msgs);
+  if (!last.image && wantsBundle(msgs)) return bundleTurn(msgs);
   if (!last.image && wantsUpgrade(msgs)) return upgradeTurn(msgs);
   if (!last.image && wantsPlan(msgs)) return planTurn(msgs, { lat: area.lat, lng: area.lng }, area.name);
   const asked = msgs[msgs.length - 2];

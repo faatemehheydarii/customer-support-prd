@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { ShoppingCartIcon, ArrowUpLeftIcon, BedDoubleIcon, CalendarIcon, MapIcon, PlugZapIcon, RecycleIcon, ShoppingBagIcon, TicketIcon, BookOpenIcon, CakeIcon, CheckIcon, CoffeeIcon, CopyIcon, GiftIcon, StarIcon, TagIcon, ThumbsUpIcon, UtensilsIcon } from "@/components/icons/jooya-icons";
+import { ShoppingCartIcon, ArrowUpLeftIcon, HeadphonesIcon, ShieldCheckIcon, SmartphoneIcon, ScreenGlassIcon, BedDoubleIcon, CalendarIcon, MapIcon, PlugZapIcon, RecycleIcon, ShoppingBagIcon, TicketIcon, BookOpenIcon, CakeIcon, CheckIcon, CoffeeIcon, CopyIcon, GiftIcon, StarIcon, TagIcon, ThumbsUpIcon, UtensilsIcon } from "@/components/icons/jooya-icons";
 import { cn } from "@/lib/utils";
 import type { Answer, FormField, Prefs } from "@/server/jooya/agent";
 import type { PlanAnswer } from "@/server/jooya/plan";
+import { bundleText } from "@/server/jooya/bundle-text";
 import type { Turn } from "./store";
 import type { PlayStep } from "./demo-play";
 import { fa } from "../ui/bits";
@@ -21,6 +22,7 @@ function asText(a?: Answer | "error") {
   if (!a || a === "error") return "";
   if (a.kind === "form") return `[form:${a.topic}] ${a.title} ${a.fields.map((f) => f.label).join("، ")}`;
   if (a.kind === "listing") return `[listing] ${a.adTitle}`;
+  if (a.kind === "bundle") return bundleText(a);
   if (a.kind === "results") return `${a.chips.includes("دیوار") ? "[sell]" : "[results]"} ${a.title}: ${a.items.slice(0, 5).map((i) => i.title).join("، ")}`;
   if (a.kind === "poem") return `[poem] ${a.title}`;
   if (a.kind === "plan") return `[plan] ${a.title}: ${a.parts.map((p) => `${p.title} (${p.items.map((i) => i.title).join("، ")})`).join(" · ")}`;
@@ -123,9 +125,10 @@ function TurnView({ turn, latest, onSay, onPick }: { turn: Turn; latest: boolean
         </BotBubble>
       )}
       {a?.kind === "listing" && <ListingCard a={a} />}
+      {a?.kind === "bundle" && <BundleView a={a} onSay={(t) => onSay({ text: t })} />}
       {a?.kind === "plan" && <PlanView a={a} onPick={(it, pool) => onPick(it, pool)} />}
       {a?.kind === "results" && <Results a={a} onPick={(it) => onPick(it, a.items, a.chips.find((c) => c.startsWith("سایز")))} />}
-      {a && latest && (a.kind === "listing" || a.kind === "plan" || a.kind === "poem" || (a.kind === "results" && a.items.length > 0)) && <Feedback about={`${turn.user.text ?? ""} → ${a.kind}`} />}
+      {a && latest && (a.kind === "listing" || a.kind === "bundle" || a.kind === "plan" || a.kind === "poem" || (a.kind === "results" && a.items.length > 0)) && <Feedback about={`${turn.user.text ?? ""} → ${a.kind}`} />}
       {a && "next" in a && a.next.length > 0 && latest && (
         <span className="flex flex-wrap gap-1.5">{a.next.map((n) => <button key={n} type="button" onClick={() => onSay({ text: n })} className="rounded-full border border-[#1a1714]/15 bg-[#fbf8f3] px-3 py-1.5 text-[13px] hover:bg-white">{n}</button>)}</span>
       )}
@@ -260,6 +263,52 @@ function PlanView({ a, onPick }: { a: PlanAnswer; onPick: (it: Item, pool: Item[
       </ol>
       {a.map && <PinMap className="h-[240px] w-full sm:h-[300px]" me={a.map.me} points={a.map.points} />}
     </div>
+  );
+}
+
+const ROW_ICON = { phone: SmartphoneIcon, case: ShieldCheckIcon, glass: ScreenGlassIcon, buds: HeadphonesIcon };
+/** One budget, several things (Dec 17): one row per item with its source label, then total and what is left. */
+function SourceTag({ t }: { t: string }) {
+  return <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-bold", t === "زنده" ? "bg-lime/70" : t === "تخمین" ? "bg-[#e9d7a6]" : "bg-[#1a1714]/[0.08]")}>{t}</span>;
+}
+function BundleView({ a, onSay }: { a: Extract<Answer, { kind: "bundle" }>; onSay: (t: string) => void }) {
+  const short = a.left < 0;
+  return (
+    <ActionCard className="flex w-full max-w-[680px] flex-col gap-3">
+      <b className="flex items-center gap-2 text-[15px]"><ShoppingBagIcon className="size-4" />{a.title}</b>
+      {a.note && <span className="text-[13px] leading-7 text-[#665c52]">{a.note}</span>}
+      <ul className="flex flex-col divide-y divide-[#1a1714]/[0.08] rounded-[14px] bg-white/70 ring-1 ring-[#1a1714]/[0.08]">
+        {a.rows.map((r) => { const I = ROW_ICON[r.key]; return (
+          <li key={r.key} className="flex flex-wrap items-center gap-3 p-3">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#f3ede3]"><I className="size-[18px]" /></span>
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="text-[12px] text-[#665c52]">{r.label}</span>
+              <b className="line-clamp-2 text-[13px] leading-6">{r.item ? r.item.title : "حذف شد"}</b>
+              {r.item && <span className="flex flex-wrap items-center gap-1.5 text-[12px]"><b>{fa(r.item.price ?? 0)} تومان</b><span className="text-[#8a7d6d]">{r.item.source}</span><SourceTag t={r.tag} /></span>}
+            </span>
+            {r.item?.url && <a href={r.item.url} target="_blank" rel="noreferrer" className="ms-auto flex shrink-0 items-center gap-1 rounded-full bg-[#1a1714] px-3.5 py-2 text-[12px] font-bold text-[#f7f2ea]">رفتن به فروشگاه<ArrowUpLeftIcon className="size-3.5" /></a>}
+          </li>
+        ); })}
+        {a.sale && (
+          <li className="flex flex-wrap items-center gap-3 p-3">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#f3ede3]"><RecycleIcon className="size-[18px]" /></span>
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="text-[12px] text-[#665c52]">فروش گوشی قبلی</span>
+              <b className="text-[13px] leading-6">{a.sale.title}</b>
+              <span className="flex flex-wrap items-center gap-1.5 text-[12px]"><b>حدود {fa(a.sale.price)} تومان</b><span className="text-[#8a7d6d]">دیوار</span><SourceTag t={a.sale.tag} /></span>
+            </span>
+            <button type="button" onClick={() => onSay("متن آگهی گوشی قبلیم رو بنویس")} className="ms-auto shrink-0 rounded-full bg-[#1a1714]/[0.07] px-3.5 py-2 text-[12px] font-bold hover:bg-[#1a1714]/[0.12]">ثبت آگهی</button>
+          </li>
+        )}
+      </ul>
+      <div className={cn("flex flex-col gap-1 rounded-[14px] p-3 text-[13px]", short ? "bg-[#fff4d6] ring-1 ring-[#e9c46a]/60" : "jy-tint bg-[#fbf8f3] ring-1 ring-[#1a1714]/[0.08]")}>
+        <span className="flex justify-between"><span>جمع کل</span><b>{fa(a.total)} تومان</b></span>
+        <span className="flex justify-between"><span>بودجه{a.includesSale ? " (با فروش گوشی قبلی)" : ""}</span><span>{fa(a.budget)} تومان</span></span>
+        <span className="flex justify-between font-bold"><span>{short ? "کسری" : "باقی‌مانده"}</span><span>{fa(Math.abs(a.left))} تومان</span></span>
+        {a.reason && <span className="mt-1 leading-6 text-[#665c52]">{a.reason}</span>}
+      </div>
+      <span className="text-[12px] text-[#8a7d6d]">خرید و ثبت آگهی فقط با تأیید خودتان و در سایت خود فروشگاه و دیوار انجام می‌شود.</span>
+    </ActionCard>
   );
 }
 
